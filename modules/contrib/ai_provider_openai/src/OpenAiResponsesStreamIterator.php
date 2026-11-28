@@ -14,6 +14,27 @@ use Drupal\ai\OperationType\Chat\StreamedChatMessageIterator;
 class OpenAiResponsesStreamIterator extends StreamedChatMessageIterator {
 
   /**
+   * The full response carried by the terminal event, once it has streamed.
+   *
+   * @var array|null
+   */
+  protected ?array $response = NULL;
+
+  /**
+   * Returns the full response carried by the terminal event.
+   *
+   * The response.completed, response.incomplete and response.failed events
+   * carry the whole response object, in the same shape as the non-streamed
+   * Responses endpoint returns it.
+   *
+   * @return array|null
+   *   The response as an array, or NULL if no terminal event has streamed yet.
+   */
+  public function getResponse(): ?array {
+    return $this->response;
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function doIterate(): \Generator {
@@ -49,6 +70,8 @@ class OpenAiResponsesStreamIterator extends StreamedChatMessageIterator {
         case 'response.incomplete':
         case 'response.failed':
           $response = $payload['response'] ?? [];
+          // Keep the full response, so a consumer can use it as raw output.
+          $this->response = $response;
           $usage = $response['usage'] ?? [];
           $message = $this->createStreamedChatMessage('assistant', '', [], NULL, $chunk);
           if (!empty($usage)) {

@@ -59,12 +59,88 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
   use FileApiTrait;
 
   /**
+   * Documented reasoning effort values, keyed by model ID prefix.
+   *
+   * The longest matching prefix applies. A reasoning model that matches no
+   * prefix gets self::DEFAULT_REASONING_EFFORTS.
+   *
+   * @see https://developers.openai.com/api/docs/models
+   * @see https://developers.openai.com/api/docs/guides/reasoning
+   */
+  protected const REASONING_EFFORTS = [
+    'o1' => ['minimal', 'low', 'medium', 'high'],
+    'o3' => ['minimal', 'low', 'medium', 'high'],
+    'o4' => ['minimal', 'low', 'medium', 'high'],
+    'gpt-5' => ['minimal', 'low', 'medium', 'high'],
+    'gpt-5-pro' => ['high'],
+    'gpt-5.1' => ['none', 'low', 'medium', 'high'],
+    'gpt-5.2' => ['none', 'low', 'medium', 'high', 'xhigh'],
+    'gpt-5.2-pro' => ['medium', 'high', 'xhigh'],
+    'gpt-5.3-codex' => ['low', 'medium', 'high', 'xhigh'],
+    'gpt-5.4' => ['none', 'low', 'medium', 'high', 'xhigh'],
+    'gpt-5.4-pro' => ['medium', 'high', 'xhigh'],
+    'gpt-5.5' => ['none', 'low', 'medium', 'high', 'xhigh'],
+    'gpt-5.5-pro' => ['medium', 'high', 'xhigh'],
+    'gpt-5.6' => ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
+    'gpt-6' => ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
+    'gpt-6-astra' => ['low', 'medium', 'high', 'xhigh', 'max'],
+    'gpt-6.1-sol' => ['low', 'medium', 'high', 'xhigh', 'max'],
+    'gpt-6.2' => ['low', 'medium', 'high', 'xhigh', 'max'],
+  ];
+
+  /**
+   * Reasoning effort values for reasoning models without their own entry.
+   */
+  protected const DEFAULT_REASONING_EFFORTS = ['low', 'medium', 'high'];
+
+  /**
+   * Maximum output tokens per model, keyed by model ID prefix.
+   *
+   * The longest matching prefix applies. Other models keep the 4096 declared
+   * in definitions/api_defaults.yml.
+   *
+   * @see https://developers.openai.com/api/docs/models
+   */
+  protected const MAX_OUTPUT_TOKENS = [
+    'gpt-4o' => 16384,
+    'chatgpt-4o' => 16384,
+    'gpt-4.1' => 32768,
+    'o1' => 100000,
+    'o1-mini' => 65536,
+    'o3' => 100000,
+    'o4-mini' => 100000,
+    'gpt-5' => 128000,
+    'gpt-5-chat' => 16384,
+    'gpt-6' => 128000,
+  ];
+
+  /**
    * The image mime types the image endpoints may return, with file extension.
    */
   protected const ALLOWED_IMAGE_MIME_TYPES = [
     'image/png' => 'png',
     'image/jpeg' => 'jpeg',
     'image/webp' => 'webp',
+  ];
+
+  /**
+   * The default model candidates for each operation type, best first.
+   *
+   * Setup picks the first candidate that the API key can list, because some
+   * models, such as gpt-image-1, need a verified organization.
+   */
+  protected const DEFAULT_MODEL_CANDIDATES = [
+    'chat' => ['gpt-5.2', 'gpt-5.1', 'gpt-5', 'gpt-4.1'],
+    'chat_with_image_vision' => ['gpt-5.2', 'gpt-5.1', 'gpt-5', 'gpt-4.1'],
+    'chat_with_complex_json' => ['gpt-5.2', 'gpt-5.1', 'gpt-5', 'gpt-4.1'],
+    'chat_with_tools' => ['gpt-5.2', 'gpt-5.1', 'gpt-5', 'gpt-4.1'],
+    'chat_with_structured_response' => ['gpt-5.2', 'gpt-5.1', 'gpt-5', 'gpt-4.1'],
+    'text_to_image' => ['gpt-image-1.5', 'gpt-image-1', 'gpt-image-1-mini'],
+    'image_to_image' => ['gpt-image-1.5', 'gpt-image-1', 'gpt-image-1-mini'],
+    'embeddings' => ['text-embedding-3-small', 'text-embedding-3-large'],
+    'moderation' => ['omni-moderation-latest'],
+    'text_to_speech' => ['tts-1-hd', 'tts-1'],
+    'speech_to_text' => ['whisper-1'],
   ];
 
   /**
@@ -91,7 +167,7 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     $parent_instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
     $parent_instance->openAiHelper = $container->get('ai_provider_openai.helper');
     $parent_instance->logger = $container->get('logger.factory')->get('ai_provider_openai');
@@ -131,6 +207,11 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
     if (preg_match('/gpt-3.5-turbo/', $model_id) && isset($generalConfig['max_output_tokens'])) {
       $generalConfig['max_output_tokens']['default'] = 2048;
     }
+    // Models with a documented output limit above the shared 4096.
+    $limit = $this->maxOutputTokens($model_id);
+    if ($limit !== NULL && isset($generalConfig['max_output_tokens']['constraints'])) {
+      $generalConfig['max_output_tokens']['constraints']['max'] = $limit;
+    }
     // Handle image generation models.
     if (strpos($model_id, 'gpt-image') === 0) {
       $generalConfig['quality'] = [
@@ -153,14 +234,6 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
           'high',
         ],
       ];
-      $generalConfig['size']['default'] = '1024x1024';
-      $generalConfig['size']['constraints']['options'] = [
-        '1024x1024',
-        '1024x1536',
-        '1536x1024',
-        '1024x1792',
-        '1792x1024',
-      ];
       // GPT Image 1 uses output_format instead of response_format.
       $generalConfig['output_format'] = [
         'label' => 'Output Format',
@@ -180,15 +253,55 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
       unset($generalConfig['response_format']);
     }
 
+    // The GPT-4o transcribe models only return json or text, so no timestamps
+    // or subtitles. See
+    // https://platform.openai.com/docs/api-reference/audio/createTranscription.
+    if ($this->isGpt4oTranscribeModel($model_id) && isset($generalConfig['response_format']['constraints']['options'])) {
+      $generalConfig['response_format']['constraints']['options'] = [
+        'text',
+        'json',
+      ];
+    }
+
+    // GPT-4o mini TTS has more voices than tts-1 and takes instructions for
+    // the voice. See
+    // https://platform.openai.com/docs/api-reference/audio/createSpeech.
+    if ($this->isGpt4oTtsModel($model_id) && isset($generalConfig['voice']['constraints']['options'])) {
+      array_push($generalConfig['voice']['constraints']['options'], 'ballad', 'verse', 'marin', 'cedar');
+      $generalConfig['instructions'] = [
+        'label' => 'Instructions',
+        'description' => 'Control the voice with additional instructions, such as the tone, accent or speed.',
+        'type' => 'string_long',
+        'default' => '',
+        'required' => FALSE,
+      ];
+    }
+
+    // Image sizes depend on the model, so only offer the ones it accepts.
+    $image_sizes = $this->getImageSizes($model_id);
+    if ($image_sizes && (isset($generalConfig['size']) || strpos($model_id, 'gpt-image') === 0)) {
+      $generalConfig['size']['default'] = '1024x1024';
+      $generalConfig['size']['constraints']['options'] = $image_sizes;
+    }
+
     if ($model_id == 'text-embedding-3-large') {
       $generalConfig['dimensions']['default'] = 3072;
     }
 
     // @todo move this to an object once supported.
     if ($this->isReasoningModel($model_id)) {
-      // Reasoning models do not support the sampling parameters.
-      foreach (['frequency_penalty', 'top_p', 'presence_penalty', 'temperature'] as $config) {
-        unset($generalConfig[$config]);
+      $efforts = $this->getReasoningEfforts($model_id);
+      unset($generalConfig['frequency_penalty'], $generalConfig['presence_penalty']);
+      // Reasoning models reject temperature and top_p while they reason, so
+      // they are only useful for a model that can turn reasoning off.
+      // See https://developers.openai.com/api/docs/guides/latest-model#update-api-and-model-parameters.
+      foreach (['temperature', 'top_p'] as $config) {
+        if (!in_array('none', $efforts, TRUE)) {
+          unset($generalConfig[$config]);
+        }
+        elseif (isset($generalConfig[$config])) {
+          $generalConfig[$config]['description'] .= ' Only used when Reasoning Effort is "none".';
+        }
       }
 
       // See https://platform.openai.com/docs/api-reference/chat/create#chat_create-reasoning_effort.
@@ -196,16 +309,17 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
         'type' => 'select',
         'label' => 'Reasoning Effort',
         'description' => 'Constrains effort on reasoning for reasoning models.',
-        'default' => 'medium',
+        'default' => in_array('medium', $efforts, TRUE) ? 'medium' : reset($efforts),
         'constraints' => [
-          'options' => [
-            'minimal',
-            'low',
-            'medium',
-            'high',
-          ],
+          'options' => $efforts,
         ],
       ];
+    }
+
+    // Ultrafast is an access-controlled service tier only some models offer.
+    // See https://developers.openai.com/api/docs/guides/fast-mode.
+    if (isset($generalConfig['service_tier']['constraints']['options']) && $this->supportsUltrafast($model_id)) {
+      $generalConfig['service_tier']['constraints']['options'][] = 'ultrafast';
     }
 
     return $generalConfig;
@@ -301,8 +415,10 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
       // If we are in a fibre, we will use a streamed response as the SDK
       // doesn't support direct async.
       elseif (\Fiber::getCurrent()) {
-        $response = $this->client->responses()->createStreamed($payload);
-        $stream = new OpenAiResponsesStreamIterator($response);
+        // Keep the stream response object around: like the non-streamed
+        // response, its meta() carries the rate limit headers.
+        $raw_response = $this->client->responses()->createStreamed($payload);
+        $stream = new OpenAiResponsesStreamIterator($raw_response);
         // We consume the stream in a fiber, suspending after each chunk until
         // the stream signals it has finished.
         foreach ($stream as $chunk) {
@@ -315,6 +431,11 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
         // output also carries the token usage collected from the stream.
         $reconstructed = $stream->reconstructChatOutput();
         $message = $reconstructed->getNormalized();
+        // Use the full response from the terminal event as the raw output, the
+        // same array the non-streamed branch returns, rather than the stream
+        // object, which is empty once consumed. Fall back to the merged chunk
+        // data if the stream ended without a terminal event.
+        $response = $stream->getResponse() ?? $reconstructed->getRawOutput();
       }
       else {
         // Keep the response object around, its meta() carries the rate limit
@@ -525,15 +646,23 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
       $config['store'] = (bool) $config['store'];
     }
     if ($this->isReasoningModel($model_id)) {
-      // Reasoning models reject the sampling parameters.
-      unset($config['temperature'], $config['top_p']);
       // In the Responses API the reasoning effort moved from the top-level
       // "reasoning_effort" to "reasoning.effort".
-      if (isset($config['reasoning_effort']) && empty($config['reasoning']['effort'])) {
+      if (!empty($config['reasoning_effort']) && empty($config['reasoning']['effort'])) {
         $config['reasoning']['effort'] = $config['reasoning_effort'];
+      }
+      // The sampling parameters are only accepted with reasoning turned off.
+      // See https://developers.openai.com/api/docs/guides/latest-model#update-api-and-model-parameters.
+      if (($config['reasoning']['effort'] ?? NULL) !== 'none') {
+        unset($config['temperature'], $config['top_p']);
       }
     }
     unset($config['reasoning_effort']);
+    // "auto" is the API default, so leave it out and let the service tier
+    // configured in the OpenAI project settings apply.
+    if (empty($config['service_tier']) || $config['service_tier'] === 'auto') {
+      unset($config['service_tier']);
+    }
     return $config;
   }
 
@@ -737,7 +866,7 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
       'input' => $input,
     ] + $this->configuration;
     $response = $this->client->moderations()->create($payload)->toArray();
-    $normalized = new ModerationResponse($response['results'][0]['flagged'], $response['results'][0]['category_scores']);
+    $normalized = new ModerationResponse($response['results'][0]['flagged'], $response['results'][0]['categories']);
     return new ModerationOutput($normalized, $response, []);
   }
 
@@ -1098,23 +1227,34 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
 
   /**
    * {@inheritdoc}
+   *
+   * Each default model is the first candidate in DEFAULT_MODEL_CANDIDATES that
+   * the API key can list. An operation type with no listed candidate is left
+   * out of 'default_models' and named in 'unavailable_default_models', so no
+   * default is set that the key cannot use. When the models cannot be listed,
+   * for example because no key is saved yet, the first candidates are used.
    */
   public function getSetupData(): array {
+    $listed = $this->getListedModelIds();
+    $default_models = [];
+    $unavailable = [];
+    foreach (static::DEFAULT_MODEL_CANDIDATES as $operation_type => $candidates) {
+      if ($listed === NULL) {
+        $default_models[$operation_type] = reset($candidates);
+        continue;
+      }
+      $available = array_values(array_intersect($candidates, $listed));
+      if ($available) {
+        $default_models[$operation_type] = $available[0];
+      }
+      else {
+        $unavailable[$operation_type] = $candidates;
+      }
+    }
     return [
       'key_config_name' => 'api_key',
-      'default_models' => [
-        'chat' => 'gpt-5.2',
-        'chat_with_image_vision' => 'gpt-5.2',
-        'chat_with_complex_json' => 'gpt-5.2',
-        'chat_with_tools' => 'gpt-5.2',
-        'chat_with_structured_response' => 'gpt-5.2',
-        'text_to_image' => 'gpt-image-1',
-        'image_to_image' => 'gpt-image-1',
-        'embeddings' => 'text-embedding-3-small',
-        'moderation' => 'omni-moderation-latest',
-        'text_to_speech' => 'tts-1-hd',
-        'speech_to_text' => 'whisper-1',
-      ],
+      'default_models' => $default_models,
+      'unavailable_default_models' => $unavailable,
     ];
   }
 
@@ -1124,6 +1264,75 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
   public function postSetup(): void {
     // Throw an error on installation with rate limit.
     $this->openAiHelper->testRateLimit($this->loadApiKey());
+    $this->replaceUnavailableDefaults();
+  }
+
+  /**
+   * Lists the IDs of the models the API key can use.
+   *
+   * @return string[]|null
+   *   The model IDs, or NULL when the models could not be listed.
+   */
+  protected function getListedModelIds(): ?array {
+    try {
+      // Without a saved key, as in setup from a recipe, don't send a request.
+      if (empty($this->apiKey)) {
+        $this->loadApiKey();
+      }
+      $list = $this->getClient()->models()->list()->toArray();
+    }
+    catch (\Exception $e) {
+      return NULL;
+    }
+    $ids = array_column($list['data'] ?? [], 'id');
+    return $ids ?: NULL;
+  }
+
+  /**
+   * Replaces OpenAI defaults set at setup that the API key cannot list.
+   *
+   * Setup from a recipe asks for the setup data before the key is saved, so
+   * it gets the first candidates without checking them. Once the key works,
+   * this replaces each such default with the first candidate the key can
+   * list, or removes it when there is none. Only defaults that are one of the
+   * candidates are changed, so a model chosen by hand is never touched.
+   */
+  protected function replaceUnavailableDefaults(): void {
+    $listed = $this->getListedModelIds();
+    if ($listed === NULL) {
+      return;
+    }
+    $config = $this->configFactory->getEditable('ai.settings');
+    $defaults = $config->get('default_providers') ?? [];
+    $changed = FALSE;
+    foreach (static::DEFAULT_MODEL_CANDIDATES as $operation_type => $candidates) {
+      $default = $defaults[$operation_type] ?? [];
+      if (($default['provider_id'] ?? NULL) !== $this->getPluginId()
+        || !in_array($default['model_id'] ?? NULL, $candidates, TRUE)
+        || in_array($default['model_id'], $listed, TRUE)) {
+        continue;
+      }
+      $available = array_values(array_intersect($candidates, $listed));
+      if ($available) {
+        $defaults[$operation_type]['model_id'] = $available[0];
+        $this->logger?->notice('The default @operation_type model @old is not available to the OpenAI API key, so @new is used instead.', [
+          '@operation_type' => $operation_type,
+          '@old' => $default['model_id'],
+          '@new' => $available[0],
+        ]);
+      }
+      else {
+        unset($defaults[$operation_type]);
+        $this->logger?->warning('No default @operation_type model was set, because none of @models is available to the OpenAI API key.', [
+          '@operation_type' => $operation_type,
+          '@models' => implode(', ', $candidates),
+        ]);
+      }
+      $changed = TRUE;
+    }
+    if ($changed) {
+      $config->set('default_providers', $defaults)->save();
+    }
   }
 
   /**
@@ -1158,7 +1367,7 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
     // The moderation endpoint accepts either a single string or a list of
     // strings, so a batch can be moderated in one request.
     $payload = [
-      'model' => 'omni-moderation-latest',
+      'model' => $this->getModerationModelId(),
       'input' => $prompt,
     ] + $this->configuration;
     try {
@@ -1187,6 +1396,21 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
         throw new AiUnsafePromptException('The prompt was flagged by the moderation model.');
       }
     }
+  }
+
+  /**
+   * Gets the model for the moderation run before the normal call.
+   *
+   * @return string
+   *   The default moderation model if OpenAI is the default moderation
+   *   provider, otherwise omni-moderation-latest.
+   */
+  protected function getModerationModelId(): string {
+    $default = $this->configFactory->get('ai.settings')->get('default_providers.moderation');
+    if (empty($default['model_id']) || ($default['provider_id'] ?? NULL) !== $this->getPluginId()) {
+      return 'omni-moderation-latest';
+    }
+    return $default['model_id'];
   }
 
   /**
@@ -1227,6 +1451,13 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
           if (!preg_match('/^(gpt|o1|o3|o4)/i', $model['id'])) {
             continue 2;
           }
+          // Leave out the GPT families that cannot chat: image generation,
+          // speech, transcription, realtime and audio models. This is an
+          // exclusion list, so new chat models still show up without a code
+          // change.
+          if (preg_match('/-(image|tts|transcribe|realtime|audio|live)(-|$)/i', $model['id'])) {
+            continue 2;
+          }
           break;
 
         case 'embeddings':
@@ -1256,13 +1487,13 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
           break;
 
         case 'speech_to_text':
-          if (!preg_match('/^(whisper)/i', $model['id'])) {
+          if (!preg_match('/^whisper/i', $model['id']) && !$this->isGpt4oTranscribeModel($model['id'])) {
             continue 2;
           }
           break;
 
         case 'text_to_speech':
-          if (!preg_match('/^(tts)/i', $model['id'])) {
+          if (!preg_match('/^tts/i', $model['id']) && !$this->isGpt4oTtsModel($model['id'])) {
             continue 2;
           }
           break;
@@ -1301,7 +1532,9 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
     }
 
     if ($operation_type == 'moderation') {
-      $models['text-moderation-latest'] = 'text-moderation-latest';
+      // Always offer the default moderation model. The legacy
+      // text-moderation-* models are retired, so they are only listed when
+      // the API itself returns them.
       $models['omni-moderation-latest'] = 'omni-moderation-latest';
     }
 
@@ -1311,6 +1544,36 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
     }
 
     return $models;
+  }
+
+  /**
+   * Checks if a model is a GPT-4o speech to text model.
+   *
+   * The diarize model is left out: it does not take a prompt, and it needs a
+   * chunking strategy for audio longer than 30 seconds.
+   *
+   * @param string $model_id
+   *   The model ID, such as gpt-4o-transcribe or gpt-4o-mini-transcribe.
+   *
+   * @return bool
+   *   TRUE for gpt-4o-transcribe and gpt-4o-mini-transcribe, and their dated
+   *   versions.
+   */
+  protected function isGpt4oTranscribeModel(string $model_id): bool {
+    return (bool) preg_match('/^gpt-4o(-mini)?-transcribe(?!-diarize)/i', $model_id);
+  }
+
+  /**
+   * Checks if a model is a GPT-4o text to speech model.
+   *
+   * @param string $model_id
+   *   The model ID, such as gpt-4o-mini-tts.
+   *
+   * @return bool
+   *   TRUE for gpt-4o-mini-tts and its dated versions.
+   */
+  protected function isGpt4oTtsModel(string $model_id): bool {
+    return (bool) preg_match('/^gpt-4o-mini-tts/i', $model_id);
   }
 
   /**
@@ -1339,6 +1602,52 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
   }
 
   /**
+   * Determines if a model offers the Ultrafast service tier.
+   *
+   * @param string $model_id
+   *   The model ID.
+   *
+   * @return bool
+   *   TRUE if the model offers the Ultrafast service tier.
+   */
+  protected function supportsUltrafast(string $model_id): bool {
+    foreach (['gpt-5.6-sol', 'gpt-6-astra', 'gpt-6.1-sol'] as $model_prefix) {
+      if (str_starts_with(strtolower($model_id), $model_prefix)) {
+        return TRUE;
+      }
+    }
+    return FALSE;
+  }
+
+  /**
+   * Gets the image sizes an image model accepts.
+   *
+   * @param string $model_id
+   *   The model ID.
+   *
+   * @return string[]
+   *   The sizes, or an empty array if the model is not a known image model.
+   */
+  protected function getImageSizes(string $model_id): array {
+    // GPT Image 1 models (gpt-image-1, gpt-image-1-mini, gpt-image-1.5) only
+    // take three sizes and "auto". OpenAI refuses 1792x1024 and 1024x1792.
+    if (preg_match('/^gpt-image-1(?!\d)/', $model_id)) {
+      return ['1024x1024', '1024x1536', '1536x1024', 'auto'];
+    }
+    // Later GPT Image models take any size whose sides are multiples of 16.
+    if (strpos($model_id, 'gpt-image') === 0) {
+      return ['1024x1024', '1024x1536', '1536x1024', '1024x1792', '1792x1024', 'auto'];
+    }
+    if (strpos($model_id, 'dall-e-3') === 0) {
+      return ['1024x1024', '1024x1792', '1792x1024'];
+    }
+    if (strpos($model_id, 'dall-e-2') === 0) {
+      return ['256x256', '512x512', '1024x1024'];
+    }
+    return [];
+  }
+
+  /**
    * Heuristic to determine if a model is a reasoning model.
    *
    * Reasoning models have different token usage breakdowns and settings.
@@ -1351,15 +1660,54 @@ class OpenAiProvider extends OpenAiBasedProviderClientBase implements ImageToIma
    */
   protected function isReasoningModel(string $modelId): bool {
     $id = strtolower($modelId);
-    // All gpt-5 variants (base, dated, mini, nano, chat-latest, etc.)
-    if (str_starts_with($id, 'gpt-5')) {
-      return TRUE;
-    }
-    // All o-series models (o1, o2, o3, etc. including -mini variants)
+    // All o-series models (o1, o3, etc. including -mini variants).
     if (preg_match('/^o\d/', $id)) {
       return TRUE;
     }
-    return FALSE;
+    // All models from GPT-5 on (base, dated, mini, nano, etc.).
+    return preg_match('/^gpt-(\d+)/', $id, $matches) && (int) $matches[1] >= 5;
+  }
+
+  /**
+   * Gets the reasoning effort values that a reasoning model accepts.
+   *
+   * @param string $modelId
+   *   The model ID.
+   *
+   * @return string[]
+   *   The effort values of the longest matching prefix in
+   *   self::REASONING_EFFORTS, or self::DEFAULT_REASONING_EFFORTS.
+   */
+  protected function getReasoningEfforts(string $modelId): array {
+    $id = strtolower($modelId);
+    $match = '';
+    foreach (array_keys(static::REASONING_EFFORTS) as $prefix) {
+      if (str_starts_with($id, $prefix) && strlen($prefix) > strlen($match)) {
+        $match = $prefix;
+      }
+    }
+    return static::REASONING_EFFORTS[$match] ?? static::DEFAULT_REASONING_EFFORTS;
+  }
+
+  /**
+   * The documented output limit of a model.
+   *
+   * @param string $modelId
+   *   The model ID.
+   *
+   * @return int|null
+   *   The limit of the longest matching prefix in self::MAX_OUTPUT_TOKENS, or
+   *   NULL when the model is not listed.
+   */
+  protected function maxOutputTokens(string $modelId): ?int {
+    $id = strtolower($modelId);
+    $match = NULL;
+    foreach (array_keys(self::MAX_OUTPUT_TOKENS) as $prefix) {
+      if (str_starts_with($id, $prefix) && strlen($prefix) > strlen($match ?? '')) {
+        $match = $prefix;
+      }
+    }
+    return $match === NULL ? NULL : self::MAX_OUTPUT_TOKENS[$match];
   }
 
 }

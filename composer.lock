@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "40b96f0e201d32535de728862fc4fe99",
+    "content-hash": "051275e3b3833c17dd14dfa2d638f16c",
     "packages": [
         {
             "name": "albertofem/rsync-lib",
@@ -3341,31 +3341,32 @@
         },
         {
             "name": "drupal/ai_provider_openai",
-            "version": "1.3.0-beta3",
+            "version": "1.3.0-rc1",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/ai_provider_openai.git",
-                "reference": "1.3.0-beta3"
+                "reference": "1.3.0-rc1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/ai_provider_openai-1.3.0-beta3.zip",
-                "reference": "1.3.0-beta3",
-                "shasum": "e99adcf53baa3a3f6a6f1d2c62fc7287937f2776"
+                "url": "https://ftp.drupal.org/files/projects/ai_provider_openai-1.3.0-rc1.zip",
+                "reference": "1.3.0-rc1",
+                "shasum": "47e20a65b73f5b64bc29855a6147038ddfca728b"
             },
             "require": {
                 "drupal/ai": "^1.4.2",
-                "drupal/core": "^10.3 || ^11",
-                "drupal/key": "^1.18"
+                "drupal/core": "^11 || ^12",
+                "drupal/key": "^1.18",
+                "openai-php/client": ">=0.13"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.3.0-beta3",
-                    "datestamp": "1789730552",
+                    "version": "1.3.0-rc1",
+                    "datestamp": "1795718571",
                     "security-coverage": {
                         "status": "not-covered",
-                        "message": "Beta releases are not covered by Drupal security advisories."
+                        "message": "RC releases are not covered by Drupal security advisories."
                     }
                 }
             },
@@ -23094,7 +23095,7 @@
         "drupal/ai_ckeditor": 10,
         "drupal/ai_media_image": 15,
         "drupal/ai_provider_anthropic": 10,
-        "drupal/ai_provider_openai": 10,
+        "drupal/ai_provider_openai": 5,
         "drupal/ai_search": 15,
         "drupal/auto_translation": 10,
         "drupal/content_access": 5,

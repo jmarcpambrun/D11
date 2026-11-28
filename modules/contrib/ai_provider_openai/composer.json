@@ -4,7 +4,9 @@
   "type": "drupal-module",
   "license": "GPL-2.0-or-later",
   "require": {
+    "drupal/core": "^11 || ^12",
     "drupal/ai": "^1.4.2",
-    "drupal/key": "^1.18"
+    "drupal/key": "^1.18",
+    "openai-php/client": ">=0.13"
   }
 }

@@ -47,6 +47,18 @@ chat:
       type: 'boolean'
       default: true
       required: false
+    service_tier:
+      label: 'Processing speed'
+      description: 'Fast processes requests faster at a higher price, roughly 2x for 2.5x the speed. Flex is cheaper and slower. Auto uses the service tier configured in the OpenAI project settings.'
+      type: 'string'
+      default: 'auto'
+      required: false
+      constraints:
+        options:
+          - 'auto'
+          - 'default'
+          - 'flex'
+          - 'fast'
 text_to_image:
   input:
     description: 'Image generation prompt.'
@@ -79,8 +91,6 @@ text_to_image:
           - '1024x1024'
           - '1024x1536'
           - '1536x1024'
-          - '1024x1792'
-          - '1792x1024'
 image_to_image:
   input:
     description: 'The image to edit together with an editing prompt.'
@@ -113,8 +123,6 @@ image_to_image:
           - '1024x1024'
           - '1024x1536'
           - '1536x1024'
-          - '1024x1792'
-          - '1792x1024'
 text_to_speech:
   input:
     description: 'Textual representation of the speech.'
@@ -137,7 +145,6 @@ text_to_speech:
         options:
           - alloy
           - ash
-          - ballad
           - coral
           - echo
           - fable
@@ -145,7 +152,6 @@ text_to_speech:
           - onyx
           - sage
           - shimmer
-          - verse
     response_format:
       label: 'Response Format'
       description: 'The format in which the generated audio is returned.'

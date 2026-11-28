@@ -4,3 +4,7 @@ moderations
 ratelimit
 dall
 unparseable
+ollama
+mpga
+ultrafast
+xhigh
