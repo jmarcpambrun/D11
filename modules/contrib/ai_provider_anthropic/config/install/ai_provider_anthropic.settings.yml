@@ -1,3 +1,4 @@
 api_key: ''
-openai_moderation: true
 version: '20240229'
+prompt_cache_enabled: false
+prompt_cache_ttl: '5m'

@@ -123,3 +123,17 @@ function ai_provider_anthropic_update_10004() {
     $provider_config->save();
   }
 }
+
+/**
+ * Remove openai_moderation config value.
+ *
+ * Moderation is now managed entirely through the external moderation
+ * configuration and no longer requires provider-specific settings.
+ */
+function ai_provider_anthropic_update_10005() {
+  $provider_config = \Drupal::configFactory()->getEditable('ai_provider_anthropic.settings');
+  if ($provider_config->get('openai_moderation') !== NULL) {
+    $provider_config->clear('openai_moderation');
+    $provider_config->save();
+  }
+}

@@ -43,6 +43,7 @@ class ComposerStaticInit269e1878f352e84f776ed0fd7c1777ce
         '9e4824c5afbdc1482b6025ce3d4dfde8' => __DIR__ . '/..' . '/league/csv/src/functions_include.php',
         '04c6c5c2f7095ccf6c481d3e53e1776f' => __DIR__ . '/..' . '/mustangostang/spyc/Spyc.php',
         '801c31d8ed748cfa537fa45402288c95' => __DIR__ . '/..' . '/psy/psysh/src/functions.php',
+        '4b3d45d99f6e4eb65ea80c00519736e4' => __DIR__ . '/..' . '/anthropic-ai/sdk/src/Version.php',
         '73cce2a22e450e409276d2fb45896e12' => __DIR__ . '/..' . '/gravitypdf/querypath/src/qp_functions.php',
         '0c6f877f03a67a7485a2a748706e2f2f' => __DIR__ . '/..' . '/h5p/h5p-core/h5p.classes.php',
         'a63ae9f41847366feffbb295da33fc13' => __DIR__ . '/..' . '/h5p/h5p-core/h5p-development.class.php',
@@ -143,6 +144,7 @@ class ComposerStaticInit269e1878f352e84f776ed0fd7c1777ce
             'Symfony\\Bundle\\FrameworkBundle\\' => 31,
             'Symfony\\Bridge\\PsrHttpMessage\\' => 30,
             'Svg\\' => 4,
+            'StandardWebhooks\\' => 17,
             'SelfUpdate\\' => 11,
             'Sabberworm\\CSS\\' => 15,
         ),
@@ -228,6 +230,7 @@ class ComposerStaticInit269e1878f352e84f776ed0fd7c1777ce
             'Http\\Client\\Common\\Plugin\\' => 26,
             'Http\\Client\\Common\\' => 19,
             'Http\\Client\\' => 12,
+            'Http\\Adapter\\Guzzle7\\' => 21,
             'Html2Text\\' => 10,
         ),
         'G' =>
@@ -319,6 +322,7 @@ class ComposerStaticInit269e1878f352e84f776ed0fd7c1777ce
         'A' =>
         array (
             'Asm89\\Stack\\' => 12,
+            'Anthropic\\' => 10,
         ),
     );
 
@@ -572,6 +576,10 @@ class ComposerStaticInit269e1878f352e84f776ed0fd7c1777ce
         array (
             0 => __DIR__ . '/..' . '/dompdf/php-svg-lib/src/Svg',
         ),
+        'StandardWebhooks\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/standard-webhooks/standard-webhooks/libraries/php/src',
+        ),
         'SelfUpdate\\' =>
         array (
             0 => __DIR__ . '/..' . '/consolidation/self-update/src',
@@ -793,6 +801,10 @@ class ComposerStaticInit269e1878f352e84f776ed0fd7c1777ce
         'Http\\Client\\' =>
         array (
             0 => __DIR__ . '/..' . '/php-http/httplug/src',
+        ),
+        'Http\\Adapter\\Guzzle7\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/php-http/guzzle7-adapter/src',
         ),
         'Html2Text\\' =>
         array (
@@ -1074,6 +1086,10 @@ class ComposerStaticInit269e1878f352e84f776ed0fd7c1777ce
         'Asm89\\Stack\\' =>
         array (
             0 => __DIR__ . '/..' . '/asm89/stack-cors/src',
+        ),
+        'Anthropic\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/anthropic-ai/sdk/src',
         ),
     );
 

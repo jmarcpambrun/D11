@@ -4,7 +4,9 @@
   "type": "drupal-module",
   "license": "GPL-2.0-or-later",
   "require": {
-    "drupal/ai": "^1.2.0",
-    "drupal/key": "^1.18"
+    "drupal/ai": "^1.4.0",
+    "drupal/key": "^1.18",
+    "anthropic-ai/sdk": "^0.29",
+    "php-http/guzzle7-adapter": "^1.0"
   }
 }
