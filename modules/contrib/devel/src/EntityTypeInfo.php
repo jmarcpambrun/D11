@@ -2,6 +2,7 @@
 
 namespace Drupal\devel;
 
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
@@ -129,14 +130,17 @@ class EntityTypeInfo implements ContainerInjectionInterface {
    *
    * @param \Drupal\Core\Entity\EntityInterface $entity
    *   The entity on which to define an operation.
+   * @param \Drupal\Core\Cache\CacheableMetadata $cacheability
+   *   The cacheable metadata of the operations.
    *
    * @return array
    *   An array of operation definitions.
    *
    * @see hook_entity_operation()
    */
-  public function entityOperation(EntityInterface $entity): array {
+  public function entityOperation(EntityInterface $entity, CacheableMetadata $cacheability): array {
     $operations = $parameters = [];
+    $cacheability->addCacheContexts(['user.permissions']);
     if ($this->currentUser->hasPermission('access devel information')) {
       if ($entity->hasLinkTemplate('canonical')) {
         $parameters = $entity->toUrl('canonical')->getRouteParameters();

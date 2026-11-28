@@ -6,7 +6,7 @@ configure: admin/config/development/generate
 tags:
   - developer
 
-# Information added by Drupal.org packaging script on 2025-11-27
-version: '5.5.0'
+# Information added by Drupal.org packaging script on 2026-11-10
+version: '5.6.0-rc1'
 project: 'devel'
-datestamp: 1764211207
+datestamp: 1794316492

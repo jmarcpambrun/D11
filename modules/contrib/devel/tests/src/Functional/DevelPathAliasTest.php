@@ -4,11 +4,13 @@ namespace Drupal\Tests\devel\Functional;
 
 use Drupal\path_alias\Entity\PathAlias;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the path alias devel page.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelPathAliasTest extends DevelBrowserTestBase {
 
   /**

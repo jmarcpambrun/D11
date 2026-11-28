@@ -6,11 +6,13 @@ use Drupal\Core\Mail\Plugin\Mail\TestMailCollector;
 use Drupal\devel\Plugin\Mail\DevelMailLog;
 use Drupal\KernelTests\KernelTestBase;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests sending mails with debug interface.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelMailLogTest extends KernelTestBase {
 
   /**
@@ -156,7 +158,9 @@ EOF;
 
     $this->mailManager->mail($mail['module'], $mail['key'], $mail['to'], $mail['lang'], $params, $mail['reply']);
     $this->assertFileExists($expected_file_path);
-    $this->assertStringEqualsFile($expected_file_path, $expected_output);
+    // The case of the charset in the Content-Type header differs between core
+    // versions.
+    $this->assertStringEqualsFileIgnoringCase($expected_file_path, $expected_output);
 
     // Ensures that even changing the default output directory devel_mail_log
     // works as expected.
@@ -169,7 +173,7 @@ EOF;
     $result = $this->mailManager->mail($mail['module'], $mail['key'], $mail['to'], $mail['lang'], $params, $mail['reply']);
     $this->assertTrue($result['result']);
     $this->assertFileExists($expected_file_path);
-    $this->assertStringEqualsFile($expected_file_path, $expected_output);
+    $this->assertStringEqualsFileIgnoringCase($expected_file_path, $expected_output);
 
     // Ensures that if the default output directory is a public directory it
     // will be protected by adding an .htaccess.
@@ -181,7 +185,7 @@ EOF;
 
     $this->mailManager->mail($mail['module'], $mail['key'], $mail['to'], $mail['lang'], $params, $mail['reply']);
     $this->assertFileExists($expected_file_path);
-    $this->assertStringEqualsFile($expected_file_path, $expected_output);
+    $this->assertStringEqualsFileIgnoringCase($expected_file_path, $expected_output);
     $this->assertFileExists($public_output_directory . '/.htaccess');
   }
 

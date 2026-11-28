@@ -17,7 +17,7 @@ use Drupal\devel_generate_example\Plugin\DevelGenerate\ExampleDevelGenerate;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 
 #[CoversClass(DevelGeneratePluginManager::class)]
 #[Group('devel_generate')]
@@ -26,17 +26,16 @@ class DevelGenerateManagerTest extends UnitTestCase {
   /**
    * The plugin discovery.
    */
-  protected MockObject|DiscoveryInterface $discovery;
+  protected Stub|DiscoveryInterface $discovery;
 
   /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
     parent::setUp();
-    // Mock the plugin discovery.
-    $this->discovery = $this->createMock(DiscoveryInterface::class);
-    $this->discovery->expects($this->any())
-      ->method('getDefinitions')
+    // Stub the plugin discovery.
+    $this->discovery = $this->createStub(DiscoveryInterface::class);
+    $this->discovery->method('getDefinitions')
       ->willReturnCallback(fn(): array => $this->getMockDefinitions());
   }
 
@@ -45,13 +44,13 @@ class DevelGenerateManagerTest extends UnitTestCase {
    */
   public function testCreateInstance(): void {
     $namespaces = new \ArrayObject(['Drupal\devel_generate_example' => realpath(__DIR__ . '/../../../modules/devel_generate_example/lib')]);
-    $cache_backend = $this->createMock(CacheBackendInterface::class);
-    $module_handler = $this->createMock(ModuleHandlerInterface::class);
-    $entity_type_manager = $this->createMock(EntityTypeManager::class);
-    $messenger = $this->createMock(MessengerInterface::class);
-    $language_manager = $this->createMock(LanguageManagerInterface::class);
-    $string_translation = $this->createMock(TranslationInterface::class);
-    $entityFieldManager = $this->createMock(EntityFieldManagerInterface::class);
+    $cache_backend = $this->createStub(CacheBackendInterface::class);
+    $module_handler = $this->createStub(ModuleHandlerInterface::class);
+    $entity_type_manager = $this->createStub(EntityTypeManager::class);
+    $messenger = $this->createStub(MessengerInterface::class);
+    $language_manager = $this->createStub(LanguageManagerInterface::class);
+    $string_translation = $this->createStub(TranslationInterface::class);
+    $entityFieldManager = $this->createStub(EntityFieldManagerInterface::class);
 
     $manager = new DevelGeneratePluginManager(
       $namespaces,
@@ -70,7 +69,7 @@ class DevelGenerateManagerTest extends UnitTestCase {
     $property->setValue($manager, $this->discovery);
 
     $container = new ContainerBuilder();
-    $time = $this->createMock(TimeInterface::class);
+    $time = $this->createStub(TimeInterface::class);
     $container->set('entity_type.manager', $entity_type_manager);
     $container->set('messenger', $messenger);
     $container->set('language_manager', $language_manager);

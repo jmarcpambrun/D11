@@ -3,11 +3,13 @@
 namespace Drupal\Tests\devel\Functional;
 
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests routes rebuild.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelRouterRebuildTest extends DevelBrowserTestBase {
 
   /**

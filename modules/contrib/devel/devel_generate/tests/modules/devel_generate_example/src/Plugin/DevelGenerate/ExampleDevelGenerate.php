@@ -5,24 +5,24 @@ namespace Drupal\devel_generate_example\Plugin\DevelGenerate;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\devel_generate\Attribute\DevelGenerate;
 use Drupal\devel_generate\DevelGenerateBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides a ExampleDevelGenerate plugin.
- *
- * @DevelGenerate(
- *   id = "devel_generate_example",
- *   label = "Example",
- *   description = "Generate a given number of examples.",
- *   url = "devel_generate_example",
- *   permission = "administer devel_generate",
- *   settings = {
- *     "num" = 50,
- *     "kill" = FALSE
- *   }
- * )
  */
+#[DevelGenerate(
+  id: 'devel_generate_example',
+  label: 'Example',
+  description: 'Generate a given number of examples.',
+  url: 'devel_generate_example',
+  permission: 'administer devel_generate',
+  settings: [
+    'num' => 50,
+    'kill' => FALSE,
+  ],
+)]
 class ExampleDevelGenerate extends DevelGenerateBase implements ContainerFactoryPluginInterface {
 
   /**
@@ -86,10 +86,9 @@ class ExampleDevelGenerate extends DevelGenerateBase implements ContainerFactory
       'devel_generate' => TRUE,
     ];
 
-    $account = user_load_by_name('example_devel_generate');
-    if (!$account) {
-      $account = $this->entityTypeManager->getStorage('user')->create($edit);
-    }
+    $user_storage = $this->entityTypeManager->getStorage('user');
+    $accounts = $user_storage->loadByProperties(['name' => 'example_devel_generate']);
+    $account = $accounts ? reset($accounts) : $user_storage->create($edit);
 
     // Populate all fields with sample values.
     $this->populateFields($account);

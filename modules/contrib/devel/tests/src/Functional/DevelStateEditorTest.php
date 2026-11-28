@@ -4,11 +4,13 @@ namespace Drupal\Tests\devel\Functional;
 
 use Behat\Mink\Element\NodeElement;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests devel state editor.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelStateEditorTest extends DevelBrowserTestBase {
 
   /**

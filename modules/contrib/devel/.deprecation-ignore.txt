@@ -1,0 +1,9 @@
+# Deprecation messages to ignore when running tests.
+# See https://www.drupal.org/node/3285162 for more details.
+
+# devel.module holds the global debug helpers such as dpm(). They need a new
+# home before Drupal 13.
+%Code in devel\.module is deprecated in drupal:11\.5\.0%
+
+# Contrib Toolbar, which is installed for tests on Drupal 12.
+%Code in toolbar\.module is deprecated in drupal:11\.5\.0%

@@ -9,8 +9,8 @@ include:
 # Start custom overrides.
 
 variables:
-  # Needed in order to get our Drupal 10 testing to use a Drush 13 compatible PHP.
-  _TARGET_PHP: 8.3
+  # The default image for the current core major is older than our PHP floor.
+  _TARGET_PHP: "8.4"
   OPT_IN_TEST_NEXT_MAJOR: 1
   SKIP_CSPELL: 1
   # Show more log output.
@@ -21,6 +21,9 @@ variables:
 composer:
   before_script:
     - composer config --global --auth github-oauth.github.com $GITHUB_TOKEN
+phpunit (next major):
+  variables:
+    DRUPAL_DEPRECATION_FILTER_CONFIG: '{"projectIgnoreFile":"$CI_PROJECT_DIR/.deprecation-ignore.txt"}'
 phpcs:
   allow_failure: false
 eslint:

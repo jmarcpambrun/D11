@@ -12,29 +12,30 @@ use Drupal\Core\Language\LanguageInterface;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Routing\UrlGeneratorInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\devel_generate\Attribute\DevelGenerate;
 use Drupal\devel_generate\DevelGenerateBase;
 use Drupal\user\UserStorageInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides a plugin that generates media entities.
- *
- * @DevelGenerate(
- *   id = "media",
- *   label = @Translation("media"),
- *   description = @Translation("Generate a given number of media entities."),
- *   url = "media",
- *   permission = "administer devel_generate",
- *   settings = {
- *     "num" = 50,
- *     "kill" = FALSE,
- *     "name_length" = 4,
- *   },
- *   dependencies = {
- *     "media",
- *   },
- * )
  */
+#[DevelGenerate(
+  id: 'media',
+  label: new TranslatableMarkup('media'),
+  description: new TranslatableMarkup('Generate a given number of media entities.'),
+  url: 'media',
+  permission: 'administer devel_generate',
+  settings: [
+    'num' => 50,
+    'kill' => FALSE,
+    'name_length' => 4,
+  ],
+  dependencies: [
+    'media',
+  ],
+)]
 class MediaDevelGenerate extends DevelGenerateBase implements ContainerFactoryPluginInterface {
 
   /**

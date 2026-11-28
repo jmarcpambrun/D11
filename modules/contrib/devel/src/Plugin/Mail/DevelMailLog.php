@@ -5,10 +5,12 @@ namespace Drupal\devel\Plugin\Mail;
 use Drupal\Component\FileSecurity\FileSecurity;
 use Drupal\Core\Config\Config;
 use Drupal\Core\File\FileSystemInterface;
+use Drupal\Core\Mail\Attribute\Mail;
 use Drupal\Core\Mail\MailFormatHelper;
 use Drupal\Core\Mail\MailInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Site\Settings;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -40,14 +42,12 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   - %to: the email recipient.
  *   - %subject: the email subject.
  *   - %datetime: the current datetime in 'y-m-d_his' format.
- *
- * @Mail(
- *   id = "devel_mail_log",
- *   label = @Translation("Devel Logging Mailer"),
- *   description = @Translation("Outputs the message as a file in the temporary
- *   directory.")
- * )
  */
+#[Mail(
+  id: 'devel_mail_log',
+  label: new TranslatableMarkup('Devel Logging Mailer'),
+  description: new TranslatableMarkup('Outputs the message as a file in the temporary directory.'),
+)]
 class DevelMailLog implements MailInterface, ContainerFactoryPluginInterface {
 
   /**

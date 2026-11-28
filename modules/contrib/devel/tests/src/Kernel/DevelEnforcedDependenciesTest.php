@@ -6,11 +6,13 @@ use Drupal\block\Entity\Block;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\system\Entity\Menu;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests Devel enforced dependencies.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelEnforcedDependenciesTest extends KernelTestBase {
 
   /**
@@ -27,7 +29,7 @@ class DevelEnforcedDependenciesTest extends KernelTestBase {
     parent::setUp();
 
     $this->installEntitySchema('user');
-    $this->installConfig('devel');
+    $this->installConfig(['system', 'devel']);
     // For uninstall to work.
     $this->installSchema('user', ['users_data']);
   }

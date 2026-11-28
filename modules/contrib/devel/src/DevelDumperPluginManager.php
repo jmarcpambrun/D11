@@ -5,12 +5,13 @@ namespace Drupal\devel;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
-use Drupal\devel\Annotation\DevelDumper;
+use Drupal\devel\Annotation\DevelDumper as DevelDumperAnnotation;
+use Drupal\devel\Attribute\DevelDumper;
 
 /**
  * Plugin type manager for Devel Dumper plugins.
  *
- * @see \Drupal\devel\Annotation\DevelDumper
+ * @see \Drupal\devel\Attribute\DevelDumper
  * @see \Drupal\devel\DevelDumperInterface
  * @see \Drupal\devel\DevelDumperBase
  * @see plugin_api
@@ -29,7 +30,7 @@ class DevelDumperPluginManager extends DefaultPluginManager implements DevelDump
    *   The module handler to invoke the alter hook with.
    */
   public function __construct(\Traversable $namespaces, CacheBackendInterface $cache_backend, ModuleHandlerInterface $module_handler) {
-    parent::__construct('Plugin/Devel/Dumper', $namespaces, $module_handler, DevelDumperInterface::class, DevelDumper::class);
+    parent::__construct('Plugin/Devel/Dumper', $namespaces, $module_handler, DevelDumperInterface::class, DevelDumper::class, DevelDumperAnnotation::class);
     $this->setCacheBackend($cache_backend, 'devel_dumper_plugins');
     $this->alterInfo('devel_dumper_info');
   }
@@ -54,7 +55,7 @@ class DevelDumperPluginManager extends DefaultPluginManager implements DevelDump
   /**
    * {@inheritdoc}
    */
-  public function createInstance($plugin_id, array $configuration = []) {
+  public function createInstance($plugin_id, array $configuration = []): object {
     if (!$this->isPluginSupported($plugin_id)) {
       $plugin_id = $this->getFallbackPluginId($plugin_id);
     }

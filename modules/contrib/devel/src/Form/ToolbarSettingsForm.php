@@ -48,7 +48,7 @@ class ToolbarSettingsForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state) {
+  public function buildForm(array $form, FormStateInterface $form_state): array {
     $config = $this->configFactory->getEditable('devel.toolbar.settings');
 
     $form['toolbar_items'] = [

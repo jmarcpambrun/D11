@@ -6,11 +6,13 @@ use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\KernelTests\Core\Entity\EntityKernelTestBase;
 use Drupal\Tests\field\Traits\EntityReferenceFieldCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test Load with References.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelEntityToArrayTest extends EntityKernelTestBase {
 
   use EntityReferenceFieldCreationTrait;

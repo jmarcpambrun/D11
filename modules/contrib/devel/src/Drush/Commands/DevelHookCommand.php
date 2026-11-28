@@ -46,7 +46,7 @@ class DevelHookCommand extends Command {
       ->addUsage('devel:hook cron');
   }
 
-  protected function interact(InputInterface $input, OutputInterface $output) {
+  protected function interact(InputInterface $input, OutputInterface $output): void {
     if (!$hook = $input->getArgument('hook')) {
       throw new \InvalidArgumentException(dt('No hook specified.'));
     }

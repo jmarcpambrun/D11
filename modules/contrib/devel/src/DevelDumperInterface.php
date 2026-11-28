@@ -7,7 +7,7 @@ use Drupal\Component\Render\MarkupInterface;
 /**
  * Base interface definition for DevelDumper plugins.
  *
- * @see \Drupal\devel\Annotation\DevelDumper
+ * @see \Drupal\devel\Attribute\DevelDumper
  * @see \Drupal\devel\DevelDumperPluginManager
  * @see \Drupal\devel\DevelDumperBase
  * @see plugin_api

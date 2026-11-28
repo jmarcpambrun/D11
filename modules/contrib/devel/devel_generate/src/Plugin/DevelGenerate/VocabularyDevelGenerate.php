@@ -5,29 +5,30 @@ namespace Drupal\devel_generate\Plugin\DevelGenerate;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Language\LanguageInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\devel_generate\Attribute\DevelGenerate;
 use Drupal\devel_generate\DevelGenerateBase;
 use Drupal\taxonomy\VocabularyStorageInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides a VocabularyDevelGenerate plugin.
- *
- * @DevelGenerate(
- *   id = "vocabulary",
- *   label = @Translation("vocabularies"),
- *   description = @Translation("Generate a given number of vocabularies. Optionally delete current vocabularies."),
- *   url = "vocabs",
- *   permission = "administer devel_generate",
- *   settings = {
- *     "num" = 1,
- *     "title_length" = 12,
- *     "kill" = FALSE
- *   },
- *   dependencies = {
- *     "taxonomy",
- *   },
- * )
  */
+#[DevelGenerate(
+  id: 'vocabulary',
+  label: new TranslatableMarkup('vocabularies'),
+  description: new TranslatableMarkup('Generate a given number of vocabularies. Optionally delete current vocabularies.'),
+  url: 'vocabs',
+  permission: 'administer devel_generate',
+  settings: [
+    'num' => 1,
+    'title_length' => 12,
+    'kill' => FALSE,
+  ],
+  dependencies: [
+    'taxonomy',
+  ],
+)]
 class VocabularyDevelGenerate extends DevelGenerateBase implements ContainerFactoryPluginInterface {
 
   /**

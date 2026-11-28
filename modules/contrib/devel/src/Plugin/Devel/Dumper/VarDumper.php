@@ -3,6 +3,8 @@
 namespace Drupal\devel\Plugin\Devel\Dumper;
 
 use Drupal\Component\Render\MarkupInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\devel\Attribute\DevelDumper;
 use Drupal\devel\DevelDumperBase;
 use Symfony\Component\VarDumper\Cloner\VarCloner;
 use Symfony\Component\VarDumper\Dumper\CliDumper;
@@ -10,13 +12,12 @@ use Symfony\Component\VarDumper\Dumper\HtmlDumper;
 
 /**
  * Provides a Symfony VarDumper dumper plugin.
- *
- * @DevelDumper(
- *   id = "var_dumper",
- *   label = @Translation("Symfony var-dumper"),
- *   description = @Translation("Wrapper for <a href='https://github.com/symfony/var-dumper'>Symfony var-dumper</a> debugging tool."),
- * )
  */
+#[DevelDumper(
+  id: 'var_dumper',
+  label: new TranslatableMarkup('Symfony var-dumper'),
+  description: new TranslatableMarkup("Wrapper for <a href='https://github.com/symfony/var-dumper'>Symfony var-dumper</a> debugging tool."),
+)]
 class VarDumper extends DevelDumperBase {
 
   /**

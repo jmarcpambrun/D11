@@ -4,6 +4,7 @@ namespace Drupal\devel\Element;
 
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Render\Attribute\RenderElement;
 use Drupal\Core\Render\Element\RenderElementBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -23,9 +24,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   '#empty' => $this->t('No element found.'),
  * ];
  * @endcode
- *
- * @RenderElement("devel_table_filter")
  */
+#[RenderElement('devel_table_filter')]
 class ClientSideFilterTable extends RenderElementBase implements ContainerFactoryPluginInterface {
 
   // phpcs:ignore Generic.CodeAnalysis.UselessOverridingMethod.Found

@@ -15,6 +15,7 @@ use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
 use Drupal\user\Entity\User;
 use Drush\TestTraits\DrushTestTrait;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test class for the Devel Generate drush commands.
@@ -22,6 +23,7 @@ use PHPUnit\Framework\Attributes\Group;
  * Note: Drush must be in the Composer project.
  */
 #[Group('devel_generate')]
+#[RunTestsInSeparateProcesses]
 class DevelGenerateCommandsTest extends BrowserTestBase {
 
   use DrushTestTrait;

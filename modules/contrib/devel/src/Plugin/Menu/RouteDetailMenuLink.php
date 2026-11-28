@@ -13,7 +13,7 @@ class RouteDetailMenuLink extends MenuLinkDefault {
   /**
    * {@inheritdoc}
    */
-  public function getOptions() {
+  public function getOptions(): array {
     $options = parent::getOptions();
     $options['query']['path'] = '/' . Url::fromRoute('<current>')->getInternalPath();
     return $options;

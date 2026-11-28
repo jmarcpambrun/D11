@@ -5,11 +5,13 @@ namespace Drupal\Tests\devel\Functional;
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Core\Session\AccountInterface;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests switch user.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelSwitchUserTest extends DevelBrowserTestBase {
 
   /**
@@ -226,7 +228,7 @@ class DevelSwitchUserTest extends DevelBrowserTestBase {
    *   The expected number of items.
    */
   public function assertSwitchUserListCount($number): void {
-    $result = $this->xpath('//div[@id=:block]//ul/li/a', [':block' => 'block-switch-user']);
+    $result = $this->getSession()->getPage()->findAll('xpath', $this->assertSession()->buildXPathQuery('//div[@id=:block]//ul/li/a', [':block' => 'block-switch-user']));
     $this->assertCount($number, $result);
   }
 
@@ -237,7 +239,7 @@ class DevelSwitchUserTest extends DevelBrowserTestBase {
    *   The username to check.
    */
   public function assertSwitchUserListContainsUser($username): void {
-    $result = $this->xpath('//div[@id=:block]//ul/li/a[normalize-space()=:user]', [':block' => 'block-switch-user', ':user' => $username]);
+    $result = $this->getSession()->getPage()->findAll('xpath', $this->assertSession()->buildXPathQuery('//div[@id=:block]//ul/li/a[normalize-space()=:user]', [':block' => 'block-switch-user', ':user' => $username]));
     $this->assertTrue(count($result) > 0, new FormattableMarkup('User "%user" is included in the switch user list.', ['%user' => $username]));
   }
 
@@ -248,7 +250,7 @@ class DevelSwitchUserTest extends DevelBrowserTestBase {
    *   The username to check.
    */
   public function assertSwitchUserListNoContainsUser($username): void {
-    $result = $this->xpath('//div[@id=:block]//ul/li/a[normalize-space()=:user]', [':block' => 'block-switch-user', ':user' => $username]);
+    $result = $this->getSession()->getPage()->findAll('xpath', $this->assertSession()->buildXPathQuery('//div[@id=:block]//ul/li/a[normalize-space()=:user]', [':block' => 'block-switch-user', ':user' => $username]));
     $this->assertTrue(count($result) == 0, new FormattableMarkup('User "%user" is not included in the switch user list.', ['%user' => $username]));
   }
 
@@ -256,7 +258,7 @@ class DevelSwitchUserTest extends DevelBrowserTestBase {
    * Helper function for verify if the search form is shown.
    */
   public function assertSwitchUserSearchForm(): void {
-    $result = $this->xpath('//div[@id=:block]//form[contains(@class, :form)]', [':block' => 'block-switch-user', ':form' => 'devel-switchuser-form']);
+    $result = $this->getSession()->getPage()->findAll('xpath', $this->assertSession()->buildXPathQuery('//div[@id=:block]//form[contains(@class, :form)]', [':block' => 'block-switch-user', ':form' => 'devel-switchuser-form']));
     $this->assertTrue(count($result) > 0, 'The search form is shown.');
   }
 
@@ -264,7 +266,7 @@ class DevelSwitchUserTest extends DevelBrowserTestBase {
    * Helper function for verify if the search form is not shown.
    */
   public function assertSwitchUserNoSearchForm(): void {
-    $result = $this->xpath('//div[@id=:block]//form[contains(@class, :form)]', [':block' => 'block-switch-user', ':form' => 'devel-switchuser-form']);
+    $result = $this->getSession()->getPage()->findAll('xpath', $this->assertSession()->buildXPathQuery('//div[@id=:block]//form[contains(@class, :form)]', [':block' => 'block-switch-user', ':form' => 'devel-switchuser-form']));
     $this->assertTrue(count($result) == 0, 'The search form is not shown.');
   }
 

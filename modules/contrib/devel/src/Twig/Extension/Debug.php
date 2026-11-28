@@ -36,7 +36,7 @@ class Debug extends AbstractExtension {
   /**
    * {@inheritdoc}
    */
-  public function getFunctions() {
+  public function getFunctions(): array {
     $options = [
       'is_safe' => ['html'],
       'needs_environment' => TRUE,

@@ -13,7 +13,7 @@ class DestinationMenuLink extends MenuLinkDefault {
   /**
    * {@inheritdoc}
    */
-  public function getOptions() {
+  public function getOptions(): array {
     $options = parent::getOptions();
     // Append the current path as destination to the query string.
     $options['query']['destination'] = Url::fromRoute('<current>')->toString();

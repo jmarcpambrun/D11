@@ -7,11 +7,13 @@ use Drupal\node\Entity\Node;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the logic to generate data.
  */
 #[Group('devel_generate')]
+#[RunTestsInSeparateProcesses]
 class DevelGenerateBrowserTest extends DevelGenerateBrowserTestBase {
 
   use MediaTypeCreationTrait;

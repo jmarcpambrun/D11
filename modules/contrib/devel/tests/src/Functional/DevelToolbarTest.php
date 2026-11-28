@@ -4,17 +4,19 @@ namespace Drupal\Tests\devel\Functional;
 
 use Drupal\Core\Menu\MenuTreeParameters;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests devel toolbar module functionality.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelToolbarTest extends DevelBrowserTestBase {
 
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['devel', 'toolbar', 'block', 'node'];
+  protected static $modules = ['devel', 'toolbar', 'block', 'node', 'dynamic_page_cache'];
 
   /**
    * The user for tests.

@@ -21,6 +21,8 @@
   <exclude-pattern>\.patch</exclude-pattern>
   <exclude-pattern>interdif</exclude-pattern>
   <exclude-pattern>\.ddev</exclude-pattern>
+  <!-- Written by the GitLab CI templates, not part of the module. -->
+  <exclude-pattern>gitlab_templates_version\.txt</exclude-pattern>
 
   <!-- Examples for how you disable rules you do not like. -->
   <!-- Exclude a sniff from running on specific files. -->

@@ -52,7 +52,7 @@ class DevelGenerateForm extends FormBase {
    */
   protected function getPluginIdFromRequest() {
     $request = $this->requestStack->getCurrentRequest();
-    return $request->get('_plugin_id');
+    return $request->attributes->get('_plugin_id');
   }
 
   /**

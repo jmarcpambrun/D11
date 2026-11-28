@@ -8,27 +8,29 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Menu\MenuLinkTreeInterface;
 use Drupal\Core\Menu\MenuTreeParameters;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\devel_generate\Attribute\DevelGenerate;
 use Drupal\devel_generate\DevelGenerateBase;
 use Drupal\menu_link_content\MenuLinkContentStorageInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides a MenuDevelGenerate plugin.
- *
- * @DevelGenerate(
- *   id = "menu",
- *   label = @Translation("menus"),
- *   description = @Translation("Generate a given number of menus and menu
- *   links. Optionally delete current menus."), url = "menu", permission =
- *   "administer devel_generate", settings = {
- *     "num_menus" = 2,
- *     "num_links" = 50,
- *     "title_length" = 12,
- *     "max_width" = 6,
- *     "kill" = FALSE,
- *   }
- * )
  */
+#[DevelGenerate(
+  id: 'menu',
+  label: new TranslatableMarkup('menus'),
+  description: new TranslatableMarkup('Generate a given number of menus and menu links. Optionally delete current menus.'),
+  url: 'menu',
+  permission: 'administer devel_generate',
+  settings: [
+    'num_menus' => 2,
+    'num_links' => 50,
+    'title_length' => 12,
+    'max_width' => 6,
+    'kill' => FALSE,
+  ],
+)]
 class MenuDevelGenerate extends DevelGenerateBase implements ContainerFactoryPluginInterface {
 
   /**

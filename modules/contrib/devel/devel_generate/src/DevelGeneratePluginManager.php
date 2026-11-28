@@ -10,7 +10,8 @@ use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
 use Drupal\Core\StringTranslation\TranslationInterface;
-use Drupal\devel_generate\Annotation\DevelGenerate;
+use Drupal\devel_generate\Annotation\DevelGenerate as DevelGenerateAnnotation;
+use Drupal\devel_generate\Attribute\DevelGenerate;
 
 /**
  * Plugin type manager for DevelGenerate plugins.
@@ -48,7 +49,7 @@ class DevelGeneratePluginManager extends DefaultPluginManager {
     protected TranslationInterface $stringTranslation,
     protected EntityFieldManagerInterface $entityFieldManager,
   ) {
-    parent::__construct('Plugin/DevelGenerate', $namespaces, $module_handler, NULL, DevelGenerate::class);
+    parent::__construct('Plugin/DevelGenerate', $namespaces, $module_handler, NULL, DevelGenerate::class, DevelGenerateAnnotation::class);
     $this->moduleHandler = $module_handler;
     $this->alterInfo('devel_generate_info');
     $this->setCacheBackend($cache_backend, 'devel_generate_plugins');

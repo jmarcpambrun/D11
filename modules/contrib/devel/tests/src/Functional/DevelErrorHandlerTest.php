@@ -3,11 +3,13 @@
 namespace Drupal\Tests\devel\Functional;
 
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests devel error handler.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelErrorHandlerTest extends DevelBrowserTestBase {
 
   /**

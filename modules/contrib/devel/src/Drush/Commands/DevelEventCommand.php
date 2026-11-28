@@ -44,7 +44,7 @@ class DevelEventCommand extends Command {
       ->addUsage('devel-event kernel.terminate');
   }
 
-  protected function interact(InputInterface $input, OutputInterface $output) {
+  protected function interact(InputInterface $input, OutputInterface $output): void {
     $event = $input->getArgument('event');
     $io = new DrushStyle($input, $output);
     if (!$event) {

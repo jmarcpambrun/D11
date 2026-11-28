@@ -9,7 +9,10 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Language\LanguageInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\devel_generate\Attribute\DevelGenerate;
 use Drupal\devel_generate\DevelGenerateBase;
+use Drupal\filter\FilterFormatRepositoryInterface;
 use Drupal\taxonomy\TermInterface;
 use Drupal\taxonomy\TermStorageInterface;
 use Drupal\taxonomy\VocabularyStorageInterface;
@@ -17,25 +20,24 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides a TermDevelGenerate plugin.
- *
- * @DevelGenerate(
- *   id = "term",
- *   label = @Translation("terms"),
- *   description = @Translation("Generate a given number of terms. Optionally delete current terms."),
- *   url = "term",
- *   permission = "administer devel_generate",
- *   settings = {
- *     "num" = 10,
- *     "title_length" = 12,
- *     "minimum_depth" = 1,
- *     "maximum_depth" = 4,
- *     "kill" = FALSE,
- *   },
- *   dependencies = {
- *     "taxonomy",
- *   },
- * )
  */
+#[DevelGenerate(
+  id: 'term',
+  label: new TranslatableMarkup('terms'),
+  description: new TranslatableMarkup('Generate a given number of terms. Optionally delete current terms.'),
+  url: 'term',
+  permission: 'administer devel_generate',
+  settings: [
+    'num' => 10,
+    'title_length' => 12,
+    'minimum_depth' => 1,
+    'maximum_depth' => 4,
+    'kill' => FALSE,
+  ],
+  dependencies: [
+    'taxonomy',
+  ],
+)]
 class TermDevelGenerate extends DevelGenerateBase implements ContainerFactoryPluginInterface {
 
   /**
@@ -69,6 +71,11 @@ class TermDevelGenerate extends DevelGenerateBase implements ContainerFactoryPlu
   protected ?ContentTranslationManagerInterface $contentTranslationManager = NULL;
 
   /**
+   * The filter format repository.
+   */
+  protected FilterFormatRepositoryInterface $filterFormatRepository;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
@@ -82,6 +89,7 @@ class TermDevelGenerate extends DevelGenerateBase implements ContainerFactoryPlu
     $instance->termStorage = $entity_type_manager->getStorage('taxonomy_term');
     $instance->database = $container->get('database');
     $instance->contentTranslationManager = $content_translation_manager;
+    $instance->filterFormatRepository = $container->get(FilterFormatRepositoryInterface::class);
 
     return $instance;
   }
@@ -312,7 +320,7 @@ class TermDevelGenerate extends DevelGenerateBase implements ContainerFactoryPlu
       $values = [
         'name' => $name,
         'description' => 'Description of ' . $name . ' (depth ' . $depth . ')',
-        'format' => filter_fallback_format(),
+        'format' => $this->filterFormatRepository->getFallbackFormatId(),
         'weight' => mt_rand(0, 10),
         'vid' => $vid,
         'parent' => [$parent],

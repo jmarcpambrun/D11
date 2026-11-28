@@ -3,25 +3,27 @@
 namespace Drupal\devel\Plugin\Block;
 
 use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Form\FormBuilderInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AnonymousUserSession;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\devel\Form\SwitchUserForm;
 use Drupal\devel\SwitchUserListHelper;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides a block for switching users.
- *
- * @Block(
- *   id = "devel_switch_user",
- *   admin_label = @Translation("Switch user"),
- *   category = "Devel"
- * )
  */
+#[Block(
+  id: 'devel_switch_user',
+  admin_label: new TranslatableMarkup('Switch user'),
+  category: new TranslatableMarkup('Devel'),
+)]
 class SwitchUserBlock extends BlockBase implements ContainerFactoryPluginInterface {
 
   /**
@@ -65,14 +67,14 @@ class SwitchUserBlock extends BlockBase implements ContainerFactoryPluginInterfa
   /**
    * {@inheritdoc}
    */
-  protected function blockAccess(AccountInterface $account) {
+  protected function blockAccess(AccountInterface $account): AccessResultInterface {
     return AccessResult::allowedIfHasPermission($account, 'switch users');
   }
 
   /**
    * {@inheritdoc}
    */
-  public function blockForm($form, FormStateInterface $form_state) {
+  public function blockForm($form, FormStateInterface $form_state): array {
     $anonymous = new AnonymousUserSession();
     $form['list_size'] = [
       '#type' => 'number',

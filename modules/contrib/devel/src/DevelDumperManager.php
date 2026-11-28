@@ -29,6 +29,13 @@ class DevelDumperManager implements DevelDumperManagerInterface {
   protected ImmutableConfig $config;
 
   /**
+   * Entities already converted, keyed by entity type ID and entity ID.
+   *
+   * The values are the array paths where each entity was first seen.
+   */
+  protected array $seenEntities = [];
+
+  /**
    * Constructs a DevelDumperPluginManager object.
    *
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
@@ -67,7 +74,7 @@ class DevelDumperManager implements DevelDumperManagerInterface {
    */
   protected function createInstance(?string $plugin_id = NULL) {
     if (!$plugin_id || !$this->dumperManager->isPluginSupported($plugin_id)) {
-      $plugin_id = $this->config->get('devel_dumper');
+      $plugin_id = (string) $this->config->get('devel_dumper');
     }
 
     return $this->dumperManager->createInstance($plugin_id);
@@ -180,7 +187,7 @@ class DevelDumperManager implements DevelDumperManagerInterface {
    */
   protected function entityToArrayWithReferences(EntityInterface $entity, int $depth = 0, array $array_path = []) {
     // Note that we've now seen this entity.
-    $seen = &drupal_static(__FUNCTION__);
+    $seen = &$this->seenEntities;
     $seen_key = $entity->getEntityTypeId() . '-' . $entity->id();
     if (!isset($seen[$seen_key])) {
       $seen[$seen_key] = $array_path;

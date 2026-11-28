@@ -8,11 +8,13 @@ use Drupal\Core\Render\Element\Form;
 use Drupal\Core\Render\Element\Html;
 use Drupal\Core\Url;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests element info pages and links.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelElementInfoTest extends DevelBrowserTestBase {
 
   /**

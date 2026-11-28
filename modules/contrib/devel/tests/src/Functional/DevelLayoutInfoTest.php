@@ -3,11 +3,13 @@
 namespace Drupal\Tests\devel\Functional;
 
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests layout info pages and links.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelLayoutInfoTest extends DevelBrowserTestBase {
 
   /**

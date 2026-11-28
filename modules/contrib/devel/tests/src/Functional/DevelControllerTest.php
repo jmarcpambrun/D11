@@ -8,11 +8,13 @@ use Drupal\devel_entity_test\Entity\DevelEntityTestEdit;
 use Drupal\devel_entity_test\Entity\DevelEntityTestNoLinks;
 use Drupal\entity_test\Entity\EntityTest;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests Devel controller.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelControllerTest extends DevelBrowserTestBase {
 
   /**

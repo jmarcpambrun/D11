@@ -10,7 +10,7 @@ use Drupal\devel\Twig\Extension\Debug;
 /**
  * Defines a base devel dumper implementation.
  *
- * @see \Drupal\devel\Annotation\DevelDumper
+ * @see \Drupal\devel\Attribute\DevelDumper
  * @see \Drupal\devel\DevelDumperInterface
  * @see \Drupal\devel\DevelDumperPluginManager
  * @see plugin_api

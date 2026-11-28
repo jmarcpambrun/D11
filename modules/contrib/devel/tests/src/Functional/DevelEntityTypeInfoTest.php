@@ -7,11 +7,13 @@ use Drupal\Core\Datetime\Entity\DateFormat;
 use Drupal\Core\Entity\Entity\EntityViewMode;
 use Drupal\Core\Url;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests entity type info pages and links.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelEntityTypeInfoTest extends DevelBrowserTestBase {
 
   /**

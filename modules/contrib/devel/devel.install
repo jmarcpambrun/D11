@@ -18,27 +18,8 @@ function devel_install() {
   if (isset($rich_dumper)) {
     \Drupal::configFactory()->getEditable('devel.settings')
       ->set('devel_dumper', $rich_dumper)
-      ->save(TRUE);
+      ->save();
   }
-}
-
-/**
- * Implements hook_requirements().
- */
-function devel_requirements($phase) {
-  $requirements = [];
-
-  if ($phase == 'runtime') {
-    // To understand the reasons why this message is marked as info see
-    // https://www.drupal.org/node/2834400.
-    $requirements['devel'] = [
-      'title' => t('Devel module enabled'),
-      'description' => t("The Devel module provides access to internal debugging information; therefore it's recommended to disable this module on sites in production."),
-      'severity' => REQUIREMENT_INFO,
-    ];
-  }
-
-  return $requirements;
 }
 
 /**

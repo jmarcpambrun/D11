@@ -5,11 +5,13 @@ namespace Drupal\Tests\devel\Functional;
 use Drupal\Core\Url;
 use Drupal\devel\Routing\RouteSubscriber;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests container info pages and links.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelContainerInfoTest extends DevelBrowserTestBase {
 
   use DevelWebAssertHelper;

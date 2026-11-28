@@ -3,11 +3,13 @@
 namespace Drupal\Tests\devel\Functional;
 
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests pluggable dumper feature.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelDumperTest extends DevelBrowserTestBase {
 
   /**
@@ -86,19 +88,19 @@ class DevelDumperTest extends DevelBrowserTestBase {
     $this->assertSession()->pageTextContains('The configuration options have been saved.');
 
     $this->drupalGet('devel_dumper_test/dump');
-    $elements = $this->xpath('//body/pre[contains(text(), :message)]', [':message' => 'AvailableTestDumper::dump() Test output']);
+    $elements = $this->getSession()->getPage()->findAll('xpath', $this->assertSession()->buildXPathQuery('//body/pre[contains(text(), :message)]', [':message' => 'AvailableTestDumper::dump() Test output']));
     $this->assertNotEmpty($elements, 'Dumped message #1 is present.');
 
     $this->drupalGet('devel_dumper_test/message');
-    $elements = $this->xpath('//div[@aria-label="Status message"]/pre[contains(text(), :message)]', [':message' => 'AvailableTestDumper::export() Test output']);
+    $elements = $this->getSession()->getPage()->findAll('xpath', $this->assertSession()->buildXPathQuery('//div[@aria-label="Status message"]/pre[contains(text(), :message)]', [':message' => 'AvailableTestDumper::export() Test output']));
     $this->assertNotEmpty($elements, 'Dumped message #2 is present.');
 
     $this->drupalGet('devel_dumper_test/export');
-    $elements = $this->xpath('//div[@class="layout-content"]//pre[contains(text(), :message)]', [':message' => 'AvailableTestDumper::export() Test output']);
+    $elements = $this->getSession()->getPage()->findAll('xpath', $this->assertSession()->buildXPathQuery('//div[@class="layout-content"]//pre[contains(text(), :message)]', [':message' => 'AvailableTestDumper::export() Test output']));
     $this->assertNotEmpty($elements, 'Dumped message #3 is present.');
 
     $this->drupalGet('devel_dumper_test/export_renderable');
-    $elements = $this->xpath('//div[@class="layout-content"]//pre[contains(text(), :message)]', [':message' => 'AvailableTestDumper::exportAsRenderable() Test output']);
+    $elements = $this->getSession()->getPage()->findAll('xpath', $this->assertSession()->buildXPathQuery('//div[@class="layout-content"]//pre[contains(text(), :message)]', [':message' => 'AvailableTestDumper::exportAsRenderable() Test output']));
     $this->assertNotEmpty($elements, 'Dumped message #4 is present.');
     // Ensures that plugins can add libraries to the page when the
     // ::exportAsRenderable() method is used.

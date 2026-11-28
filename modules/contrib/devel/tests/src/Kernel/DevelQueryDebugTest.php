@@ -7,11 +7,13 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests query debug.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelQueryDebugTest extends KernelTestBase {
 
   use MessengerTrait;
@@ -34,7 +36,6 @@ class DevelQueryDebugTest extends KernelTestBase {
   protected function setUp(): void {
     parent::setUp();
 
-    $this->installSchema('system', 'sequences');
     $this->installConfig(['system', 'devel']);
     $this->installEntitySchema('user');
 

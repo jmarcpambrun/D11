@@ -7,6 +7,8 @@ use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\devel_generate\Attribute\DevelGenerate;
 use Drupal\devel_generate\DevelGenerateBase;
 use Drupal\user\RoleStorageInterface;
 use Drupal\user\UserStorageInterface;
@@ -14,20 +16,19 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides a UserDevelGenerate plugin.
- *
- * @DevelGenerate(
- *   id = "user",
- *   label = @Translation("users"),
- *   description = @Translation("Generate a given number of users. Optionally delete current users."),
- *   url = "user",
- *   permission = "administer devel_generate",
- *   settings = {
- *     "num" = 50,
- *     "kill" = FALSE,
- *     "pass" = ""
- *   }
- * )
  */
+#[DevelGenerate(
+  id: 'user',
+  label: new TranslatableMarkup('users'),
+  description: new TranslatableMarkup('Generate a given number of users. Optionally delete current users.'),
+  url: 'user',
+  permission: 'administer devel_generate',
+  settings: [
+    'num' => 50,
+    'kill' => FALSE,
+    'pass' => '',
+  ],
+)]
 class UserDevelGenerate extends DevelGenerateBase implements ContainerFactoryPluginInterface {
 
   /**

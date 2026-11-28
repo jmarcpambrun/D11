@@ -9,11 +9,13 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests Twig extensions.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelTwigExtensionTest extends KernelTestBase {
 
   use DevelDumperTestTrait;
@@ -40,7 +42,6 @@ class DevelTwigExtensionTest extends KernelTestBase {
     parent::setUp();
 
     $this->installEntitySchema('user');
-    $this->installSchema('system', 'sequences');
 
     $devel_role = Role::create([
       'id' => 'admin',

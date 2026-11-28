@@ -57,7 +57,7 @@
         "drupal/counter": "^1.5",
         "drupal/csv_serialization": "4.0.1",
         "drupal/ctools": "^4.1",
-        "drupal/devel": "5.5.0",
+        "drupal/devel": "^5.6@RC",
         "drupal/devel_entity_updates": "^5.0",
         "drupal/drd": "4.1.7",
         "drupal/drd_agent": "^4.1",

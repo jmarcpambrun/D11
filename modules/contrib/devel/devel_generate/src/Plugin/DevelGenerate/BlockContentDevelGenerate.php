@@ -10,27 +10,28 @@ use Drupal\Core\Extension\ExtensionPathResolver;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Language\LanguageInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\devel_generate\Attribute\DevelGenerate;
 use Drupal\devel_generate\DevelGenerateBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides a BlockContentDevelGenerate plugin.
- *
- * @DevelGenerate(
- *   id = "block_content",
- *   label = @Translation("Block Content"),
- *   description = @Translation("Generate a given number of Block content blocks. Optionally delete current blocks."),
- *   url = "block-content",
- *   permission = "administer devel_generate",
- *   settings = {
- *     "num" = 50,
- *     "kill" = FALSE,
- *     "title_length" = 4,
- *     "add_type_label" = FALSE,
- *     "reusable" = TRUE
- *   },
- * )
  */
+#[DevelGenerate(
+  id: 'block_content',
+  label: new TranslatableMarkup('Block Content'),
+  description: new TranslatableMarkup('Generate a given number of Block content blocks. Optionally delete current blocks.'),
+  url: 'block-content',
+  permission: 'administer devel_generate',
+  settings: [
+    'num' => 50,
+    'kill' => FALSE,
+    'title_length' => 4,
+    'add_type_label' => FALSE,
+    'reusable' => TRUE,
+  ],
+)]
 class BlockContentDevelGenerate extends DevelGenerateBase implements ContainerFactoryPluginInterface {
 
   /**

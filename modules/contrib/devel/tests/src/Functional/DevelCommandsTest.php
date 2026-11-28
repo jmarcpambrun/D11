@@ -7,6 +7,7 @@ use Drupal\devel\Drush\Commands\DevelTokenCommand;
 use Drupal\Tests\BrowserTestBase;
 use Drush\TestTraits\DrushTestTrait;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test class for the Devel drush commands.
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\Group;
  * Note: Drush must be installed. Add it to your require-dev in composer.json.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelCommandsTest extends BrowserTestBase {
 
   use DrushTestTrait;

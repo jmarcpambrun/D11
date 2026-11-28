@@ -2,8 +2,8 @@
 
 namespace Drupal\devel_generate\Plugin\DevelGenerate;
 
+use Drupal\comment\CommentingStatus;
 use Drupal\comment\CommentManagerInterface;
-use Drupal\comment\Plugin\Field\FieldType\CommentItemInterface;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Component\Utility\Random;
@@ -17,6 +17,8 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Language\LanguageInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Routing\UrlGeneratorInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\devel_generate\Attribute\DevelGenerate;
 use Drupal\devel_generate\DevelGenerateBase;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\node\NodeInterface;
@@ -28,25 +30,24 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides a ContentDevelGenerate plugin.
- *
- * @DevelGenerate(
- *   id = "content",
- *   label = @Translation("content"),
- *   description = @Translation("Generate a given number of content. Optionally delete current content."),
- *   url = "content",
- *   permission = "administer devel_generate",
- *   settings = {
- *     "num" = 50,
- *     "kill" = FALSE,
- *     "max_comments" = 0,
- *     "title_length" = 4,
- *     "add_type_label" = FALSE
- *   },
- *   dependencies = {
- *     "node",
- *   },
- * )
  */
+#[DevelGenerate(
+  id: 'content',
+  label: new TranslatableMarkup('content'),
+  description: new TranslatableMarkup('Generate a given number of content. Optionally delete current content.'),
+  url: 'content',
+  permission: 'administer devel_generate',
+  settings: [
+    'num' => 50,
+    'kill' => FALSE,
+    'max_comments' => 0,
+    'title_length' => 4,
+    'add_type_label' => FALSE,
+  ],
+  dependencies: [
+    'node',
+  ],
+)]
 class ContentDevelGenerate extends DevelGenerateBase implements ContainerFactoryPluginInterface {
 
   /**
@@ -535,7 +536,7 @@ class ContentDevelGenerate extends DevelGenerateBase implements ContainerFactory
     $values['authors'] = is_null($options['authors']) ? [] : explode(',', $options['authors']);
     $values['roles'] = self::csvToArray($options['roles']);
 
-    $all_types = array_keys(node_type_get_names());
+    $all_types = array_keys($this->nodeTypeStorage->loadMultiple());
     $default_types = array_intersect(['page', 'article'], $all_types);
     $selected_types = self::csvToArray($options['bundles'] ?: $default_types);
 
@@ -778,7 +779,7 @@ class ContentDevelGenerate extends DevelGenerateBase implements ContainerFactory
           continue;
         }
 
-        if ($node->get($field_name)->getValue()[0]['status'] !== CommentItemInterface::OPEN) {
+        if ($node->get($field_name)->getValue()[0]['status'] !== CommentingStatus::Open->value) {
           continue;
         }
 

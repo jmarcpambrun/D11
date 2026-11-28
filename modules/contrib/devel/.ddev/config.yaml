@@ -1,7 +1,7 @@
 name: devel
-type: drupal10
+type: drupal11
 docroot: web
-php_version: "8.1"
+php_version: "8.5"
 webserver_type: nginx-fpm
 router_http_port: "80"
 router_https_port: "443"
@@ -16,3 +16,4 @@ composer_version: "2"
 web_environment:
   - SIMPLETEST_DB=mysql://root:root@ddev-devel-db/db
   - SIMPLETEST_BASE_URL=http://ddev-devel-web
+corepack_enable: true

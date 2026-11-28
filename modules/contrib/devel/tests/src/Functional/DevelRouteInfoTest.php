@@ -4,11 +4,13 @@ namespace Drupal\Tests\devel\Functional;
 
 use Drupal\Core\Url;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests routes info pages and links.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelRouteInfoTest extends DevelBrowserTestBase {
 
   /**
@@ -74,7 +76,9 @@ class DevelRouteInfoTest extends DevelBrowserTestBase {
     ];
 
     foreach ($expected_routes as $route_name => $expected) {
-      $row = $page->find('css', sprintf('table.devel-route-list tbody tr:contains("%s")', $route_name));
+      // Match the route name exactly, other route names can contain it (e.g.
+      // 'user.login' and 'user.login.http').
+      $row = $page->find('xpath', sprintf('//table[contains(@class, "devel-route-list")]/tbody/tr[normalize-space(td[1]) = "%s"]', $route_name));
       $this->assertNotNull($row);
 
       $cells = $row->findAll('css', 'td');

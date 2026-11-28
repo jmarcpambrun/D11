@@ -3,17 +3,18 @@
 namespace Drupal\devel_dumper_test\Plugin\Devel\Dumper;
 
 use Drupal\Component\Render\MarkupInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\devel\Attribute\DevelDumper;
 use Drupal\devel\DevelDumperBase;
 
 /**
  * Provides a AvailableTestDumper plugin.
- *
- * @DevelDumper(
- *   id = "available_test_dumper",
- *   label = @Translation("Available test dumper."),
- *   description = @Translation("Drupal dumper for testing purposes (available).")
- * )
  */
+#[DevelDumper(
+  id: 'available_test_dumper',
+  label: new TranslatableMarkup('Available test dumper.'),
+  description: new TranslatableMarkup('Drupal dumper for testing purposes (available).'),
+)]
 class AvailableTestDumper extends DevelDumperBase {
 
   /**

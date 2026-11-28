@@ -2,11 +2,11 @@ type: module
 name: 'Devel Generate'
 description: 'Generate test users, nodes, menus, taxonomy terms...'
 package: Development
-core_version_requirement: ">=10.0 <12.0.0-stable"
+core_version_requirement: "^11.4 || ^12"
 tags:
   - developer
 
-# Information added by Drupal.org packaging script on 2025-11-27
-version: '5.5.0'
+# Information added by Drupal.org packaging script on 2026-11-10
+version: '5.6.0-rc1'
 project: 'devel'
-datestamp: 1764211208
+datestamp: 1794316492

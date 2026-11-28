@@ -4,11 +4,13 @@ namespace Drupal\Tests\devel\Functional;
 
 use Drupal\Core\Url;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests devel menu links.
  */
 #[Group('devel')]
+#[RunTestsInSeparateProcesses]
 class DevelMenuLinksTest extends DevelBrowserTestBase {
 
   /**
