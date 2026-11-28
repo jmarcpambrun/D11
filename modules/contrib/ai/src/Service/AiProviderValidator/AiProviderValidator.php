@@ -103,28 +103,28 @@ class AiProviderValidator implements AiProviderValidatorInterface {
       if (!empty($config['constraints'])) {
         // Constraint on min and max value.
         if (isset($config['constraints']['min']) || isset($config['constraints']['max'])) {
-          $constraints[] = new Range([
-            'min' => $config['constraints']['min'] ?? NULL,
-            'max' => $config['constraints']['max'] ?? NULL,
-          ]);
+          $constraints[] = new Range(
+            min: $config['constraints']['min'] ?? NULL,
+            max: $config['constraints']['max'] ?? NULL,
+          );
         }
         // Constraint on allowed string values.
         if (!empty($config['constraints']['options'])) {
-          $constraints[] = new Choice([
-            'choices' => $config['constraints']['options'],
-          ]);
+          $constraints[] = new Choice(
+            choices: $config['constraints']['options'],
+          );
         }
       }
 
       $fields[$key] = $isRequired ?
-        new Required(['constraints' => $constraints])
-        : new Optional(['constraints' => $constraints]);
+        new Required($constraints)
+        : new Optional($constraints);
     }
 
-    return new Collection([
-      'fields' => $fields + $this->extraConstraints,
-      'allowExtraFields' => FALSE,
-    ]);
+    return new Collection(
+      fields: $fields + $this->extraConstraints,
+      allowExtraFields: FALSE,
+    );
   }
 
   /**

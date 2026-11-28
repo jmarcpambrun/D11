@@ -2,7 +2,7 @@
 
 ![Packagist Version](https://img.shields.io/packagist/v/yethee/tiktoken)
 ![Build status](https://img.shields.io/github/actions/workflow/status/yethee/tiktoken-php/ci.yml?branch=master)
-[![codecov](https://codecov.io/github/yethee/tiktoken-php/graph/badge.svg)](https://codecov.io/github/yethee/tiktoken-php)
+![Code Coverage](https://app.codacy.com/project/badge/Coverage/49ec3803b480478caeca8903b7ff0a69?branch=master)
 ![License](https://img.shields.io/github/license/yethee/tiktoken-php)
 
 This is a port of the [tiktoken](https://github.com/openai/tiktoken).
@@ -50,20 +50,60 @@ $encProvider->setVocabCache('/path/to/cache');
 // Using the provider
 ```
 
-### Disable cache
+## Lib mode
 
-You can disable the cache, if there are reasons for this,
-in one of the following ways:
+**Experimental**
 
-* Set an empty string for the environment variable `TIKTOKEN_CACHE_DIR`.
-* Programmatically:
+You can use [tiktoken-rs](https://github.com/zurawiki/tiktoken-rs) library via FFI binding.
+This can improve performance when need to encode medium or large texts. However,
+the overhead of data marshalling can lead to poor performance for small texts.
 
 ```php
+use Yethee\Tiktoken\Encoder\LibEncoder;
 use Yethee\Tiktoken\EncoderProvider;
 
-$encProvider = new EncoderProvider();
-$encProvider->setVocabCache(null); // disable the cache
+// LibEncoder::init('/path/to/lib');
+
+$encProvider = new EncoderProvider(true); // Force using the lib encoder
 ```
+
+You need to provide path to the lib before using the provider. There are several ways to do this:
+
+* Use `Yethee\Tiktoken\Encoder\LibEncoder::init()` method.
+* Use `Yethee\Tiktoken\Encoder\LibEncoder::preload()` method, inside opcache preload script.
+* Use environment variable `TIKTOKEN_LIB_PATH` or `LD_LIBRARY_PATH`
+
+### Build lib
+
+#### Requirements
+
+* [Rust](https://www.rust-lang.org/) >= 1.85
+
+```shell
+git clone git@github.com:yethee/tiktoken-php.git
+cd tiktoken-php
+cargo build --release
+```
+
+Copy binary from `target/release`:
+
+* `libtiktoken_php.so` for linux
+* `libtiktoken_php.dylib` for MacOS
+* `tiktoken_php.dll` for Windows
+
+**NOTE:** You can see `.docker/Dockefile` for an example.
+
+### Benchmark
+
+You can see benchmark result in [#27](https://github.com/yethee/tiktoken-php/pull/27) or run it locally:
+
+```shell
+composer bench
+```
+
+### TODO
+
+* Add implementation for `Yethee\Tiktoken\Encoder\LibEncoder::encodeInChunks()` method
 
 ## Limitations
 

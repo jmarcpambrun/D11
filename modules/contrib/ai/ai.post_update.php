@@ -55,7 +55,7 @@ function ai_post_update_13002(): void {
 function ai_post_update_14001() {
   $config = \Drupal::configFactory()->getEditable('ai.settings');
   if ($config->get('global_guardrails') === NULL) {
-    $config->set('global_guardrails', [])->save(TRUE);
+    $config->set('global_guardrails', [])->save();
   }
 }
 

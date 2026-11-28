@@ -30,6 +30,9 @@ ai.settings:
         chat_with_tools:
           label: 'Default chat with tools provider'
           type: ai.default_operation_provider
+        decision:
+          label: 'Default decision provider'
+          type: ai.default_operation_provider
         embeddings:
           label: 'Default embeddings provider'
           type: ai.default_operation_provider

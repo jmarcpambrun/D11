@@ -4,227 +4,591 @@ declare(strict_types=1);
 
 namespace Drupal\ai_api_explorer\Plugin\AiApiExplorer;
 
-use Drupal\Core\File\FileUrlGeneratorInterface;
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Markup;
+use Drupal\Core\StringTranslation\ByteSizeMarkup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
-use Drupal\ai\AiProviderPluginManager;
+use Drupal\ai\OperationType\GenericType\AudioFile;
+use Drupal\ai\OperationType\GenericType\FileBaseInterface;
+use Drupal\ai\OperationType\GenericType\ImageFile;
 use Drupal\ai\OperationType\ImageAndAudioToVideo\ImageAndAudioToVideoInput;
-use Drupal\ai\Service\AiProviderFormHelper;
 use Drupal\ai_api_explorer\AiApiExplorerPluginBase;
 use Drupal\ai_api_explorer\Attribute\AiApiExplorer;
-use Drupal\ai_api_explorer\ExplorerHelper;
-use Drupal\ai_api_explorer\ExplorerOutputFiles;
+use Drupal\ai_api_explorer\CodeExample\CodeExample;
+use Drupal\ai_api_explorer\Element\ExplorerFile;
+use Drupal\ai_api_explorer\Entity\ExplorerRunInterface;
+use Drupal\ai_api_explorer\Entity\ExplorerRunStatus;
+use Drupal\ai_api_explorer\ExplorerUi;
+use Drupal\file\FileInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
- * Plugin implementation of the ai_api_explorer.
+ * Turns an image and an audio track into a video.
  */
 #[AiApiExplorer(
   id: 'image_and_audio_to_video_generator',
-  title: new TranslatableMarkup('Image-and-Audio-to-Video Explorer'),
-  description: new TranslatableMarkup('Contains a form where you can experiment and test the AI image and audio to video tool with prompts.'),
+  title: new TranslatableMarkup('Image and Audio to Video Explorer'),
+  description: new TranslatableMarkup('Turn a still image and a voice track into a short video, for example a talking presenter or an animated poster.'),
+  operation_types: ['image_and_audio_to_video'],
 )]
 final class ImageAndAudioToVideoGenerator extends AiApiExplorerPluginBase {
 
   /**
-   * Constructs the base plugin.
-   *
-   * @param array $configuration
-   *   A configuration array containing information about the plugin instance.
-   * @param string $plugin_id
-   *   The plugin ID for the plugin instance.
-   * @param mixed $plugin_definition
-   *   The plugin implementation definition.
-   * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack
-   *   The request stack.
-   * @param \Drupal\ai\Service\AiProviderFormHelper $aiProviderHelper
-   *   The AI Provider Helper.
-   * @param \Drupal\ai_api_explorer\ExplorerHelper $explorerHelper
-   *   The Explorer helper.
-   * @param \Drupal\ai\AiProviderPluginManager $providerManager
-   *   The Provider Manager.
-   * @param \Drupal\Core\File\FileUrlGeneratorInterface $fileUrlGenerator
-   *   The File Url Generator.
-   * @param \Drupal\ai_api_explorer\ExplorerOutputFiles $outputFiles
-   *   The explorer output files.
+   * The ID of the results region.
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, RequestStack $requestStack, AiProviderFormHelper $aiProviderHelper, ExplorerHelper $explorerHelper, AiProviderPluginManager $providerManager, protected FileUrlGeneratorInterface $fileUrlGenerator, protected ExplorerOutputFiles $outputFiles) {
-    parent::__construct($configuration, $plugin_id, $plugin_definition, $requestStack, $aiProviderHelper, $explorerHelper, $providerManager);
-  }
+  private const RESULTS = 'image-and-audio-to-video-results';
+
+  /**
+   * File extensions of the video formats providers return, by MIME type.
+   */
+  private const VIDEO_TYPES = [
+    'video/mp4' => 'mp4',
+    'video/webm' => 'webm',
+    'video/quicktime' => 'mov',
+    'video/ogg' => 'ogv',
+    'video/x-matroska' => 'mkv',
+  ];
+
+  /**
+   * The entity type manager.
+   */
+  protected ?EntityTypeManagerInterface $entityTypeManager = NULL;
 
   /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
-    return new static(
-      $configuration,
-      $plugin_id,
-      $plugin_definition,
-      $container->get('request_stack'),
-      $container->get('ai.form_helper'),
-      $container->get('ai_api_explorer.helper'),
-      $container->get('ai.provider'),
-      $container->get('file_url_generator'),
-      $container->get('ai_api_explorer.output_files'),
-    );
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  public function isActive(): bool {
-    return $this->providerManager->hasProvidersForOperationType('image_and_audio_to_video');
+    $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
+    // Storages are loaded when used: routes are built without the file module.
+    $instance->entityTypeManager = $container->get('entity_type.manager');
+    return $instance;
   }
 
   /**
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
+    $form = $this->buildLayout($form, self::RESULTS);
+    $defaults = $this->getEditedRunInput($form_state);
+    $source = $this->getSourceFromRequest();
+    // "Use as source" fills the input that takes the kind of file it sent.
+    $source_kind = $source ? $this->fileKind($source['file']) : NULL;
+    $source_fid = $source && !$defaults ? (int) $source['file']->id() : NULL;
 
-    // Get the query string for provider_id, model_id.
-    $request = $this->getRequest();
-    if ($request->query->get('provider_id')) {
-      $form_state->setValue('ata_ai_provider', $request->query->get('provider_id'));
-    }
-    if ($request->query->get('model_id')) {
-      $form_state->setValue('ata_ai_model', $request->query->get('model_id'));
-    }
-
-    $form = $this->getFormTemplate($form, 'ai-video-response');
-
-    $form['left']['file'] = [
-      '#type' => 'file',
-      // Only mp3 files are allowed in this case, since that covers most models.
-      '#accept' => '.mp3',
-      '#title' => $this->t('Upload your audio here. When submitted, your provider will generate a response. Please note that each query counts against your API usage if your provider is a paid provider.'),
-      '#description' => $this->t('Based on the complexity of your prompt, traffic, and other factors, a response can take time to complete. Please allow the operation to finish.'),
+    $form['setup']['image_title'] = ExplorerUi::sectionTitle($this->t('Image'));
+    $form['setup']['image'] = [
+      '#type' => 'ai_api_explorer_file',
+      '#title' => $this->t('Image'),
+      '#title_display' => 'invisible',
+      '#media_type' => 'image',
+      '#operation_type' => 'image_and_audio_to_video',
+      '#default_value' => $defaults['image_fid'] ?? ($source_kind === 'image' ? $source_fid : NULL),
+      '#description' => $this->t('The video takes the shape of the image.'),
       '#required' => TRUE,
+      '#attributes' => ['data-aie-iav-input' => 'image'],
     ];
 
-    $form['left']['image'] = [
-      '#type' => 'file',
-      '#accept' => '.jpg, .jpeg, .png',
-      '#title' => $this->t('Upload your image here. When submitted, your provider will generate a response. Please note that each query counts against your API usage if your provider is a paid provider.'),
-      '#description' => $this->t('Based on the complexity of your prompt, traffic, and other factors, a response can take time to complete. Please allow the operation to finish.'),
+    $form['setup']['audio_title'] = ExplorerUi::sectionTitle($this->t('Audio'));
+    $form['setup']['audio'] = [
+      '#type' => 'ai_api_explorer_file',
+      '#title' => $this->t('Audio'),
+      '#title_display' => 'invisible',
+      '#media_type' => 'audio',
+      '#operation_type' => 'image_and_audio_to_video',
+      '#default_value' => $defaults['audio_fid'] ?? ($source_kind === 'audio' ? $source_fid : NULL),
+      '#description' => $this->t('The video lasts as long as the audio. Use the audio of a Text to speech run or upload one.'),
       '#required' => TRUE,
+      '#attributes' => ['data-aie-iav-input' => 'audio'],
+    ];
+    $form['setup']['source_run'] = [
+      '#type' => 'value',
+      '#value' => $source_fid ? ['run' => $source['run']->id(), 'fid' => $source_fid] : NULL,
     ];
 
-    // Load the LLM configurations.
-    $this->aiProviderHelper->generateAiProvidersForm($form['left'], $form_state, 'image_and_audio_to_video', 'ata', AiProviderFormHelper::FORM_CONFIGURATION_FULL);
-    $form['left']['ata_ai_provider']['#ajax']['callback'] = $this::class . '::loadModelsAjaxCallback';
-
-    $form['left']['submit'] = [
-      '#type' => 'submit',
-      '#value' => $this->t('Generate an Video File'),
-      '#ajax' => [
-        'callback' => $this->getAjaxResponseId(),
-        'wrapper' => 'ai-video-response',
+    $form['setup']['output_title'] = ExplorerUi::sectionTitle($this->t('Output'));
+    $form['setup']['output'] = [
+      '#type' => 'container',
+      '#attributes' => [
+        'class' => ['aie-image-and-audio-to-video__out'],
+        'data-aie-iav-out' => '',
+        'aria-live' => 'polite',
       ],
+      'shape' => $this->outputLine($this->t('Shape'), $this->t('from the image'), 'shape'),
+      'length' => $this->outputLine($this->t('Length'), $this->t('from the audio'), 'length'),
+    ];
+    $form['setup']['provider'] = $this->providerElement('image_and_audio_to_video', $defaults['provider'] ?? NULL);
+
+    $form['setup']['actions']['run'] = $this->runButton($this->t('Generate video'), self::RESULTS, $this->t('Rendering video'));
+    $form['setup']['actions']['hint'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => $this->t('Video takes a while. Keep this page open until it shows up.'),
+      '#attributes' => ['class' => ['aie-image-and-audio-to-video__hint']],
     ];
 
+    $form['results'] = $this->buildRunResults($form['results'], $form_state, $this->t('Pick an image and audio, then generate. The video shows up here.'));
     return $form;
   }
 
   /**
    * {@inheritdoc}
    */
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
+    parent::submitForm($form, $form_state);
+    if (!$this->isRunRequest($form_state)) {
+      return;
+    }
+    $image_fid = (int) ($form_state->getValue(['image', 'fid']) ?? 0);
+    $audio_fid = (int) ($form_state->getValue(['audio', 'fid']) ?? 0);
+    $image_file = $image_fid ? $this->fileStorage()->load($image_fid) : NULL;
+    $audio_file = $audio_fid ? $this->fileStorage()->load($audio_fid) : NULL;
+    $provider_value = (array) $form_state->getValue('provider');
+    $source = $form_state->getValue('source_run');
+    $label = '';
+    if ($image_file instanceof FileInterface && $audio_file instanceof FileInterface) {
+      // The card escapes the label, so it is stored as plain text.
+      $label = Html::decodeEntities((string) $this->t('@image with @audio', [
+        '@image' => $image_file->getFilename(),
+        '@audio' => $audio_file->getFilename(),
+      ]));
+    }
+
+    $this->executeRun($form_state, [
+      'label' => $label,
+      'input' => [
+        'image_fid' => $image_fid,
+        'audio_fid' => $audio_fid,
+        'provider' => $provider_value,
+      ],
+      'source' => is_array($source) && in_array((int) $source['fid'], [$image_fid, $audio_fid], TRUE) ? $source['run'] : NULL,
+      'files' => array_values(array_filter([$image_file, $audio_file], fn ($file) => $file instanceof FileInterface)),
+    ], function (ExplorerRunInterface $run) use ($image_file, $audio_file, $provider_value): array {
+      // The run card shows these messages to the user, so they are
+      // translated.
+      if (!$image_file instanceof FileInterface || !$audio_file instanceof FileInterface) {
+        $message = (string) $this->t('The image or the audio is no longer available. Pick it again.');
+        throw new \RuntimeException($message);
+      }
+      [$provider, $provider_id, $model_id] = $this->createProviderFromValue($provider_value, 'image_and_audio_to_video');
+      $run->set('provider', $provider_id);
+      $run->set('model', $model_id);
+      $image = ExplorerFile::toOperationFile($image_file);
+      $audio = ExplorerFile::toOperationFile($audio_file);
+      if (!$image instanceof ImageFile) {
+        $message = (string) $this->t('The image is not an image file. Pick another one.');
+        throw new \RuntimeException($message);
+      }
+      if (!$audio instanceof AudioFile) {
+        $message = (string) $this->t('The audio is not an audio file. Pick another one.');
+        throw new \RuntimeException($message);
+      }
+      $size = @getimagesizefromstring($image->getBinary());
+
+      $output = $provider->imageAndAudioToVideo(new ImageAndAudioToVideoInput($image, $audio), $model_id, ['ai_api_explorer']);
+      // Providers return a list of video files; each one is saved on its own.
+      $videos = [];
+      $files = [];
+      foreach (array_values($output->getNormalized()) as $index => $video) {
+        if (!$video instanceof FileBaseInterface || $video->getBinary() === '') {
+          continue;
+        }
+        $mime = $this->videoMimeType($video);
+        $file = $this->runManager()->saveFile($video->getBinary(), $this->videoFilename($video, $mime, $image_file->getFilename(), $index), $mime);
+        $files[] = $file;
+        $videos[] = [
+          'fid' => (int) $file->id(),
+          'mime' => $mime,
+          'bytes' => strlen($video->getBinary()),
+        ];
+      }
+      if (!$videos) {
+        $message = (string) $this->t('The provider returned no video.');
+        throw new \RuntimeException($message);
+      }
+      return [
+        'provider' => $provider_id,
+        'model' => $model_id,
+        'output' => [
+          'image' => [
+            'name' => $image_file->getFilename(),
+            'width' => $size ? (int) $size[0] : 0,
+            'height' => $size ? (int) $size[1] : 0,
+          ],
+          'audio' => [
+            'name' => $audio_file->getFilename(),
+          ],
+          'videos' => $videos,
+        ],
+        'files' => $files,
+      ];
+    });
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getResponse(array &$form, FormStateInterface $form_state): array {
-    try {
-      $provider = $this->aiProviderHelper->generateAiProviderFromFormSubmit($form, $form_state, 'image_and_audio_to_video', 'ata');
+    return $this->resultsResponse($form, $form_state);
+  }
 
-      $audio_file = $this->generateFile();
-      $image_file = $this->generateFile('image');
+  /**
+   * {@inheritdoc}
+   */
+  protected function runBadge(ExplorerRunInterface $run): string|TranslatableMarkup|null {
+    if ($run->getStatus() === ExplorerRunStatus::Error) {
+      return NULL;
+    }
+    return $this->formatPlural(count($run->getOutput()['videos'] ?? []), 'Video', '@count videos');
+  }
 
-      if (!$audio_file || !$image_file) {
-        $form['right']['response']['#context']['ai_response'] = [
-          'heading' => [
-            '#type' => 'html_tag',
-            '#tag' => 'h3',
-            '#value' => $this->t('No Files Provided'),
-          ],
-          'message' => [
-            '#type' => 'html_tag',
-            '#tag' => 'div',
-            '#value' => $this->t('Please upload both an audio file (MP3) and an image file (JPG, JPEG, or PNG) to generate a video.'),
-            '#attributes' => [
-              'class' => ['ai-text-response', 'ai-error-message'],
-            ],
-          ],
-        ];
-        $form_state->setRebuild();
-        return $form['right'];
-      }
+  /**
+   * {@inheritdoc}
+   */
+  protected function runMeta(ExplorerRunInterface $run): array {
+    $meta = parent::runMeta($run);
+    $video = $run->getOutput()['videos'][0] ?? NULL;
+    if (is_array($video) && !empty($video['mime'])) {
+      $meta[] = (string) $this->t('@type · @size', [
+        '@type' => $this->videoTypeLabel((string) $video['mime']),
+        '@size' => ByteSizeMarkup::create((int) ($video['bytes'] ?? 0)),
+      ]);
+    }
+    return $meta;
+  }
 
-      $input = new ImageAndAudioToVideoInput($image_file, $audio_file);
-      $video_normalized = $provider->ImageAndAudioToVideo($input, $form_state->getValue('image_and_audio_to_video_ai_model'), ['ai_api_explorer'])->getNormalized();
+  /**
+   * {@inheritdoc}
+   */
+  protected function buildRunOutput(ExplorerRunInterface $run): array {
+    $output = $run->getOutput();
+    $input = $run->getInput();
+    $image = $this->runFile($run, (int) ($input['image_fid'] ?? 0));
+    $audio = $this->runFile($run, (int) ($input['audio_fid'] ?? 0));
+    $image_name = $image ? $image->getFilename() : (string) ($output['image']['name'] ?? '');
+    $audio_name = $audio ? $audio->getFilename() : (string) ($output['audio']['name'] ?? '');
+    $width = (int) ($output['image']['width'] ?? 0);
+    $height = (int) ($output['image']['height'] ?? 0);
 
-      if ($video_normalized) {
-        // Save the binary data to a file.
-        $url = $this->outputFiles->save($video_normalized[0]->getBinary(), 'mp4');
-        $form['right']['response']['#context']['ai_response']['response'] = [
-          '#type' => 'inline_template',
-          '#template' => '{{ player|raw }}',
-          '#context' => [
-            'player' => '<video controls><source src="' . $url . '" type="video/mp4"></video>',
-          ],
-        ];
-      }
-      else {
-        $form['right']['response']['#context']['ai_response'] = [
-          'heading' => [
-            '#type' => 'html_tag',
-            '#tag' => 'h3',
-            '#value' => $this->t('No Video Generated'),
-          ],
-          'message' => [
-            '#type' => 'html_tag',
-            '#tag' => 'div',
-            '#value' => $this->t('The provider did not generate a video. Please check your input files and try again.'),
-            '#attributes' => [
-              'class' => ['ai-text-response', 'ai-error-message'],
-            ],
-          ],
-        ];
+    $build = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['aie-image-and-audio-to-video__run']],
+      'videos' => [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['aie-image-and-audio-to-video__videos']],
+      ],
+      'inputs' => [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['aie-image-and-audio-to-video__inputs']],
+        'image' => $this->inputRow($image, $image_name, 'image', $width, $height),
+        'audio' => $this->inputRow($audio, $audio_name, 'audio'),
+      ],
+    ];
+    $label = Html::decodeEntities((string) $this->t('Video made from @image and @audio', [
+      '@image' => $image_name,
+      '@audio' => $audio_name,
+    ]));
+    foreach ($output['videos'] ?? [] as $delta => $video) {
+      $file = $this->runFile($run, (int) ($video['fid'] ?? 0));
+      $build['videos'][$delta] = $file
+        ? $this->videoViewer($file, (string) ($video['mime'] ?? $file->getMimeType()), $label, $width, $height)
+        : ExplorerUi::notice($this->t('The video is no longer available'), $this->t('Its file was removed. Run it again to get a new one.'), 'info');
+    }
+    return $build;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function buildRunCode(ExplorerRunInterface $run): ?string {
+    $input = $run->getInput();
+    $output = $run->getOutput();
+    $image = $this->runFile($run, (int) ($input['image_fid'] ?? 0));
+    $audio = $this->runFile($run, (int) ($input['audio_fid'] ?? 0));
+    $video = $this->runFile($run, (int) ($output['videos'][0]['fid'] ?? 0));
+    return (new CodeExample())
+      ->use(ImageAndAudioToVideoInput::class)
+      ->provider($run->getProvider(), $this->runProviderConfiguration($run))
+      ->file(ImageFile::class, $image ? $image->getFilename() : (string) ($output['image']['name'] ?? 'image.png'), $image ? (string) $image->getMimeType() : 'image/png', 'image')
+      ->file(AudioFile::class, $audio ? $audio->getFilename() : (string) ($output['audio']['name'] ?? 'audio.mp3'), $audio ? (string) $audio->getMimeType() : 'audio/mpeg', 'audio')
+      ->line('$input = new ImageAndAudioToVideoInput($image, $audio);')
+      ->line('$output = $provider->imageAndAudioToVideo($input, @0, @1);', $run->getModel(), ['my_module'])
+      ->blank()
+      ->comment('Each item is a \Drupal\ai\OperationType\GenericType\VideoFile.')
+      ->line('$video = $output->getNormalized()[0];')
+      ->line('$file = $video->getAsFileEntity(@0, @1);', 'public://ai-video/', $video ? $video->getFilename() : 'video.mp4')
+      ->blank()
+      ->comment('The response exactly as the provider sent it.')
+      ->line('$raw = $output->getRawOutput();')
+      ->render();
+  }
+
+  /**
+   * Builds the video player of a run.
+   *
+   * There is no shared video component yet, so this is a plain video element
+   * with the size of the image, so the space is kept while it loads.
+   *
+   * @param \Drupal\file\FileInterface $file
+   *   The video file.
+   * @param string $mime
+   *   The MIME type.
+   * @param string $label
+   *   What the video shows, for screen readers.
+   * @param int $width
+   *   The width of the image the video was made from, or 0.
+   * @param int $height
+   *   The height of the image the video was made from, or 0.
+   *
+   * @return array
+   *   The render array.
+   */
+  protected function videoViewer(FileInterface $file, string $mime, string $label, int $width, int $height): array {
+    $url = $this->runManager()->fileUrl($file);
+    $attributes = [
+      'class' => ['aie-image-and-audio-to-video__video'],
+      'src' => $url,
+      'controls' => TRUE,
+      'playsinline' => TRUE,
+      'preload' => 'metadata',
+      'aria-label' => $label,
+      'data-aie-iav-video' => '',
+    ];
+    if ($width && $height) {
+      $attributes['width'] = $width;
+      $attributes['height'] = $height;
+      $attributes['style'] = '--aie-iav-ratio: ' . round($width / $height, 4);
+    }
+    return [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['aie-image-and-audio-to-video__player']],
+      'video' => [
+        '#type' => 'html_tag',
+        '#tag' => 'video',
+        '#value' => $this->t('This browser cannot play the video. Download it to watch it.'),
+        '#attributes' => $attributes,
+      ],
+      // The script adds the size and length once the browser knows them.
+      'facts' => [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => '',
+        '#attributes' => [
+          'class' => ['aie-image-and-audio-to-video__facts'],
+          'data-aie-iav-facts' => '',
+          'hidden' => 'hidden',
+        ],
+      ],
+      'download' => ExplorerUi::linkButton(
+        $this->t('Download @type', ['@type' => $this->videoTypeLabel($mime)]),
+        $url,
+        'download',
+        ['aie-btn--sm'],
+        ['download' => $file->getFilename()],
+      ),
+    ];
+  }
+
+  /**
+   * Builds the row of one input of a run: the image or the audio.
+   *
+   * @param \Drupal\file\FileInterface|null $file
+   *   The file, or NULL when it is gone.
+   * @param string $name
+   *   The file name.
+   * @param string $kind
+   *   Image or audio.
+   * @param int $width
+   *   The width of the image, or 0.
+   * @param int $height
+   *   The height of the image, or 0.
+   *
+   * @return array
+   *   The render array.
+   */
+  protected function inputRow(?FileInterface $file, string $name, string $kind, int $width = 0, int $height = 0): array {
+    $row = [
+      '#type' => 'container',
+      '#attributes' => [
+        'class' => ['aie-image-and-audio-to-video__input', 'aie-image-and-audio-to-video__input--' . $kind],
+      ],
+    ];
+    $size = $width && $height ? $width . ' × ' . $height : '';
+    if ($file && $kind === 'image') {
+      $row['image'] = ExplorerUi::image($this->runManager()->fileUrl($file), $name, [
+        'width' => $width ?: NULL,
+        'height' => $height ?: NULL,
+        'filename' => $file->getFilename(),
+        'title' => $this->t('The image of the video'),
+        'details' => $size !== '' ? [(string) $this->t('Size') => $size] : [],
+        'uri' => $file->getFileUri(),
+      ]);
+      return $row;
+    }
+    if ($file) {
+      $row['player'] = ExplorerUi::audio($this->runManager()->fileUrl($file), (string) $file->getMimeType(), $file->getFilename(), $name);
+      return $row;
+    }
+    $row['icon'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'span',
+      '#value' => ExplorerUi::icon($kind === 'image' ? 'image' : 'audio', 18),
+      '#attributes' => ['class' => ['aie-image-and-audio-to-video__icon']],
+    ];
+    $row['text'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'div',
+      '#value' => Markup::create('<b>' . Html::escape($name) . '</b>'
+        . ($size !== '' ? '<span>' . Html::escape($size) . '</span>' : '')
+        . '<span>' . Html::escape((string) $this->t('No longer available')) . '</span>'),
+      '#attributes' => ['class' => ['aie-image-and-audio-to-video__input-text']],
+    ];
+    return $row;
+  }
+
+  /**
+   * Builds one line of the output summary, which the script fills in.
+   *
+   * @param \Drupal\Core\StringTranslation\TranslatableMarkup $label
+   *   The label, such as "Shape".
+   * @param \Drupal\Core\StringTranslation\TranslatableMarkup $value
+   *   The value until a file is picked.
+   * @param string $key
+   *   The key the script finds the value by.
+   *
+   * @return array
+   *   The render array.
+   */
+  protected function outputLine(TranslatableMarkup $label, TranslatableMarkup $value, string $key): array {
+    return [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => Markup::create('<span>' . Html::escape((string) $label) . '</span> <b data-aie-iav-' . $key . '>' . Html::escape((string) $value) . '</b>'),
+      '#attributes' => ['class' => ['aie-image-and-audio-to-video__out-line']],
+    ];
+  }
+
+  /**
+   * Returns the MIME type of a video a provider returned.
+   *
+   * Some APIs send video as application/octet-stream, so the file name and
+   * then the contents are checked too.
+   *
+   * @param \Drupal\ai\OperationType\GenericType\FileBaseInterface $video
+   *   The video.
+   *
+   * @return string
+   *   A video MIME type, video/mp4 when nothing tells.
+   */
+  protected function videoMimeType(FileBaseInterface $video): string {
+    $mime = strtolower(trim((string) strtok($video->getMimeType(), ';')));
+    if (str_starts_with($mime, 'video/')) {
+      return $mime;
+    }
+    $extension = strtolower(pathinfo($video->getFilename(), PATHINFO_EXTENSION));
+    if ($extension !== '' && ($by_name = array_search($extension, self::VIDEO_TYPES, TRUE))) {
+      return $by_name;
+    }
+    if (class_exists(\finfo::class)) {
+      $sniffed = (string) (new \finfo(FILEINFO_MIME_TYPE))->buffer($video->getBinary());
+      if (str_starts_with($sniffed, 'video/')) {
+        return $sniffed;
       }
     }
-    catch (\TypeError $e) {
-      $form['right']['response']['#context']['ai_response'] = [
-        'heading' => [
-          '#type' => 'html_tag',
-          '#tag' => 'h3',
-          '#value' => $this->t('Configuration Error'),
-        ],
-        'message' => [
-          '#type' => 'html_tag',
-          '#tag' => 'div',
-          '#value' => $this->t('The AI provider could not be used. Please make sure a model is selected and the provider is properly configured.'),
-          '#attributes' => [
-            'class' => ['ai-text-response', 'ai-error-message'],
-          ],
-        ],
-      ];
-    }
-    catch (\Exception $e) {
-      $form['right']['response']['#context']['ai_response'] = [
-        'heading' => [
-          '#type' => 'html_tag',
-          '#tag' => 'h3',
-          '#value' => $this->t('Error'),
-        ],
-        'message' => [
-          '#type' => 'html_tag',
-          '#tag' => 'div',
-          '#value' => $this->explorerHelper->renderException($e),
-          '#attributes' => [
-            'class' => ['ai-text-response', 'ai-error-message'],
-          ],
-        ],
-      ];
-    }
+    return 'video/mp4';
+  }
 
-    $form_state->setRebuild();
-    return $form['right'];
+  /**
+   * Returns the file name to save a video under.
+   *
+   * @param \Drupal\ai\OperationType\GenericType\FileBaseInterface $video
+   *   The video.
+   * @param string $mime
+   *   Its MIME type.
+   * @param string $image_name
+   *   The name of the image, for videos without a name.
+   * @param int $index
+   *   The position of the video in the response.
+   *
+   * @return string
+   *   The name, with the extension of the MIME type.
+   */
+  protected function videoFilename(FileBaseInterface $video, string $mime, string $image_name, int $index): string {
+    $name = pathinfo(basename($video->getFilename()), PATHINFO_FILENAME);
+    if ($name === '') {
+      $name = (pathinfo($image_name, PATHINFO_FILENAME) ?: 'video') . ($index ? '-' . ($index + 1) : '');
+    }
+    return $name . '.' . (self::VIDEO_TYPES[$mime] ?? 'mp4');
+  }
+
+  /**
+   * Returns a short name of a video format, such as "MP4".
+   */
+  protected function videoTypeLabel(string $mime): string {
+    return strtoupper(self::VIDEO_TYPES[$mime] ?? (substr(strrchr($mime, '/') ?: '/video', 1)));
+  }
+
+  /**
+   * Returns whether a file is an image or audio, or NULL for neither.
+   */
+  protected function fileKind(FileInterface $file): ?string {
+    $mime = (string) $file->getMimeType();
+    return match (TRUE) {
+      str_starts_with($mime, 'image/') => 'image',
+      str_starts_with($mime, 'audio/') => 'audio',
+      default => NULL,
+    };
+  }
+
+  /**
+   * Returns one of the files of a run by its ID.
+   */
+  protected function runFile(ExplorerRunInterface $run, int $fid): ?FileInterface {
+    if (!$fid) {
+      return NULL;
+    }
+    foreach ($run->getFiles() as $file) {
+      if ((int) $file->id() === $fid) {
+        return $file;
+      }
+    }
+    return NULL;
+  }
+
+  /**
+   * Returns the file storage.
+   *
+   * @return \Drupal\Core\Entity\EntityStorageInterface
+   *   The storage.
+   */
+  protected function fileStorage(): EntityStorageInterface {
+    if (!$this->entityTypeManager) {
+      throw new \LogicException('Create explorers with the plugin.manager.ai_api_explorer service.');
+    }
+    return $this->entityTypeManager->getStorage('file');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function supportsArchiveExport(): bool {
+    return TRUE;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function archiveFileKeys(): array {
+    return ['image_fid' => 'image', 'audio_fid' => 'audio'];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function importInput(array $input): array {
+    return self::importPlainValues($input, ['provider']);
   }
 
 }

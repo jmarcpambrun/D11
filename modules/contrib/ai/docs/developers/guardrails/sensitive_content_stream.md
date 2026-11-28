@@ -45,7 +45,7 @@ guardrail_settings:
 
 ## Registering on a Guardrail Set
 
-Streaming guardrails must be placed on the **post-generate** list of a guardrail set. The `GuardrailsEventSubscriber` automatically detects `StreamableGuardrailInterface` and routes the plugin to the stream iterator rather than the normal `processOutput()` path.
+Streaming guardrails must be placed on the **post-generate** list of a guardrail set. The `ChatGuardrailHandler` automatically detects `StreamableGuardrailInterface` and routes the plugin to the stream iterator rather than the normal `processOutput()` path.
 
 ```php
 $guardrail_helper = \Drupal::service('ai.guardrail_helper');

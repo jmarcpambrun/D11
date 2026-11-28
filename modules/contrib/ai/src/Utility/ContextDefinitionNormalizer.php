@@ -126,7 +126,11 @@ class ContextDefinitionNormalizer {
       // Complex lists.
       if (isset($constraints['ComplexToolItems'])) {
         $property->setType('array');
-        $sub_item = $this->getFunctionCallPluginManager()->getFunctionCallFromClass($constraints['ComplexToolItems']);
+        $tool_class = $constraints['ComplexToolItems'];
+        if (is_array($tool_class)) {
+          $tool_class = $tool_class['value'];
+        }
+        $sub_item = $this->getFunctionCallPluginManager()->getFunctionCallFromClass($tool_class);
         $normalized = $sub_item->normalize()->renderFunctionArray();
         // We only care about parameters.
         $property->setItems($normalized['parameters'] ?? []);

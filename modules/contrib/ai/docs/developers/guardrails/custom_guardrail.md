@@ -228,6 +228,59 @@ class MyAiGuardrail extends AiGuardrailPluginBase implements NonDeterministicGua
 }
 ```
 
+### OperationAwareGuardrailInterface
+
+Declares which operation types and phases your guardrail can check. Operation guardrail handlers, such as Decision's, ask each configured plugin before contacting the provider and reject a check it doesn't support instead of letting it pass silently. `ChatGuardrailHandler` doesn't consult this interface yet.
+
+Throw `AiSetupFailureException` from `supportsOperation()` when the operation and phase are supported but the current configuration can't be applied to them, so the error says what to change.
+
+```php
+use Drupal\ai\Entity\AiGuardrailModeEnum;
+use Drupal\ai\Guardrail\OperationAwareGuardrailInterface;
+
+class MaxWordCount extends AiGuardrailPluginBase implements OperationAwareGuardrailInterface {
+
+  public function supportsOperation(string $operation_type, AiGuardrailModeEnum $phase): bool {
+    return $operation_type === 'chat' && $phase === AiGuardrailModeEnum::PreGenerate;
+  }
+
+}
+```
+
+### DecisionGuardrailInterface
+
+To run on [Decision](../call_decision.md#decision-guardrails) requests, implement `DecisionGuardrailInterface`. It extends `OperationAwareGuardrailInterface` with typed `processDecisionInput()` and `processDecisionOutput()` methods. Declare the phases you check with `supportsOperation('decision', $phase)`, return only `PassResult` or `StopResult`, and don't modify the input or output. The Decision handler rejects any other plugin with `AiSetupFailureException`.
+
+The built-in RegEx, Input Length Limit and Moderation guardrails implement it. Subclasses inherit that support; override `supportsOperation()` to opt out.
+
+```php
+use Drupal\ai\Entity\AiGuardrailModeEnum;
+use Drupal\ai\Guardrail\DecisionGuardrailInterface;
+use Drupal\ai\OperationType\Decision\DecisionInput;
+use Drupal\ai\OperationType\Decision\DecisionOutput;
+
+class MaxWordCount extends AiGuardrailPluginBase implements DecisionGuardrailInterface {
+
+  public function supportsOperation(string $operation_type, AiGuardrailModeEnum $phase): bool {
+    return in_array($operation_type, ['chat', 'decision'], TRUE) && $phase === AiGuardrailModeEnum::PreGenerate;
+  }
+
+  public function processDecisionInput(DecisionInput $input): GuardrailResultInterface {
+    // toString() is the JSON form of the state and questions.
+    $word_count = str_word_count($input->toString());
+    if ($word_count > 500) {
+      return new StopResult("The request has $word_count words, which exceeds the 500 word limit.", $this);
+    }
+    return new PassResult('Word count within limits.', $this);
+  }
+
+  public function processDecisionOutput(DecisionOutput $output): GuardrailResultInterface {
+    return new PassResult('Output check not applicable.', $this);
+  }
+
+}
+```
+
 ---
 
 ### StreamableGuardrailInterface
@@ -300,7 +353,7 @@ class SensitiveBlockStream extends AiGuardrailPluginBase implements StreamableGu
 
 #### Registration
 
-Streaming guardrails are registered on the **post-generate** list of a guardrail set. The `GuardrailsEventSubscriber` automatically detects `StreamableGuardrailInterface` implementations and registers them with the stream iterator before the stream starts. They do not run through the normal `processOutput()` post-generate path.
+Streaming guardrails are registered on the **post-generate** list of a guardrail set. The `ChatGuardrailHandler` automatically detects `StreamableGuardrailInterface` implementations and registers them with the stream iterator before the stream starts. They do not run through the normal `processOutput()` post-generate path.
 
 #### Tuning the Max Buffer Size
 
