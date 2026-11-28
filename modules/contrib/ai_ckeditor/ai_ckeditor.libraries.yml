@@ -1,4 +1,7 @@
 # JS assets below require compilation on dev releases. See docs/contribute/testing/full_patch_test.md
+# Default (Drupal 10/11) builds use the CKEditor 5 DLL. On Drupal 12+ the JS
+# files are replaced with the UMD builds, see
+# AiCKEditorHooks::libraryInfoAlter().
 ai_ckeditor:
   js:
     js/build/aickeditor.js: { preprocess: false, minified: true }

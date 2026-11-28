@@ -5,47 +5,21 @@
  * Install, update and uninstall functions for the AI CKEditor module.
  */
 
+use Drupal\ai_ckeditor\Hook\AiCKEditorHooks;
+use Drupal\Core\Hook\Attribute\LegacyRequirementsHook;
+
 /**
  * Implements hook_requirements().
+ *
+ * Kept for Drupal versions before 11.3. Later versions use
+ * AiCKEditorHooks::runtimeRequirements() and skip this function.
  */
+#[LegacyRequirementsHook]
 function ai_ckeditor_requirements($phase): array {
   if ($phase !== 'runtime') {
     return [];
   }
-
-  $module_path = \Drupal::service('extension.path.resolver')->getPath('module', 'ai_ckeditor');
-  $assets = [
-    'js/build/aickeditor.js',
-    'js/build/ai_balloon_menu.js',
-  ];
-
-  $missing = [];
-  foreach ($assets as $asset) {
-    if (!file_exists($module_path . '/' . $asset)) {
-      $missing[] = $asset;
-    }
-  }
-
-  if (empty($missing)) {
-    return [
-      'ai_ckeditor_assets' => [
-        'title' => t('AI CKEditor assets'),
-        'value' => t('Built assets are present.'),
-        'severity' => REQUIREMENT_OK,
-      ],
-    ];
-  }
-
-  return [
-    'ai_ckeditor_assets' => [
-      'title' => t('AI CKEditor assets'),
-      'value' => t('Built assets are missing.'),
-      'description' => t('The AI CKEditor plugin assets are not built, so the editor toolbar buttons will not load. Run <code>npm ci</code> and <code>npm run build</code> in <code>modules/ai_ckeditor</code> inside the AI module to generate them. See <code>docs/modules/ai_ckeditor/index.md</code> for details. Missing files: @files', [
-        '@files' => implode(', ', $missing),
-      ]),
-      'severity' => REQUIREMENT_WARNING,
-    ],
-  ];
+  return \Drupal::service(AiCKEditorHooks::class)->assetsRequirements();
 }
 
 /**
@@ -92,8 +66,7 @@ function ai_ckeditor_update_10001() {
   // Add the modify prompt configuration.
   $config = \Drupal::configFactory()->getEditable('ai_ckeditor.settings');
   if (!$config->get('prompts.modify_prompt')) {
-    $config->set('prompts.modify_prompt', "Use the following instructions to process this text. Return only the processed text without explanations.\nInstructions: {{ modify_prompt }}\n\nText to process:")
-      ->save(TRUE);
+    $config->set('prompts.modify_prompt', "Use the following instructions to process this text. Return only the processed text without explanations.\nInstructions: {{ modify_prompt }}\n\nText to process:")->save();
   }
 }
 

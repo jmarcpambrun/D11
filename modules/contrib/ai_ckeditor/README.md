@@ -56,6 +56,11 @@ development you need to build the assets yourself. Follow the instructions:
 2. Run `nvm use` if you have `nvm` installed. Otherwise, run `npm ci`.
 3. Run `npm run build`
 4. Do not include `js/build` into your commits.
+
+Two bundles are built per plugin because Drupal 12 changed how CKEditor 5 is
+provided (https://www.drupal.org/node/3581531): `<plugin>.js` (DLL build, Drupal
+10/11) and `<plugin>.umd.js` (UMD build, Drupal 12+). The right file is selected
+in `AiCKEditorHooks::libraryInfoAlter()`.
 5. When changing the packages for the plugin do include `packages.json` and `packages-lock.json` into your commit.
 
 ## Releasing a new version

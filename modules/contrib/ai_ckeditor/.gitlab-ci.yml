@@ -34,10 +34,9 @@ js_build:
     - js_build
   before_script:
     - apt-get update && apt-get install -y --no-install-recommends ffmpeg
-    # drupal/ai 1.5.0-rc3 still ships a full nested ai_ckeditor copy
-    # without validateEntityContext(). The PHPUnit bootstrap registers the
-    # last ai_ckeditor.info.yml it scans for Drupal\ai_ckeditor, so it can
-    # autoload that copy instead of this project (see #3615846+s).
+    # drupal/ai still ships a nested ai_ckeditor directory. The PHPUnit
+    # bootstrap registers the last ai_ckeditor.info.yml it scans for
+    # Drupal\ai_ckeditor, so it can pick that one instead of this project.
     - rm -rf "${_WEB_ROOT:-web}/modules/contrib/ai/modules/ai_ckeditor"
 
 # The CKEditor 5 plugin sources now pass ESLint. A JS regression
@@ -56,3 +55,30 @@ variables:
   # which does not resolve, so ffmpeg dies and the graceful-stop write to its
   # stdin fails with a broken pipe notice.
   DRUPAL_TEST_WEBDRIVER_HOSTNAME: selenium
+  OPT_IN_TEST_NEXT_MAJOR: 1
+  _AUTORUN_NEXT_MAJOR: all
+  # The modules required by the AI module that have no Drupal 12 release
+  # yet. Drop each one once it has. field_validation comes in through
+  # ai_validations.
+  _LENIENT_ALLOW_LIST: ai_agents,ai_content_suggestions,ai_context,ai_logging,ai_translate,field_validation
+
+# @todo Make blocking once all the required modules have a Drupal 12 release.
+composer (next major):
+  allow_failure: true
+  variables:
+    # drupal/ai requires drupal/ai_ckeditor ^1.4. Give this project (the
+    # root package) a version that satisfies it, else it "cannot be modified".
+    COMPOSER_ROOT_VERSION: 1.x-dev
+phpstan (next major):
+  allow_failure: true
+phpunit (next major):
+  allow_failure: true
+  variables:
+    # On the next major, run-tests.sh fails a test class on any deprecation.
+    # The ones left come from the AI and Key modules, so do not fail on them.
+    _RUNTESTS_EXTRA: --suppress-deprecations
+  # Without this the job only gets the composer (next major) artifacts and the
+  # built CKEditor assets (js/build) are missing.
+  needs:
+    - composer (next major)
+    - js_build
