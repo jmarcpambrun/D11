@@ -41,3 +41,20 @@ function gnode_update_11401() {
     }
   }
 }
+
+/**
+ * Removes the 'all' exception from group_nodes' validated argument.
+ */
+function gnode_update_11402() {
+  if (\Drupal::moduleHandler()->moduleExists('views')) {
+    $view = \Drupal::configFactory()->getEditable('views.view.group_nodes');
+    if (!$view->isNew()) {
+      // Views skips argument validation for the exception value.
+      $argument = 'display.default.display_options.arguments.gid.';
+      if ($view->get($argument . 'validate.type') === 'group_permission' && $view->get($argument . 'exception.value') === 'all') {
+        $view->set($argument . 'exception.value', '');
+        $view->save();
+      }
+    }
+  }
+}

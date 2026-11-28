@@ -7,7 +7,7 @@ configure: 'group.settings'
 dependencies:
   - 'drupal:options'
 
-# Information added by Drupal.org packaging script on 2026-11-13
-version: '4.0.0-alpha3'
+# Information added by Drupal.org packaging script on 2026-11-27
+version: '4.0.0-beta1'
 project: 'group'
-datestamp: 1794581836
+datestamp: 1795777968

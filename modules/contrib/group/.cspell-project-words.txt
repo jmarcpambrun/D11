@@ -13,3 +13,6 @@ pagefoobarbaz
 relationfoobar
 relationfoobarbazfoo
 bazfoo
+
+# Hook examples.
+mymodule

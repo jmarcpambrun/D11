@@ -82,3 +82,20 @@ function group_update_11403() {
     }
   }
 }
+
+/**
+ * Removes the 'all' exception from group_members' validated argument.
+ */
+function group_update_11404() {
+  if (\Drupal::moduleHandler()->moduleExists('views')) {
+    $view = \Drupal::configFactory()->getEditable('views.view.group_members');
+    if (!$view->isNew()) {
+      // Views skips argument validation for the exception value.
+      $argument = 'display.default.display_options.arguments.gid.';
+      if ($view->get($argument . 'validate.type') === 'group_permission' && $view->get($argument . 'exception.value') === 'all') {
+        $view->set($argument . 'exception.value', '');
+        $view->save();
+      }
+    }
+  }
+}

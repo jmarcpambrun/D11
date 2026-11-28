@@ -665,7 +665,7 @@ display:
           plugin_id: group_id
           default_action: 'access denied'
           exception:
-            value: all
+            value: ''
             title_enable: false
             title: All
           title_enable: true

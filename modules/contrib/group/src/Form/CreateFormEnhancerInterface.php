@@ -11,17 +11,6 @@ use Drupal\group\Entity\GroupInterface;
 interface CreateFormEnhancerInterface {
 
   /**
-   * Checks whether a group or entity form was enhanced by this service.
-   *
-   * @param array $form
-   *   The form array to check.
-   *
-   * @return bool
-   *   Whether the form was enhanced.
-   */
-  public function isFormEnhanced(array $form): bool;
-
-  /**
    * Enhances a group form submit.
    *
    * Whatever you do in ::enhanceGroupForm() probably needs to be taken care of
@@ -39,6 +28,9 @@ interface CreateFormEnhancerInterface {
    * This should add the necessary fields and handlers to complete the group
    * along with its group membership in one submit. If no custom fields have
    * been added to the group relationship type, then no form should be added.
+   *
+   * Implementations should invoke hook_group_relationship_create_form_alter()
+   * for the relationship fields they add.
    *
    * @param array $form
    *   The group form to enhance.
@@ -67,6 +59,9 @@ interface CreateFormEnhancerInterface {
    * This should add the necessary fields and handlers to complete the entity
    * along with its group relationship in one submit. If no custom fields have
    * been added to the group relationship type, then no form should be added.
+   *
+   * Implementations should invoke hook_group_relationship_create_form_alter()
+   * for the relationship fields they add.
    *
    * @param array $form
    *   The group form to enhance.

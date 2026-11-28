@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "629127b89b1051f517539ddf682fc77c",
+    "content-hash": "40b96f0e201d32535de728862fc4fe99",
     "packages": [
         {
             "name": "albertofem/rsync-lib",
@@ -7421,17 +7421,17 @@
         },
         {
             "name": "drupal/group",
-            "version": "4.0.0-alpha3",
+            "version": "4.0.0-beta1",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/group.git",
-                "reference": "4.0.0-alpha3"
+                "reference": "4.0.0-beta1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/group-4.0.0-alpha3.zip",
-                "reference": "4.0.0-alpha3",
-                "shasum": "fd148c8b5282ad671b528df13dc77400b3010e57"
+                "url": "https://ftp.drupal.org/files/projects/group-4.0.0-beta1.zip",
+                "reference": "4.0.0-beta1",
+                "shasum": "64d295ba704afe3b75c8d9fffd23375dacfbb2c5"
             },
             "require": {
                 "drupal/core": "^11.4 || ^12"
@@ -7442,11 +7442,11 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "4.0.0-alpha3",
-                    "datestamp": "1794581930",
+                    "version": "4.0.0-beta1",
+                    "datestamp": "1795777965",
                     "security-coverage": {
                         "status": "not-covered",
-                        "message": "Alpha releases are not covered by Drupal security advisories."
+                        "message": "Beta releases are not covered by Drupal security advisories."
                     }
                 }
             },
@@ -23103,7 +23103,7 @@
         "drupal/feeds_ex": 10,
         "drupal/field_group": 10,
         "drupal/gitlab_api": 15,
-        "drupal/group": 15,
+        "drupal/group": 10,
         "drupal/h5p": 10,
         "drupal/mailer_transport": 15,
         "drupal/multivalue_form_element": 10,

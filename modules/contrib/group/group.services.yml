@@ -102,7 +102,7 @@ services:
 
   group.create_form_enhancer:
     class: 'Drupal\group\Form\CreateFormEnhancer'
-    arguments: ['@entity_type.manager', '@current_user', '@string_translation']
+    arguments: ['@entity_type.manager', '@current_user', '@module_handler', '@theme.manager', '@string_translation']
   Drupal\group\Form\CreateFormEnhancerInterface: '@group.create_form_enhancer'
   group.group_route_context:
     class: 'Drupal\group\Context\GroupRouteContext'
