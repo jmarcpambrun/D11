@@ -1,6 +1,32 @@
 CHANGELOG
 =========
 
+8.2
+---
+
+ * Keep the last 1024 parsed expressions in memory
+ * Add `CompiledExpressionLanguage` to evaluate and lint the expressions compiled by its `dumpCompiled()` method without parsing them
+ * Add the `count()` function
+ * Add `ConstantFunctionProvider` to restrict the `constant()` and `enum()` functions to a list of allowed constants
+ * Deprecate the built-in `constant()` and `enum()` functions, register a `ConstantFunctionProvider` instead
+ * Add `ExceptionInterface`, implemented by `SyntaxError` and by every exception thrown by the component
+
+8.1
+---
+
+ * Add support for null-safe array access syntax (`foo?.[0]`)
+
+8.0
+---
+
+ * Remove support for passing `null` as the allowed variable names to `ExpressionLanguage::lint()` and `Parser::lint()`,
+   pass the `IGNORE_UNKNOWN_VARIABLES` flag instead to ignore unknown variables during linting
+
+   ```diff
+   -$expressionLanguage->lint($expression, null);
+   +$expressionLanguage->lint($expression, [], ExpressionLanguage::IGNORE_UNKNOWN_VARIABLES);
+   ```
+
 7.2
 ---
 

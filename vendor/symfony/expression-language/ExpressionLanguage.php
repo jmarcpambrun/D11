@@ -13,6 +13,8 @@ namespace Symfony\Component\ExpressionLanguage;
 
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\ExpressionLanguage\Exception\LogicException;
+use Symfony\Component\ExpressionLanguage\Exception\TypeError;
 
 // Help opcache.preload discover always-needed symbols
 class_exists(ParsedExpression::class);
@@ -24,10 +26,13 @@ class_exists(ParsedExpression::class);
  */
 class ExpressionLanguage
 {
+    private const MAX_PARSED_EXPRESSIONS = 1024;
+
     private CacheItemPoolInterface $cache;
     private Lexer $lexer;
     private Parser $parser;
     private Compiler $compiler;
+    private array $parsedExpressions = [];
 
     protected array $functions = [];
 
@@ -77,7 +82,17 @@ class ExpressionLanguage
             $cacheKeyItems[] = \is_int($nameKey) ? $name : $nameKey.':'.$name;
         }
 
-        $cacheItem = $this->cache->getItem(rawurlencode($expression.'//'.implode('|', $cacheKeyItems).($flags ? '//'.$flags : '')));
+        $key = $expression.'//'.implode('|', $cacheKeyItems).($flags ? '//'.$flags : '');
+
+        if (isset($this->parsedExpressions[$key])) {
+            // move the expression last, so that the least recently used one is evicted first
+            $parsedExpression = $this->parsedExpressions[$key];
+            unset($this->parsedExpressions[$key]);
+
+            return $this->parsedExpressions[$key] = $parsedExpression;
+        }
+
+        $cacheItem = $this->cache->getItem(rawurlencode($key));
 
         if (null === $parsedExpression = $cacheItem->get()) {
             $nodes = $this->getParser()->parse($this->getLexer()->tokenize((string) $expression), $names, $flags);
@@ -87,26 +102,23 @@ class ExpressionLanguage
             $this->cache->save($cacheItem);
         }
 
-        return $parsedExpression;
+        if (\count($this->parsedExpressions) >= self::MAX_PARSED_EXPRESSIONS) {
+            unset($this->parsedExpressions[array_key_first($this->parsedExpressions)]);
+        }
+
+        return $this->parsedExpressions[$key] = $parsedExpression;
     }
 
     /**
      * Validates the syntax of an expression.
      *
-     * @param array|null                    $names The list of acceptable variable names in the expression
+     * @param array                         $names The list of acceptable variable names in the expression
      * @param int-mask-of<Parser::IGNORE_*> $flags
      *
      * @throws SyntaxError When the passed expression is invalid
      */
-    public function lint(Expression|string $expression, ?array $names, int $flags = 0): void
+    public function lint(Expression|string $expression, array $names, int $flags = 0): void
     {
-        if (null === $names) {
-            trigger_deprecation('symfony/expression-language', '7.1', 'Passing "null" as the second argument of "%s()" is deprecated, pass "%s\Parser::IGNORE_UNKNOWN_VARIABLES" instead as a third argument.', __METHOD__, __NAMESPACE__);
-
-            $flags |= Parser::IGNORE_UNKNOWN_VARIABLES;
-            $names = [];
-        }
-
         if ($expression instanceof ParsedExpression) {
             return;
         }
@@ -127,7 +139,7 @@ class ExpressionLanguage
     public function register(string $name, callable $compiler, callable $evaluator): void
     {
         if (isset($this->parser)) {
-            throw new \LogicException('Registering functions after calling evaluate(), compile() or parse() is not supported.');
+            throw new LogicException('Registering functions after calling evaluate(), compile() or parse() is not supported.');
         }
 
         $this->functions[$name] = ['compiler' => $compiler, 'evaluator' => $evaluator];
@@ -145,28 +157,29 @@ class ExpressionLanguage
         }
     }
 
-    /**
-     * @return void
-     */
-    protected function registerFunctions()
+    protected function registerFunctions(): void
     {
-        $basicPhpFunctions = ['constant', 'min', 'max'];
+        $basicPhpFunctions = ['constant', 'min', 'max', 'count'];
         foreach ($basicPhpFunctions as $function) {
             $this->addFunction(ExpressionFunction::fromPhp($function));
         }
 
         $this->addFunction(new ExpressionFunction('enum',
-            static fn ($str): string => \sprintf("(static fn (\$v) => \constant(\$v) instanceof \UnitEnum ? \constant(\$v) : throw new \TypeError(\sprintf('The string \"%%s\" is not the name of a valid enum case.', \$v)))(%s)", $str),
+            static fn ($str): string => \sprintf("(static fn (\$v) => \constant(\$v) instanceof \UnitEnum ? \constant(\$v) : throw new \%s(\sprintf('The string \"%%s\" is not the name of a valid enum case.', \$v)))(%s)", TypeError::class, $str),
             static function ($arguments, $str): \UnitEnum {
                 $value = \constant($str);
 
                 if (!$value instanceof \UnitEnum) {
-                    throw new \TypeError(\sprintf('The string "%s" is not the name of a valid enum case.', $str));
+                    throw new TypeError(\sprintf('The string "%s" is not the name of a valid enum case.', $str));
                 }
 
                 return $value;
             }
         ));
+
+        foreach (['constant', 'enum'] as $name) {
+            $this->functions[$name]['deprecation'] = ['symfony/expression-language', '8.2', \sprintf('Using the built-in "%s()" expression function is deprecated, register a "%s" listing the allowed constants instead.', $name, ConstantFunctionProvider::class)];
+        }
     }
 
     private function getLexer(): Lexer

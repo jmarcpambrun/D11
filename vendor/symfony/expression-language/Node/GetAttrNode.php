@@ -12,6 +12,7 @@
 namespace Symfony\Component\ExpressionLanguage\Node;
 
 use Symfony\Component\ExpressionLanguage\Compiler;
+use Symfony\Component\ExpressionLanguage\Exception\RuntimeException;
 
 /**
  * @author Fabien Potencier <fabien@symfony.com>
@@ -26,18 +27,22 @@ class GetAttrNode extends Node
 
     /**
      * @param self::* $type
+     * @param bool    $isNullSafe Whether the access uses the `?.[]` null-safe operator; only honored for self::ARRAY_CALL.
+     *                            For self::PROPERTY_CALL and self::METHOD_CALL, null-safety is driven by ConstantNode::$isNullSafe.
      */
-    public function __construct(Node $node, Node $attribute, ArrayNode $arguments, int $type)
+    public function __construct(Node $node, Node $attribute, ArrayNode $arguments, int $type, bool $isNullSafe = false)
     {
+        $isNullSafe = self::ARRAY_CALL === $type && $isNullSafe;
+
         parent::__construct(
             ['node' => $node, 'attribute' => $attribute, 'arguments' => $arguments],
-            ['type' => $type, 'is_null_coalesce' => false, 'is_short_circuited' => false],
+            ['type' => $type, 'is_null_coalesce' => false, 'is_null_safe' => $isNullSafe],
         );
     }
 
     public function compile(Compiler $compiler): void
     {
-        $nullSafe = $this->nodes['attribute'] instanceof ConstantNode && $this->nodes['attribute']->isNullSafe;
+        $nullSafe = ($this->nodes['attribute'] instanceof ConstantNode && $this->nodes['attribute']->isNullSafe) || $this->attributes['is_null_safe'];
         switch ($this->attributes['type']) {
             case self::PROPERTY_CALL:
                 $compiler
@@ -59,86 +64,52 @@ class GetAttrNode extends Node
                 break;
 
             case self::ARRAY_CALL:
-                $compiler
-                    ->compile($this->nodes['node'])
-                    ->raw('[')
-                    ->compile($this->nodes['attribute'])->raw(']')
-                ;
+                if ($nullSafe) {
+                    $compiler
+                        ->raw('\\'.self::class.'::convertToArrayAccess(')
+                        ->compile($this->nodes['node'])
+                        ->raw(', ')
+                        ->string($this->nodes['node']->dump())
+                        ->raw(')?->offsetGet(')
+                        ->compile($this->nodes['attribute'])
+                        ->raw(')')
+                    ;
+                } else {
+                    $compiler
+                        ->compile($this->nodes['node'])
+                        ->raw('[')
+                        ->compile($this->nodes['attribute'])->raw(']')
+                    ;
+                }
                 break;
         }
     }
 
     public function evaluate(array $functions, array $values): mixed
     {
-        $this->attributes['is_short_circuited'] = false;
+        $isShortCircuited = false;
 
-        switch ($this->attributes['type']) {
-            case self::PROPERTY_CALL:
-                $obj = $this->nodes['node']->evaluate($functions, $values);
-                if (null === $obj && ($this->nodes['attribute']->isNullSafe || $this->attributes['is_null_coalesce'])) {
-                    $this->attributes['is_short_circuited'] = true;
-
-                    return null;
-                }
-                if (null === $obj && $this->isShortCircuited()) {
-                    return null;
-                }
-
-                if (!\is_object($obj) && !$this->attributes['is_null_coalesce']) {
-                    throw new \RuntimeException(\sprintf('Unable to get property "%s" of non-object "%s".', $this->nodes['attribute']->dump(), $this->nodes['node']->dump()));
-                }
-
-                $property = $this->nodes['attribute']->attributes['value'];
-
-                if ($this->attributes['is_null_coalesce']) {
-                    return $obj->$property ?? null;
-                }
-
-                return $obj->$property;
-
-            case self::METHOD_CALL:
-                $obj = $this->nodes['node']->evaluate($functions, $values);
-
-                if (null === $obj && $this->nodes['attribute']->isNullSafe) {
-                    $this->attributes['is_short_circuited'] = true;
-
-                    return null;
-                }
-                if (null === $obj && $this->isShortCircuited()) {
-                    return null;
-                }
-
-                if (!\is_object($obj)) {
-                    throw new \RuntimeException(\sprintf('Unable to call method "%s" of non-object "%s".', $this->nodes['attribute']->dump(), $this->nodes['node']->dump()));
-                }
-                if (!\is_callable($toCall = [$obj, $this->nodes['attribute']->attributes['value']])) {
-                    throw new \RuntimeException(\sprintf('Unable to call method "%s" of object "%s".', $this->nodes['attribute']->attributes['value'], get_debug_type($obj)));
-                }
-
-                return $toCall(...array_values($this->nodes['arguments']->evaluate($functions, $values)));
-
-            case self::ARRAY_CALL:
-                $array = $this->nodes['node']->evaluate($functions, $values);
-
-                if (null === $array && $this->isShortCircuited()) {
-                    return null;
-                }
-
-                if (!\is_array($array) && !$array instanceof \ArrayAccess && (!$this->attributes['is_null_coalesce'] || \is_object($array))) {
-                    throw new \RuntimeException(\sprintf('Unable to get an item of non-array "%s".', $this->nodes['node']->dump()));
-                }
-
-                if ($this->attributes['is_null_coalesce']) {
-                    return $array[$this->nodes['attribute']->evaluate($functions, $values)] ?? null;
-                }
-
-                return $array[$this->nodes['attribute']->evaluate($functions, $values)];
-        }
+        return $this->evaluateChain($functions, $values, $isShortCircuited);
     }
 
-    private function isShortCircuited(): bool
+    /**
+     * @internal
+     */
+    public static function convertToArrayAccess(mixed $value, string $nodeDump): ?\ArrayAccess
     {
-        return $this->attributes['is_short_circuited'] || ($this->nodes['node'] instanceof self && $this->nodes['node']->isShortCircuited());
+        if (null === $value) {
+            return null;
+        }
+
+        if (\is_array($value)) {
+            return new \ArrayObject($value);
+        }
+
+        if ($value instanceof \ArrayAccess) {
+            return $value;
+        }
+
+        throw new RuntimeException(\sprintf('Unable to get an item of non-array "%s".', $nodeDump));
     }
 
     public function toArray(): array
@@ -155,7 +126,7 @@ class GetAttrNode extends Node
                 return [...$node, $nullSafe ? '?.' : '.', $this->nodes['attribute'], '(', $this->nodes['arguments'], ')'];
 
             case self::ARRAY_CALL:
-                return [...$node, '[', $this->nodes['attribute'], ']'];
+                return [...$node, $this->attributes['is_null_safe'] ? '?.[' : '[', $this->nodes['attribute'], ']'];
         }
     }
 
@@ -167,6 +138,77 @@ class GetAttrNode extends Node
         $this->nodes = $data['nodes'];
         $this->attributes = $data['attributes'];
         $this->attributes['is_null_coalesce'] ??= false;
-        $this->attributes['is_short_circuited'] ??= $data["\x00Symfony\Component\ExpressionLanguage\Node\GetAttrNode\x00isShortCircuited"] ?? false;
+        $this->attributes['is_null_safe'] ??= false;
+        unset($this->attributes['is_short_circuited']);
+    }
+
+    /**
+     * Evaluates the chain of accesses this node ends, sharing whether a null-safe operator short-circuited it.
+     */
+    private function evaluateChain(array $functions, array $values, bool &$isShortCircuited): mixed
+    {
+        $nullSafe = $this->attributes['is_null_safe'];
+        $node = $this->nodes['node'];
+        $value = $node instanceof self ? $node->evaluateChain($functions, $values, $isShortCircuited) : $node->evaluate($functions, $values);
+
+        switch ($this->attributes['type']) {
+            case self::PROPERTY_CALL:
+                if (null === $value && ($this->nodes['attribute']->isNullSafe || $this->attributes['is_null_coalesce'])) {
+                    $isShortCircuited = true;
+
+                    return null;
+                }
+                if (null === $value && $isShortCircuited) {
+                    return null;
+                }
+
+                if (!\is_object($value) && !$this->attributes['is_null_coalesce']) {
+                    throw new RuntimeException(\sprintf('Unable to get property "%s" of non-object "%s".', $this->nodes['attribute']->dump(), $this->nodes['node']->dump()));
+                }
+
+                $property = $this->nodes['attribute']->attributes['value'];
+
+                if ($this->attributes['is_null_coalesce']) {
+                    return $value->$property ?? null;
+                }
+
+                return $value->$property;
+
+            case self::METHOD_CALL:
+                if (null === $value && $this->nodes['attribute']->isNullSafe) {
+                    $isShortCircuited = true;
+
+                    return null;
+                }
+                if (null === $value && $isShortCircuited) {
+                    return null;
+                }
+
+                if (!\is_object($value)) {
+                    throw new RuntimeException(\sprintf('Unable to call method "%s" of non-object "%s".', $this->nodes['attribute']->dump(), $this->nodes['node']->dump()));
+                }
+                if (!\is_callable($toCall = [$value, $this->nodes['attribute']->attributes['value']])) {
+                    throw new RuntimeException(\sprintf('Unable to call method "%s" of object "%s".', $this->nodes['attribute']->attributes['value'], get_debug_type($value)));
+                }
+
+                return $toCall(...array_values($this->nodes['arguments']->evaluate($functions, $values)));
+
+            case self::ARRAY_CALL:
+                if (null === $value && ($nullSafe || $isShortCircuited)) {
+                    $isShortCircuited = true;
+
+                    return null;
+                }
+
+                if (!\is_array($value) && !$value instanceof \ArrayAccess && (!$this->attributes['is_null_coalesce'] || \is_object($value))) {
+                    throw new RuntimeException(\sprintf('Unable to get an item of non-array "%s".', $this->nodes['node']->dump()));
+                }
+
+                if ($this->attributes['is_null_coalesce']) {
+                    return $value[$this->nodes['attribute']->evaluate($functions, $values)] ?? null;
+                }
+
+                return $value[$this->nodes['attribute']->evaluate($functions, $values)];
+        }
     }
 }
