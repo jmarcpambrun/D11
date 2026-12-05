@@ -5,7 +5,7 @@ package: Modeler API
 core_version_requirement: ^11.3 || ^12.0
 configure: modeler_api.settings
 
-# Information added by Drupal.org packaging script on 2026-09-16
-version: '1.1.7'
+# Information added by Drupal.org packaging script on 2026-12-01
+version: '1.1.8'
 project: 'modeler_api'
-datestamp: 1789545360
+datestamp: 1796134606

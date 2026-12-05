@@ -77,11 +77,20 @@ A recipe export includes:
 | `README.md` | Human-readable description |
 | `config/*.yml` | Configuration files for the model and its dependencies |
 
+When the model includes a recipe by a bare name, the exporter looks for its
+Composer manifest at `<destination parent>/<recipe name>/composer.json`. A
+nonempty string `name` from that manifest is added to `require` with a `*`
+constraint. Entries containing a slash are not resolved as sibling recipes.
+On re-export, generated requirements are refreshed, so requirements for recipes
+that are no longer included are removed. This affects only Composer
+requirements; the existing `recipe.yml` inclusion and migration behavior is
+unchanged.
+
 The recipe export is available via the UI form at
 `/{basePath}/{id}/export_recipe` or can be triggered programmatically:
 
 ```php
 /** @var \Drupal\modeler_api\ExportRecipe $exporter */
 $exporter = \Drupal::service('modeler_api.export.recipe');
-$exporter->export($owner, $model, '/path/to/output');
+$exporter->doExport($owner, $model, destination: '/path/to/output');
 ```

@@ -1355,9 +1355,9 @@
             'dev_requirement' => false,
         ),
         'drupal/modeler_api' => array(
-            'pretty_version' => '1.1.7',
-            'version' => '1.1.7.0',
-            'reference' => '1.1.7',
+            'pretty_version' => '1.1.8',
+            'version' => '1.1.8.0',
+            'reference' => '1.1.8',
             'type' => 'drupal-module',
             'install_path' => __DIR__ . '/../../modules/contrib/modeler_api',
             'aliases' => array(),
