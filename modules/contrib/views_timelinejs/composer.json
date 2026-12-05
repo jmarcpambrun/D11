@@ -15,5 +15,8 @@
         "source": "https://git.drupalcode.org/project/views_timelinejs"
     },
     "license": "GPL-2.0+",
-    "require": {}
+    "require": {},
+    "require-dev": {
+        "drush/drush": "*"
+    }
 }

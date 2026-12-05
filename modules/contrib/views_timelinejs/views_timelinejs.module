@@ -60,6 +60,7 @@ function views_timelinejs_library_info_alter(&$libraries, $extension) {
  *   filename, i.e. 'font.set-name.css'.
  */
 function _views_timelinejs_list_font_sets() {
+  /* cSpell:disable */
   return [
     'abril-droidsans' => 'Abril Fatface & Droid Sans',
     'amatic-andika' => 'Amatic & Andika',
@@ -83,6 +84,7 @@ function _views_timelinejs_list_font_sets() {
     'ubuntu' => 'Ubuntu',
     'unicaone-vollkorn' => 'Unica One & Vollkorn',
   ];
+  /* cSpell:enable */
 }
 
 /**
@@ -101,6 +103,7 @@ function _views_timelinejs_list_languages() {
     'bg' => t('Bulgarian'),
     'ca' => t('Catalan'),
     'zh-cn' => t('Chinese'),
+    /* cspell:disable-next-line */
     'hr' => t('Croatian / Hrvatski'),
     'cz' => t('Czech'),
     'da' => t('Danish'),
@@ -110,6 +113,7 @@ function _views_timelinejs_list_languages() {
     'en-week' => t('English (display weeks)'),
     'eo' => t('Esperanto'),
     'et' => t('Estonian'),
+    /* cspell:disable-next-line */
     'fo' => t('Faroese'),
     'fa' => t('Farsi'),
     'fi' => t('Finnish'),
@@ -117,6 +121,7 @@ function _views_timelinejs_list_languages() {
     'fy' => t('Frisian'),
     'gl' => t('Galician'),
     'ka' => t('Georgian'),
+    /* cspell:disable-next-line */
     'de' => t('German / Deutsch'),
     'el' => t('Greek'),
     'he' => t('Hebrew'),
@@ -130,6 +135,7 @@ function _views_timelinejs_list_languages() {
     'ko' => t('Korean'),
     'lv' => t('Latvian'),
     'lt' => t('Lithuanian'),
+    /* cspell:disable-next-line */
     'lb' => t('Luxembourgish'),
     'ms' => t('Malay'),
     'ne' => t('Nepali'),

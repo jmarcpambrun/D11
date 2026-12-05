@@ -2,8 +2,9 @@
 
 namespace Drupal\views_timelinejs\Plugin\views\style;
 
-use Drupal\Core\Config\ImmutableConfig;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\views\Plugin\views\style\StylePluginBase;
 use Drupal\views_timelinejs\TimelineJS\Background;
 use Drupal\views_timelinejs\TimelineJS\Date;
@@ -52,30 +53,27 @@ class TimelineJS extends StylePluginBase {
    */
   protected $startSlideIndex;
 
-  /**
-   * Constructs a TimelineJS object.
-   *
-   * @param array $configuration
-   *   A configuration array containing information about the plugin instance.
-   * @param string $plugin_id
-   *   The plugin_id for the plugin instance.
-   * @param mixed $plugin_definition
-   *   The plugin implementation definition.
-   * @param \Drupal\Core\Config\ImmutableConfig $module_configuration
-   *   The Views TimelineJS module's configuration.
-   */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, ImmutableConfig $module_configuration) {
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    protected ConfigFactoryInterface $configFactory,
+    protected LanguageManagerInterface $languageManager,
+  ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
-
-    $this->configuration['library_location'] = $module_configuration->get('library_location');
   }
 
   /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
-    $module_configuration = $container->get('config.factory')->get('views_timelinejs.settings');
-    return new static($configuration, $plugin_id, $plugin_definition, $module_configuration);
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('config.factory'),
+      $container->get('language_manager'),
+    );
   }
 
   /**
@@ -789,7 +787,7 @@ class TimelineJS extends StylePluginBase {
    */
   protected function prepareTimelineOptions() {
     // Set the script_path option for locally-hosted libraries.
-    if ($this->configuration['library_location'] == 'local') {
+    if ($this->configFactory->get('views_timelinejs.settings')->get('library_location') == 'local') {
       $this->prepareScriptPathOption();
     }
 
@@ -814,7 +812,7 @@ class TimelineJS extends StylePluginBase {
   protected function prepareLanguageOption() {
     $supported_languages = _views_timelinejs_list_languages();
     $language_map = _views_timelinejs_language_map();
-    $current_language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    $current_language = $this->languageManager->getCurrentLanguage()->getId();
 
     // Check for the site's current language in the list of languages that are
     // supported by TimelineJS.

@@ -78,9 +78,9 @@ class Slide implements SlideInterface {
    * @param \Drupal\views_timelinejs\TimelineJS\DateInterface|null $end_date
    *   The slide's end date.
    * @param \Drupal\views_timelinejs\TimelineJS\TextInterface|null $text
-   *   Text to display on the slide.
+   *   (optional) Text to display on the slide.
    */
-  public function __construct(DateInterface $start_date, DateInterface $end_date = NULL, TextInterface $text = NULL) {
+  public function __construct(DateInterface $start_date, ?DateInterface $end_date = NULL, ?TextInterface $text = NULL) {
     $this->startDate = $start_date;
     if (!empty($end_date)) {
       $this->endDate = $end_date;
@@ -114,8 +114,8 @@ class Slide implements SlideInterface {
   /**
    * {@inheritdoc}
    */
-  public function setBackground(BackgroundInterface $backgound) {
-    $this->background = $backgound;
+  public function setBackground(BackgroundInterface $background) {
+    $this->background = $background;
   }
 
   /**

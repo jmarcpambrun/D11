@@ -20,13 +20,13 @@ class Date extends \DateTime implements DateInterface {
    * @param string $date_string
    *   A string representing a date.
    * @param \DateTimeZone|null $timezone
-   *   The date's timezone.
+   *   (optional) The date's timezone.
    *
    * @throws \Exception
    *
    * @todo Change the exception to an InvalidArgumentException.
    */
-  public function __construct($date_string, \DateTimeZone $timezone = NULL) {
+  public function __construct($date_string, ?\DateTimeZone $timezone = NULL) {
     $this->dateString = $date_string;
 
     // Disallow empty date strings.  They will cause DateTime::__construct() to

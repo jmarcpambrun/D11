@@ -34,10 +34,10 @@ interface SlideInterface extends ObjectInterface {
   /**
    * Sets the background for this slide.
    *
-   * @param \Drupal\views_timelinejs\TimelineJS\BackgroundInterface $backgound
+   * @param \Drupal\views_timelinejs\TimelineJS\BackgroundInterface $background
    *   The background object.
    */
-  public function setBackground(BackgroundInterface $backgound);
+  public function setBackground(BackgroundInterface $background);
 
   /**
    * Sets the unique ID for this slide.

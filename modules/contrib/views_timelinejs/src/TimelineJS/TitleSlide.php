@@ -11,9 +11,9 @@ class TitleSlide extends Slide {
    * Constructs a new TitleSlide object.
    *
    * @param \Drupal\views_timelinejs\TimelineJS\TextInterface|null $text
-   *   Text to display on the title slide.
+   *   (optional) Text to display on the title slide.
    */
-  public function __construct(TextInterface $text = NULL) {
+  public function __construct(?TextInterface $text = NULL) {
     if (!empty($text)) {
       $this->text = $text;
     }

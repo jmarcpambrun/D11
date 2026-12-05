@@ -36,9 +36,9 @@ class Era implements EraInterface {
    * @param \Drupal\views_timelinejs\TimelineJS\DateInterface $end_date
    *   The era's end date.
    * @param \Drupal\views_timelinejs\TimelineJS\TextInterface|null $text
-   *   Text to display on the era.
+   *   (optional) Text to display on the era.
    */
-  public function __construct(DateInterface $start_date, DateInterface $end_date, TextInterface $text = NULL) {
+  public function __construct(DateInterface $start_date, DateInterface $end_date, ?TextInterface $text = NULL) {
     $this->startDate = $start_date;
     $this->endDate = $end_date;
     if (!empty($text)) {

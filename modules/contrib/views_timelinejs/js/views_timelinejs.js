@@ -3,16 +3,20 @@
  * Invokes the TimelineJS library for each timeline listed in Drupal settings.
  */
 
-(function (Drupal) {
+/* global TL */
+(function (Drupal, TL) {
   Drupal.behaviors.viewsTimelineJS = {
-    attach: function (context, settings) {
-      for (const key in settings.TimelineJS) {
-        timeline = settings.TimelineJS[key];
-        if (timeline['processed'] != true) {
-          window.timeline = new TL.Timeline(timeline['embed_id'], timeline['source'], timeline['options']);
+    attach(context, settings) {
+      Object.values(settings.TimelineJS).forEach((timeline) => {
+        if (timeline.processed !== true) {
+          window.timeline = new TL.Timeline(
+            timeline.embed_id,
+            timeline.source,
+            timeline.options,
+          );
         }
-        timeline['processed'] = true;
-      }
-    }
+        timeline.processed = true;
+      });
+    },
   };
-})(Drupal);
+})(Drupal, TL);

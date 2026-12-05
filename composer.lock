@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7e1a0a924df1d5e0ebfda5a615f4d352",
+    "content-hash": "5922ddef37653a1e1ca0dd4fdf79e1e0",
     "packages": [
         {
             "name": "albertofem/rsync-lib",
@@ -11347,26 +11347,29 @@
         },
         {
             "name": "drupal/views_timelinejs",
-            "version": "4.2.2",
+            "version": "4.2.3",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/views_timelinejs.git",
-                "reference": "4.2.2"
+                "reference": "4.2.3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/views_timelinejs-4.2.2.zip",
-                "reference": "4.2.2",
-                "shasum": "3e87fed9cd209612082e76a7f3b30052225c8702"
+                "url": "https://ftp.drupal.org/files/projects/views_timelinejs-4.2.3.zip",
+                "reference": "4.2.3",
+                "shasum": "4b91e4eea416ce3adacf09e4c83c0f33a84e3a24"
             },
             "require": {
                 "drupal/core": "^10 || ^11"
             },
+            "require-dev": {
+                "drush/drush": "*"
+            },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "4.2.2",
-                    "datestamp": "1749225271",
+                    "version": "4.2.3",
+                    "datestamp": "1796357666",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -11402,6 +11405,10 @@
             ],
             "description": "Provides a View style that displays rows in a Timeline.",
             "homepage": "https://www.drupal.org/project/views_timelinejs",
+            "keywords": [
+                "Actively maintained",
+                "Integrations"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/views_timelinejs",
                 "issues": "https://drupal.org/project/issues/views_timelinejs",

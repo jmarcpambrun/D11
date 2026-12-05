@@ -87,8 +87,8 @@ class Timeline implements TimelineInterface {
   /**
    * {@inheritdoc}
    */
-  public function setScaleToCosomological() {
-    $this->scale = 'cosomological';
+  public function setScaleToCosmological() {
+    $this->scale = 'cosmological';
   }
 
   /**

@@ -63,7 +63,7 @@ interface TimelineInterface extends ObjectInterface {
   /**
    * Sets the timeline's scale to cosmological.
    */
-  public function setScaleToCosomological();
+  public function setScaleToCosmological();
 
   /**
    * Returns the timeline's scale.

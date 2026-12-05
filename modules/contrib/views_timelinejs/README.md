@@ -83,6 +83,7 @@ https://www.drupal.org/docs/8/modules/views-timelinejs/media-field-configuration
 
 Maintainers
 -----------
+[//]: # cspell:disable
 * Juha Niemi (juhaniemi)
 * Olli Erinko (operinko)
 * Jon Peck (fluxsauce)

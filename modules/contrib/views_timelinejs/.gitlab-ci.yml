@@ -25,3 +25,11 @@ include:
 variables:
   OPT_IN_TEST_NEXT_MAJOR: '1'
   SKIP_STYLELINT: '1'
+
+# Require PHPCS and PHPStan to pass.
+cspell:
+  allow_failure: false
+phpcs:
+  allow_failure: false
+phpstan:
+  allow_failure: false
