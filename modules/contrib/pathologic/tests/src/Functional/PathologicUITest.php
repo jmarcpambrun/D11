@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Drupal\Tests\pathologic\Functional;
 
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests for the Pathologic UI.
  *
  * @group pathologic
  */
+#[Group('pathologic')]
+#[RunTestsInSeparateProcesses]
 class PathologicUITest extends BrowserTestBase {
 
   /**

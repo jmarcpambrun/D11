@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\pathologic\Kernel;
 
-use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\Tests\node\Traits\ContentTypeCreationTrait;
 use Drupal\Tests\node\Traits\NodeCreationTrait;
+use Drupal\language\Entity\ConfigurableLanguage;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test multilingual integration of Pathologic functionality.
  *
  * @group pathologic
  */
+#[Group('pathologic')]
+#[RunTestsInSeparateProcesses]
 class PathologicLanguageTest extends PathologicKernelTestBase {
 
   use ContentTypeCreationTrait;

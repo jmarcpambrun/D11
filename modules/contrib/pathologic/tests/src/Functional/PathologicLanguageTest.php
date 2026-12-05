@@ -4,20 +4,23 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\pathologic\Functional;
 
-use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\Tests\node\Traits\ContentTypeCreationTrait;
 use Drupal\Tests\node\Traits\NodeCreationTrait;
 use Drupal\Tests\pathologic\Traits\PathologicFormatTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
+use Drupal\language\Entity\ConfigurableLanguage;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 // cspell:ignore référence français página referência português referencia
-
 /**
  * Test multilingual integration of Pathologic functionality.
  *
  * @group pathologic
  */
+#[Group('pathologic')]
+#[RunTestsInSeparateProcesses]
 class PathologicLanguageTest extends BrowserTestBase {
 
   use ContentTypeCreationTrait;

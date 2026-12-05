@@ -14,3 +14,7 @@ parameters:
       identifier: isset.offset
       count: 2
       path: pathologic.module
+
+  excludePaths:
+    # We are using legacy code in the following file; PHPStan can't handle it.
+    - tests/src/Traits/RunFilterTrait.php

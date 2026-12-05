@@ -1,0 +1,5 @@
+
+services:
+  Drupal\pathologic\Hook\PathologicHooks:
+    class: Drupal\pathologic\Hook\PathologicHooks
+    autowire: true

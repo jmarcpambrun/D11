@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\pathologic\Kernel;
 
+use Drupal\pathologic\Plugin\Filter\FilterPathologic;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Tests Pathologic functionality.
  *
  * @group pathologic
  */
+#[Group('pathologic')]
+#[RunTestsInSeparateProcesses]
 class PathologicTest extends PathologicKernelTestBase {
 
   /**
@@ -27,12 +33,12 @@ class PathologicTest extends PathologicKernelTestBase {
     // Start by testing our function to build protocol-relative URLs.
     $this->assertSame(
       '//example.com/foo/bar',
-      _pathologic_url_to_protocol_relative('http://example.com/foo/bar'),
+      FilterPathologic::urlToProtocolRelative('http://example.com/foo/bar'),
       'Protocol-relative URL creation with http:// URL'
     );
     $this->assertSame(
       '//example.org/baz',
-      _pathologic_url_to_protocol_relative('https://example.org/baz'),
+      FilterPathologic::urlToProtocolRelative('https://example.org/baz'),
       'Protocol-relative URL creation with https:// URL'
     );
 
@@ -90,7 +96,7 @@ class PathologicTest extends PathologicKernelTestBase {
         $args['opts']['absolute'] = $protocol_style !== 'path';
         $paths[$path] = $this->pathologicContentUrl($args['path'], $args['opts']);
         if ($protocol_style === 'proto-rel') {
-          $paths[$path] = _pathologic_url_to_protocol_relative($paths[$path]);
+          $paths[$path] = FilterPathologic::urlToProtocolRelative($paths[$path]);
         }
       }
       $clean = empty($_pathologic_script_path) ? 'Yes' : 'No';
@@ -271,7 +277,7 @@ class PathologicTest extends PathologicKernelTestBase {
       ->set('local_paths', 'http://example.com/')
       ->save();
     $this->assertSame(
-      '<img src="' . _pathologic_url_to_protocol_relative($this->pathologicContentUrl('foo.jpeg', ['absolute' => TRUE])) . '" />',
+      '<img src="' . FilterPathologic::urlToProtocolRelative($this->pathologicContentUrl('foo.jpeg', ['absolute' => TRUE])) . '" />',
       $this->runFilter('<img src="http://example.com/foo.jpeg" />'),
       'Use global settings when so configured on the format'
     );

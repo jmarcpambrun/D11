@@ -13,6 +13,8 @@ use Drupal\filter\Entity\FilterFormat;
  */
 trait PathologicFormatTrait {
 
+  use RunFilterTrait;
+
   /**
    * The ID of a text format to be used in a test.
    *
@@ -41,21 +43,6 @@ trait PathologicFormatTrait {
     ]);
     $format->save();
     return $this->formatId;
-  }
-
-  /**
-   * Runs the given string through the Pathologic text filter.
-   *
-   * @param string $markup
-   *   Raw markup to be processed.
-   * @param string $langcode
-   *   The optional language to render the text with.
-   *
-   * @return string
-   *   A string of text-format-filtered markup.
-   */
-  protected function runFilter(string $markup, string $langcode = ''): string {
-    return check_markup($markup, $this->formatId, $langcode)->__toString();
   }
 
 }
