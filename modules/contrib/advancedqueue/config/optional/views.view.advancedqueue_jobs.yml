@@ -154,6 +154,7 @@ display:
               responsive: ''
           default: job_id
           empty_table: false
+          class: ''
       row:
         type: fields
       fields:

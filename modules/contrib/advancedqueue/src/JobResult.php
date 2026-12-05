@@ -10,7 +10,7 @@ class JobResult {
   /**
    * The state.
    *
-   * Job::STATE_SUCCESS or JOB::STATE_FAILURE.
+   * Job::STATE_SUCCESS or Job::STATE_FAILURE.
    *
    * @var string
    */
@@ -41,7 +41,7 @@ class JobResult {
    * Constructs a new JobResult object.
    *
    * @param string $state
-   *   The state. Job::STATE_SUCCESS or JOB::STATE_FAILURE.
+   *   The state. Job::STATE_SUCCESS or Job::STATE_FAILURE.
    * @param string $message
    *   The message. Optional.
    * @param int $max_retries
@@ -91,7 +91,7 @@ class JobResult {
    * Gets the state.
    *
    * @return string
-   *   The state. Job::STATE_SUCCESS or JOB::STATE_FAILURE.
+   *   The state. Job::STATE_SUCCESS or Job::STATE_FAILURE.
    */
   public function getState() {
     return $this->state;

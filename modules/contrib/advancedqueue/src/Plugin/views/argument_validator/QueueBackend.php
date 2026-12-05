@@ -3,6 +3,7 @@
 namespace Drupal\advancedqueue\Plugin\views\argument_validator;
 
 use Drupal\advancedqueue\Entity\Queue;
+use Drupal\Core\Cache\RefinableCacheableDependencyInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\views\Attribute\ViewsArgumentValidator;
 use Drupal\views\Plugin\views\argument_validator\ArgumentValidatorPluginBase;
@@ -24,7 +25,7 @@ class QueueBackend extends ArgumentValidatorPluginBase {
   /**
    * {@inheritdoc}
    */
-  public function validateArgument($arg) {
+  public function validateArgument($arg, ?RefinableCacheableDependencyInterface $cacheability = NULL): bool {
     $queue = Queue::load($arg);
     return $queue && $queue->getBackendId() === 'database';
   }

@@ -6,11 +6,12 @@ namespace Drupal\Tests\advancedqueue\Unit;
 
 use Drupal\advancedqueue\Job;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * @coversDefaultClass \Drupal\advancedqueue\Job
- * @group advancedqueue
  */
+#[Group('advancedqueue')]
 class JobTest extends UnitTestCase {
 
   /**

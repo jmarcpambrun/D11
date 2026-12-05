@@ -72,7 +72,7 @@ class AdvancedQueueBulkForm extends FieldPluginBase implements CacheableDependen
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     // @phpstan-ignore new.static
     return new static(
       $configuration,

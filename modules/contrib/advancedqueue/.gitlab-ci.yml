@@ -30,11 +30,12 @@ include:
 variables:
   _CSPELL_IGNORE_PATHS: 'images/*, config/optional/views.view.advancedqueue_jobs.yml'
   _CSPELL_WORDS: 'queuename'
-  OPT_IN_TEST_PREVIOUS_MAJOR: '1'
   OPT_IN_TEST_MAX_PHP: '1'
-  OPT_IN_TEST_PREVIOUS_MINOR: '1'
   OPT_IN_TEST_NEXT_MINOR: '1'
   OPT_IN_TEST_NEXT_MAJOR: '1'
+  _AUTORUN_NEXT_MAJOR: 'push-and-mr'
+  # The Plugin module (a dev dependency) doesn't declare Drupal 12 compatibility.
+  _LENIENT_ALLOW_LIST: 'plugin'
 
 phpunit:
   parallel:
@@ -57,9 +58,26 @@ phpcs:
   allow_failure: false
 phpstan:
   allow_failure: false
-phpstan (previous major):
-  rules:
-    # We are only interested in PHPStan on the current version.
-    - when: never
+phpstan (next major):
+  allow_failure: false
+phpunit (next minor):
+  variables:
+    # The Plugin module and Drush 13 trigger Drupal 11.5 deprecations.
+    _RUNTESTS_EXTRA: '--suppress-deprecations'
+phpunit (next major):
+  allow_failure: false
+  # Drupal 12 requires PostgreSQL 18, above the current core minimum.
+  parallel:
+    matrix:
+      - _TARGET_DB_TYPE: 'mysql'
+        _TARGET_DB_VERSION: $CORE_MYSQL_TEST_DEFAULT
+      - _TARGET_DB_TYPE: 'pgsql'
+        _TARGET_DB_VERSION: $CORE_PGSQL_MAX
+      - _TARGET_DB_TYPE: 'sqlite'
+        _TARGET_DB_VERSION: $CORE_SQLITE_MIN
+  variables:
+    # Drupal 13 deprecations (entity type annotations, etc.) would fail every
+    # test class.
+    _RUNTESTS_EXTRA: '--suppress-deprecations'
 stylelint:
   allow_failure: false

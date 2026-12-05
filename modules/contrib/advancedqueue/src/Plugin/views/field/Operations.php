@@ -43,12 +43,15 @@ class Operations extends FieldPluginBase {
   /**
    * {@inheritdoc}
    */
-  public function access(AccountInterface $account) {
+  public function access(AccountInterface $account): bool {
     return $account->hasPermission('administer advancedqueue');
   }
 
   /**
    * {@inheritdoc}
+   *
+   * @return array<string, mixed>|\Drupal\Component\Render\MarkupInterface|string
+   *   The rendered value.
    */
   public function render(ResultRow $values) {
     $operations = [];

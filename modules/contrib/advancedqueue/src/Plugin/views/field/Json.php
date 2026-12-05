@@ -2,6 +2,7 @@
 
 namespace Drupal\advancedqueue\Plugin\views\field;
 
+use Drupal\Component\Render\MarkupInterface;
 use Drupal\Component\Serialization\Json as JsonDecoder;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\views\Attribute\ViewsField;
@@ -21,7 +22,7 @@ class Json extends FieldPluginBase {
   /**
    * {@inheritdoc}
    */
-  protected function defineOptions() {
+  protected function defineOptions(): array {
     $options = parent::defineOptions();
     $options['key'] = ['default' => ''];
     return $options;
@@ -48,7 +49,7 @@ class Json extends FieldPluginBase {
   /**
    * {@inheritdoc}
    */
-  public function render(ResultRow $values) {
+  public function render(ResultRow $values): string|MarkupInterface {
     $value = $values->{$this->field_alias};
 
     $decoded = (array) JsonDecoder::decode($value);

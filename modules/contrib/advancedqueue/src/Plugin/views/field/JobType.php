@@ -2,6 +2,7 @@
 
 namespace Drupal\advancedqueue\Plugin\views\field;
 
+use Drupal\Component\Render\MarkupInterface;
 use Drupal\views\Attribute\ViewsField;
 use Drupal\views\Plugin\views\field\FieldPluginBase;
 use Drupal\views\ResultRow;
@@ -19,7 +20,7 @@ class JobType extends FieldPluginBase {
   /**
    * {@inheritdoc}
    */
-  public function render(ResultRow $values) {
+  public function render(ResultRow $values): string|MarkupInterface {
     $type = $this->getValue($values);
     $job_type_options = self::getOptions();
     if (isset($job_type_options[$type])) {

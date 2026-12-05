@@ -10,12 +10,15 @@ use Drupal\advancedqueue\Exception\DuplicateJobException;
 use Drupal\advancedqueue\Job;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Prophecy\PhpUnit\ProphecyTrait;
 
 /**
  * @coversDefaultClass \Drupal\advancedqueue\Plugin\AdvancedQueue\Backend\Database
- * @group advancedqueue
  */
+#[Group('advancedqueue')]
+#[RunTestsInSeparateProcesses]
 class DatabaseBackendTest extends KernelTestBase {
 
   use ProphecyTrait;

@@ -4,62 +4,68 @@ namespace Drupal\advancedqueue\Entity;
 
 use Drupal\advancedqueue\BackendPluginCollection;
 use Drupal\advancedqueue\Exception\InvalidBackendException;
+use Drupal\advancedqueue\Form\QueueForm;
 use Drupal\advancedqueue\Job;
 use Drupal\advancedqueue\Plugin\AdvancedQueue\Backend\SupportsDetectingDuplicateJobsInterface;
+use Drupal\advancedqueue\QueueAccessControlHandler;
+use Drupal\advancedqueue\QueueListBuilder;
 use Drupal\Core\Config\Entity\ConfigEntityBase;
+use Drupal\Core\Entity\Attribute\ConfigEntityType;
+use Drupal\Core\Entity\EntityDeleteForm;
 use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\Entity\Routing\DefaultHtmlRouteProvider;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
  * Defines the queue entity class.
- *
- * @ConfigEntityType(
- *   id = "advancedqueue_queue",
- *   label = @Translation("Queue"),
- *   label_collection = @Translation("Queues"),
- *   label_singular = @Translation("queue"),
- *   label_plural = @Translation("queues"),
- *   label_count = @PluralTranslation(
- *     singular = "@count queue",
- *     plural = "@count queues",
- *   ),
- *   handlers = {
- *     "access" = "Drupal\advancedqueue\QueueAccessControlHandler",
- *     "list_builder" = "Drupal\advancedqueue\QueueListBuilder",
- *     "form" = {
- *       "add" = "Drupal\advancedqueue\Form\QueueForm",
- *       "edit" = "Drupal\advancedqueue\Form\QueueForm",
- *       "delete" = "Drupal\Core\Entity\EntityDeleteForm"
- *     },
- *     "route_provider" = {
- *       "default" = "Drupal\Core\Entity\Routing\DefaultHtmlRouteProvider",
- *     },
- *   },
- *   config_prefix = "advancedqueue_queue",
- *   admin_permission = "administer advancedqueue",
- *   entity_keys = {
- *     "id" = "id",
- *     "label" = "label",
- *     "uuid" = "uuid"
- *   },
- *   config_export = {
- *     "id",
- *     "label",
- *     "backend",
- *     "backend_configuration",
- *     "processor",
- *     "processing_time",
- *     "threshold",
- *     "locked",
- *     "stop_when_empty",
- *   },
- *   links = {
- *     "add-form" = "/admin/config/system/queues/add",
- *     "edit-form" = "/admin/config/system/queues/manage/{advancedqueue_queue}",
- *     "delete-form" = "/admin/config/system/queues/manage/{advancedqueue_queue}/delete",
- *     "collection" =  "/admin/config/system/queues"
- *   }
- * )
  */
+#[ConfigEntityType(
+  id: 'advancedqueue_queue',
+  label: new TranslatableMarkup('Queue'),
+  label_collection: new TranslatableMarkup('Queues'),
+  label_singular: new TranslatableMarkup('queue'),
+  label_plural: new TranslatableMarkup('queues'),
+  config_prefix: 'advancedqueue_queue',
+  entity_keys: [
+    'id' => 'id',
+    'label' => 'label',
+    'uuid' => 'uuid',
+  ],
+  handlers: [
+    'access' => QueueAccessControlHandler::class,
+    'list_builder' => QueueListBuilder::class,
+    'form' => [
+      'add' => QueueForm::class,
+      'edit' => QueueForm::class,
+      'delete' => EntityDeleteForm::class,
+    ],
+    'route_provider' => [
+      'default' => DefaultHtmlRouteProvider::class,
+    ],
+  ],
+  links: [
+    'add-form' => '/admin/config/system/queues/add',
+    'edit-form' => '/admin/config/system/queues/manage/{advancedqueue_queue}',
+    'delete-form' => '/admin/config/system/queues/manage/{advancedqueue_queue}/delete',
+    'collection' => '/admin/config/system/queues',
+  ],
+  admin_permission: 'administer advancedqueue',
+  label_count: [
+    'singular' => '@count queue',
+    'plural' => '@count queues',
+  ],
+  config_export: [
+    'id',
+    'label',
+    'backend',
+    'backend_configuration',
+    'processor',
+    'processing_time',
+    'threshold',
+    'locked',
+    'stop_when_empty',
+  ],
+)]
 class Queue extends ConfigEntityBase implements QueueInterface {
 
   /**
@@ -280,7 +286,7 @@ class Queue extends ConfigEntityBase implements QueueInterface {
   /**
    * {@inheritdoc}
    */
-  public function getPluginCollections() {
+  public function getPluginCollections(): array {
     return [
       'backend_configuration' => $this->getBackendCollection(),
     ];
@@ -289,7 +295,7 @@ class Queue extends ConfigEntityBase implements QueueInterface {
   /**
    * {@inheritdoc}
    */
-  public function set($property_name, $value) {
+  public function set($property_name, $value): static {
     // Invoke the setters to clear related properties.
     if ($property_name == 'backend') {
       $this->setBackendId($value);

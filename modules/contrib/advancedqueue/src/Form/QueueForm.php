@@ -36,7 +36,7 @@ class QueueForm extends EntityForm {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('plugin.manager.advancedqueue_backend')
     );
@@ -250,7 +250,7 @@ class QueueForm extends EntityForm {
   /**
    * {@inheritdoc}
    */
-  public function save(array $form, FormStateInterface $form_state) {
+  public function save(array $form, FormStateInterface $form_state): int {
     $save = $this->entity->save();
     $this->messenger()->addStatus($this->t('Saved the %label queue.', ['%label' => $this->entity->label()]));
     $form_state->setRedirect('entity.advancedqueue_queue.collection');

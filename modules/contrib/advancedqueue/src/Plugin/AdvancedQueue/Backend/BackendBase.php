@@ -53,6 +53,9 @@ abstract class BackendBase extends PluginBase implements BackendInterface, Conta
 
   /**
    * {@inheritdoc}
+   *
+   * @return static
+   *   The plugin instance.
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
     return new static(
@@ -72,6 +75,9 @@ abstract class BackendBase extends PluginBase implements BackendInterface, Conta
 
   /**
    * {@inheritdoc}
+   *
+   * @return array
+   *   The plugin configuration.
    */
   public function getConfiguration() {
     return $this->configuration;
@@ -86,6 +92,9 @@ abstract class BackendBase extends PluginBase implements BackendInterface, Conta
 
   /**
    * {@inheritdoc}
+   *
+   * @return array
+   *   The default configuration.
    */
   public function defaultConfiguration() {
     return [
@@ -95,6 +104,9 @@ abstract class BackendBase extends PluginBase implements BackendInterface, Conta
 
   /**
    * {@inheritdoc}
+   *
+   * @return array
+   *   The form structure.
    */
   public function buildConfigurationForm(array $form, FormStateInterface $form_state) {
     $form['lease_time'] = [

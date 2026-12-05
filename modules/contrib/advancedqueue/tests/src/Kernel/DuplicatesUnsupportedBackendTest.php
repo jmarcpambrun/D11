@@ -8,12 +8,14 @@ use Drupal\advancedqueue\Entity\Queue;
 use Drupal\advancedqueue\Exception\InvalidBackendException;
 use Drupal\advancedqueue\Job;
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests that duplicate jobs cannot be queued.
- *
- * @group advancedqueue
  */
+#[Group('advancedqueue')]
+#[RunTestsInSeparateProcesses]
 class DuplicatesUnsupportedBackendTest extends KernelTestBase {
 
   /**

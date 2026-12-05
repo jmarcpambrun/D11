@@ -22,7 +22,7 @@ class JobState extends FieldPluginBase {
   /**
    * {@inheritdoc}
    */
-  protected function defineOptions() {
+  protected function defineOptions(): array {
     return [
       'icon' => ['default' => FALSE],
     ] + parent::defineOptions();
@@ -44,6 +44,9 @@ class JobState extends FieldPluginBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @return array<string, mixed>|\Drupal\Component\Render\MarkupInterface|string
+   *   The rendered value.
    */
   public function render(ResultRow $values) {
     $state = $this->getValue($values);

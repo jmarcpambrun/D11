@@ -6,12 +6,17 @@ namespace Drupal\Tests\advancedqueue\Kernel;
 
 use Drupal\advancedqueue\Entity\Queue;
 use Drupal\advancedqueue\Job;
+use Drupal\Core\Database\Statement\FetchAs;
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * @coversDefaultClass \Drupal\advancedqueue\Processor
- * @group advancedqueue
  */
+#[Group('advancedqueue')]
+#[RunTestsInSeparateProcesses]
 class ProcessorTest extends KernelTestBase {
 
   /**
@@ -79,7 +84,7 @@ class ProcessorTest extends KernelTestBase {
 
     /** @var \Drupal\Core\Database\Connection $connection */
     $connection = $this->container->get('database');
-    $raw_jobs = $connection->query('SELECT job_id, state, message FROM {advancedqueue}')->fetchAllAssoc('job_id', \PDO::FETCH_ASSOC);
+    $raw_jobs = $connection->query('SELECT job_id, state, message FROM {advancedqueue}')->fetchAllAssoc('job_id', FetchAs::Associative);
     $this->assertEquals([
       'job_id' => '1',
       'state' => Job::STATE_SUCCESS,
@@ -104,9 +109,8 @@ class ProcessorTest extends KernelTestBase {
 
   /**
    * @covers ::processQueue
-   *
-   * @dataProvider retryJobProvider
    */
+  #[DataProvider('retryJobProvider')]
   public function testRetry(Job $job): void {
     $this->queue->setProcessingTime(2);
     $this->queue->enqueueJob($job);
@@ -130,7 +134,7 @@ class ProcessorTest extends KernelTestBase {
 
     /** @var \Drupal\Core\Database\Connection $connection */
     $connection = $this->container->get('database');
-    $raw_jobs = $connection->query('SELECT job_id, state, num_retries FROM {advancedqueue}')->fetchAllAssoc('job_id', \PDO::FETCH_ASSOC);
+    $raw_jobs = $connection->query('SELECT job_id, state, num_retries FROM {advancedqueue}')->fetchAllAssoc('job_id', FetchAs::Associative);
     $this->assertEquals([
       'job_id' => '1',
       'state' => Job::STATE_FAILURE,

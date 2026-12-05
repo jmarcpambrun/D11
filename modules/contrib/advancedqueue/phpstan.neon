@@ -9,5 +9,9 @@ parameters:
 
   treatPhpDocTypesAsCertain: false
 
+  # The baseline and ignores target the current core version; some errors no
+  # longer occur on the next major.
+  reportUnmatchedIgnoredErrors: false
+
   ignoreErrors:
     - '#Call to an undefined method Prophecy\\Prophecy\\ObjectProphecy(<.+>)?::\w+\(\)#'

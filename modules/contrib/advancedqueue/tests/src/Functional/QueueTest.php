@@ -8,12 +8,14 @@ use Drupal\advancedqueue\Entity\Queue;
 use Drupal\advancedqueue\Entity\QueueInterface;
 use Drupal\advancedqueue\Job;
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the queue UI.
- *
- * @group advancedqueue
  */
+#[Group('advancedqueue')]
+#[RunTestsInSeparateProcesses]
 class QueueTest extends BrowserTestBase {
 
   /**

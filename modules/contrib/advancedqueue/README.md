@@ -12,7 +12,7 @@ Example:
 $job = Job::create('commerce_recurring_renew_order', ['order_id' => '10']);
 // Any queue can hold any job. Having different queues
 // allows grouping jobs by different criteria.
-// High vs low priority. Processed by cron or Drush/Console.
+// High vs low priority. Processed by cron, Drush or `dr`.
 // One in SQL, one in Redis. Etc.
 $queue = Queue::load('default');
 $queue->enqueueJob($job);
@@ -24,5 +24,5 @@ Features:
 - Retries (configurable per job type or per job).
 - Delayed processing (run the job in 10 days, retry in 1 day, etc)
 - API support for bulk job creation and interfaces for optional features.
-- Drush and Drupal Console commands for processing queues.
+- Commands for processing queues, for Drush and for core's CLI (`vendor/bin/dr`).
 - Views-powered job listings.

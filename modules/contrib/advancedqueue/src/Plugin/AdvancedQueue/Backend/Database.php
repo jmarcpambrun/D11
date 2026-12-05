@@ -8,6 +8,7 @@ use Drupal\advancedqueue\Entity\QueueInterface;
 use Drupal\advancedqueue\Job;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Database\Statement\FetchAs;
 use Drupal\Core\Database\DatabaseExceptionWrapper;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -57,6 +58,9 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
 
   /**
    * {@inheritdoc}
+   *
+   * @return static
+   *   The plugin instance.
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
     return new static(
@@ -137,7 +141,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
     $states = $threshold['state'] === 'all' ? [
       Job::STATE_SUCCESS,
       Job::STATE_FAILURE,
-    ] : [JOB::STATE_SUCCESS];
+    ] : [Job::STATE_SUCCESS];
 
     // Get limits.
     $limit = $threshold['limit'];
@@ -225,8 +229,13 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
     }
 
     if (isset($transaction)) {
-      // Commit the transaction.
-      $transaction = NULL;
+      // @todo Call commitOrRelease() directly once Drupal 11.5 is the minimum.
+      if (method_exists($transaction, 'commitOrRelease')) {
+        $transaction->commitOrRelease();
+      }
+      else {
+        $transaction = NULL;
+      }
     }
   }
 
@@ -249,7 +258,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
       $query->condition('job_id', $job->getId(), '<>');
     }
     $result = $query->execute();
-    $job_definitions = $result->fetchAllAssoc('job_id', \PDO::FETCH_ASSOC);
+    $job_definitions = $result->fetchAllAssoc('job_id', FetchAs::Associative);
 
     $jobs = [];
     foreach ($job_definitions as $job_id => $job_definition) {

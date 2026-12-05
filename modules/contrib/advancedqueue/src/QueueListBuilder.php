@@ -23,7 +23,7 @@ class QueueListBuilder extends ConfigEntityListBuilder {
   /**
    * {@inheritdoc}
    */
-  public static function createInstance(ContainerInterface $container, EntityTypeInterface $entity_type) {
+  public static function createInstance(ContainerInterface $container, EntityTypeInterface $entity_type): static {
     return new static(
       $entity_type,
       $container->get('entity_type.manager')->getStorage($entity_type->id()),
@@ -34,7 +34,7 @@ class QueueListBuilder extends ConfigEntityListBuilder {
   /**
    * {@inheritdoc}
    */
-  public function buildHeader() {
+  public function buildHeader(): array {
     $header['label'] = $this->t('Queue');
     $header['jobs'] = $this->t('Jobs');
     return $header + parent::buildHeader();
@@ -43,7 +43,7 @@ class QueueListBuilder extends ConfigEntityListBuilder {
   /**
    * {@inheritdoc}
    */
-  public function buildRow(EntityInterface $entity) {
+  public function buildRow(EntityInterface $entity): array {
     /** @var \Drupal\advancedqueue\Entity\QueueInterface $entity */
     $count_labels = [
       Job::STATE_QUEUED => $this->t('Queued'),
@@ -64,7 +64,7 @@ class QueueListBuilder extends ConfigEntityListBuilder {
   /**
    * {@inheritdoc}
    */
-  public function getDefaultOperations(EntityInterface $entity, ?CacheableMetadata $cacheability = NULL) {
+  public function getDefaultOperations(EntityInterface $entity, ?CacheableMetadata $cacheability = NULL): array {
     /** @var \Drupal\advancedqueue\Entity\QueueInterface $entity */
     $operations = parent::getDefaultOperations($entity, $cacheability);
 
