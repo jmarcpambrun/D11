@@ -8,6 +8,7 @@ use Drupal\Core\Form\FormState;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Element\VerticalTabs;
 use Drupal\Core\Render\Markup;
+use Drupal\Core\Template\Attribute;
 use Drupal\field_group\Element\HorizontalTabs;
 use Drupal\field_group\FieldGroupFormatterBase;
 
@@ -35,7 +36,7 @@ class Tabs extends FieldGroupFormatterBase {
     parent::preRender($element, $processed_array);
 
     $element += [
-      '#prefix' => '<div class="' . implode(' ', $this->getClasses()) . '">',
+      '#prefix' => '<div' . new Attribute(['class' => $this->getClasses()]) . '>',
       '#suffix' => '</div>',
       '#tree' => TRUE,
       '#parents' => [$this->group->group_name],

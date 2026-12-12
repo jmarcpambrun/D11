@@ -203,6 +203,19 @@ abstract class FieldGroupFormatterBase extends PluginSettingsBase implements Fie
    * {@inheritdoc}
    */
   public function preRender(&$element, $render_array) {
+    $this->addGroupProperties($element);
+  }
+
+  /**
+   * Adds the properties that identify the group to its element.
+   *
+   * Formatters that override process() or preRender() without calling the
+   * parent implementation should call this method.
+   *
+   * @param array $element
+   *   The group element.
+   */
+  protected function addGroupProperties(array &$element): void {
     $element['#group_name'] = $this->group->group_name;
     $element['#entity_type'] = $this->group->entity_type;
     $element['#bundle'] = $this->group->bundle;

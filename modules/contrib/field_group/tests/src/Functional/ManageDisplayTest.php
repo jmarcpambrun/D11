@@ -228,4 +228,60 @@ class ManageDisplayTest extends BrowserTestBase {
     $this->assertTrue(in_array('body', $group->children), $this->t('Body is a child of %group', ['%group' => $group->group_name]));
   }
 
+  /**
+   * Changing a group's format drops settings only the old format has.
+   *
+   * Tabs have a direction and a width breakpoint, a single tab has neither,
+   * and its config schema does not allow them. Switching from one to the
+   * other must not carry them over, or the display no longer matches its
+   * schema.
+   */
+  public function testChangeFormatTypeDropsStaleSettings() {
+    $group = $this->createGroup('node', $this->type, 'form', 'default', [
+      'format_type' => 'tabs',
+      'format_settings' => [
+        'direction' => 'horizontal',
+        'width_breakpoint' => 800,
+        'classes' => 'kept-class',
+      ],
+    ]);
+
+    $this->drupalGet('admin/structure/types/manage/' . $this->type . '/form-display');
+    $this->submitForm([
+      'fields[' . $group->group_name . '][format][type]' => 'tab',
+    ], 'Save');
+    $this->assertSession()->responseContains('Your settings have been saved.');
+
+    \Drupal::cache()->invalidate('field_groups');
+    $group = field_group_load_field_group($group->group_name, 'node', $this->type, 'form', 'default');
+    $this->assertSame('tab', $group->format_type);
+    $this->assertArrayNotHasKey('direction', $group->format_settings);
+    $this->assertArrayNotHasKey('width_breakpoint', $group->format_settings);
+    // Settings both formats share are kept, and the new format's own
+    // settings get their defaults.
+    $this->assertSame('kept-class', $group->format_settings['classes']);
+    $this->assertSame('closed', $group->format_settings['formatter']);
+
+    // The same for the case reported in #3173867: an HTML element changed to
+    // details must not keep "element", "effect" and "speed".
+    $group = $this->createGroup('node', $this->type, 'form', 'default', [
+      'format_type' => 'html_element',
+    ]);
+    $this->assertArrayHasKey('effect', $group->format_settings);
+
+    $this->drupalGet('admin/structure/types/manage/' . $this->type . '/form-display');
+    $this->submitForm([
+      'fields[' . $group->group_name . '][format][type]' => 'details',
+    ], 'Save');
+    $this->assertSession()->responseContains('Your settings have been saved.');
+
+    \Drupal::cache()->invalidate('field_groups');
+    $group = field_group_load_field_group($group->group_name, 'node', $this->type, 'form', 'default');
+    $this->assertSame('details', $group->format_type);
+    $this->assertArrayNotHasKey('element', $group->format_settings);
+    $this->assertArrayNotHasKey('effect', $group->format_settings);
+    $this->assertArrayNotHasKey('speed', $group->format_settings);
+    $this->assertArrayHasKey('open', $group->format_settings);
+  }
+
 }

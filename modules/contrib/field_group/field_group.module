@@ -38,8 +38,11 @@ function field_group_help($route_name, RouteMatchInterface $route_match) {
  */
 function field_group_module_implements_alter(&$implementations, $hook) {
   switch ($hook) {
-    // Move our hook_form_alter() implementation to the end of the list.
+    // Move our hook_form_alter() and hook_entity_view_alter() implementations
+    // to the end of the list, so that other modules can alter the build before
+    // the fields are nested in their groups.
     case 'form_alter':
+    case 'entity_view_alter':
       $group = $implementations['field_group'];
       unset($implementations['field_group']);
       $implementations['field_group'] = $group;
@@ -282,13 +285,18 @@ function field_group_form_media_library_add_form_alter(&$form, FormStateInterfac
   $storage = $form_state->getStorage();
   if (!empty($storage['media'])) {
     foreach ($storage['media'] as $delta => $media) {
+      // The form is built with the "media_library" form display, which falls
+      // back to "default" when that form mode is not enabled for the media
+      // type. Use the groups of the form display that is actually used.
+      // @see \Drupal\media_library\Form\AddFormBase::buildEntityFormElement()
+      $form_display = EntityFormDisplay::collectRenderDisplay($media, 'media_library');
       $context = [
         'entity_type' => $storage['media'][$delta]->getEntityTypeId(),
         'bundle' => $storage['media'][$delta]->bundle(),
         'entity' => $storage['media'][$delta],
         'context' => 'form',
         'display_context' => 'form',
-        'mode' => 'media_library',
+        'mode' => $form_display->getMode(),
       ];
 
       field_group_attach_groups($form['media'][$delta]['fields'], $context);
@@ -362,8 +370,11 @@ function field_group_entity_view_alter(&$build, EntityInterface $entity, EntityD
     }
 
     // If DS is enabled, no pre render is needed (preprocessing included in DS).
+    // This hook is invoked while the entity is built in a #pre_render callback
+    // of the view builder. A #pre_render callback added here would not be
+    // executed anymore, so nest the fields in their groups right away.
     if (!$ds_enabled) {
-      $build['#pre_render'][] = [FormatterHelper::class, 'entityViewPreRender'];
+      $build = FormatterHelper::entityViewPreRender($build);
     }
   }
 }
@@ -520,11 +531,6 @@ function field_group_field_group_form_process_build_alter(array &$element, ?Form
  * Implements hook_field_group_build_pre_render_alter().
  */
 function field_group_field_group_build_pre_render_alter(array &$element) {
-  // Someone is doing a node view, in a node view. Reset content.
-  if (isset($element['#node']->content) && count($element['#node']->content) > 0) {
-    $element['#node']->content = [];
-  }
-
   $display = isset($element['#view_mode']);
   $groups = array_keys($element['#fieldgroups']);
 
@@ -759,22 +765,6 @@ function field_group_field_layout_fields_nest(array &$element, ?array &$vars = N
     }
     $group_references[$group_name] = &$element[$group_name];
   }
-
-  // Loop through all children looking for those that are supposed to be
-  // in groups, and insert placeholder element for the new group field in the
-  // correct location within the form structure.
-  $element_clone = [];
-  foreach (Element::children($element['_field_layout']) as $region_name) {
-    foreach (Element::children($element['_field_layout'][$region_name]) as $child_name) {
-      $element_clone['_field_layout'][$region_name][$child_name] = $element['_field_layout'][$region_name][$child_name];
-      // If this element is in a group, create the placeholder element.
-      if (isset($element['_field_layout'][$region_name]['#group_children'][$child_name])) {
-        $element_clone['_field_layout'][$region_name][$element['#group_children'][$child_name]] = [];
-      }
-    }
-  }
-
-  $element = array_merge($element_clone, $element);
 
   // Move all children to their parents. Use the flat list of references for
   // direct access as we don't know where in the root_element hierarchy the
@@ -1195,4 +1185,20 @@ function field_group_remove_empty_display_groups(array &$element, array $groups)
   }
 
   return $empty_group;
+}
+
+/**
+ * Implements hook_library_info_alter().
+ *
+ * Adds the field_ui dependency at runtime instead of in the *.libraries.yml so
+ * field_ui stays a soft dependency; a static declaration would break the build.
+ */
+function field_group_library_info_alter(&$libraries, $extension): void {
+  if ($extension !== 'field_group') {
+    return;
+  }
+  if (!\Drupal::moduleHandler()->moduleExists('field_ui')) {
+    return;
+  }
+  $libraries['field_ui']['dependencies'][] = 'field_ui/drupal.field_ui';
 }

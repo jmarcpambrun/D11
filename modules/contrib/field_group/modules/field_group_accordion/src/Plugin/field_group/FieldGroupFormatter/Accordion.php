@@ -36,13 +36,15 @@ class Accordion extends FieldGroupFormatterBase {
       '#effect' => $this->getSetting('effect'),
     ];
 
-    if ($this->getSetting('id')) {
-      $element['#id'] = Html::getUniqueId($this->getSetting('id'));
-    }
-
     $classes = $this->getClasses();
     if (!empty($classes)) {
       $element += ['#attributes' => ['class' => $classes]];
+    }
+
+    // The template only prints the attributes, so add the ID to them.
+    if ($this->getSetting('id')) {
+      $element['#id'] = Html::getUniqueId($this->getSetting('id'));
+      $element['#attributes']['id'] = $element['#id'];
     }
 
   }

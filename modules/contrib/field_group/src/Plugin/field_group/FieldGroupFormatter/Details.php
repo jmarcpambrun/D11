@@ -27,12 +27,12 @@ class Details extends FieldGroupFormatterBase {
    * {@inheritdoc}
    */
   public function process(&$element, $processed_array) {
+    $this->addGroupProperties($element);
 
     $element += [
       '#type' => 'details',
       '#title' => $this->getSetting('label_as_html') ? Markup::create(Xss::filterAdmin($this->getLabel())) : Markup::create(Html::escape($this->getLabel())),
       '#open' => $this->getSetting('open'),
-      '#show_empty_fields' => $this->getSetting('show_empty_fields'),
       '#description' => $this->getSetting('description'),
     ];
 

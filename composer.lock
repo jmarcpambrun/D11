@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "376d46d9182d7c63af004882aea3b8f9",
+    "content-hash": "5f6b86009fe100c2ccc33ef9894b2baf",
     "packages": [
         {
             "name": "albertofem/rsync-lib",
@@ -6803,17 +6803,17 @@
         },
         {
             "name": "drupal/field_group",
-            "version": "4.1.0-beta1",
+            "version": "4.1.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/field_group.git",
-                "reference": "4.1.0-beta1"
+                "reference": "4.1.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/field_group-4.1.0-beta1.zip",
-                "reference": "4.1.0-beta1",
-                "shasum": "6dcaa99e66166bf957ded9f4805a7c07de502a7c"
+                "url": "https://ftp.drupal.org/files/projects/field_group-4.1.0.zip",
+                "reference": "4.1.0",
+                "shasum": "1d353f49aef567efc1eb74f1c4bd817e7c6fe57c"
             },
             "require": {
                 "drupal/core": "^10.3 || ^11"
@@ -6824,11 +6824,11 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "4.1.0-beta1",
-                    "datestamp": "1791901605",
+                    "version": "4.1.0",
+                    "datestamp": "1796723939",
                     "security-coverage": {
-                        "status": "not-covered",
-                        "message": "Beta releases are not covered by Drupal security advisories."
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
                     }
                 }
             },
@@ -6872,6 +6872,10 @@
             ],
             "description": "Provides the field_group module.",
             "homepage": "https://www.drupal.org/project/field_group",
+            "keywords": [
+                "Content editing experience",
+                "Minimally maintained"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/field_group",
                 "issues": "https://www.drupal.org/project/issues/field_group"
@@ -23197,7 +23201,6 @@
         "drupal/devel": 5,
         "drupal/eu_cookie_compliance": 5,
         "drupal/feeds_ex": 10,
-        "drupal/field_group": 10,
         "drupal/gitlab_api": 15,
         "drupal/group": 10,
         "drupal/h5p": 10,

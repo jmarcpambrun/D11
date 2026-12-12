@@ -27,6 +27,7 @@ class Fieldset extends FieldGroupFormatterBase {
    * {@inheritdoc}
    */
   public function process(&$element, $processed_array) {
+    $this->addGroupProperties($element);
 
     $element += [
       '#type' => 'fieldset',

@@ -6,7 +6,7 @@ core_version_requirement: ^10.3 || ^11
 dependencies:
   - field_group:field_group
 
-# Information added by Drupal.org packaging script on 2026-10-13
-version: '4.1.0-beta1'
+# Information added by Drupal.org packaging script on 2026-12-08
+version: '4.1.0'
 project: 'field_group'
-datestamp: 1791901607
+datestamp: 1796723942
