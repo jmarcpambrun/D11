@@ -1,11 +1,11 @@
 name: 'Computed Field'
 type: module
 description: 'Provides a UI to add computed fields to entities.'
-core_version_requirement: '^10.2 || ^11'
+core_version_requirement: '^10.3 || ^11'
 dependencies:
   - drupal:field
 
-# Information added by Drupal.org packaging script on 2026-01-21
-version: '4.0.0'
+# Information added by Drupal.org packaging script on 2026-12-11
+version: '4.1.0'
 project: 'computed_field'
-datestamp: 1769008694
+datestamp: 1796986234

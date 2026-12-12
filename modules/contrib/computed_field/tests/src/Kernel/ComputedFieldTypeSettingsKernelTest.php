@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\computed_field\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\computed_field\ComputedFieldManager;
 use Drupal\link\LinkItemInterface;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
@@ -13,6 +15,8 @@ use Drupal\KernelTests\KernelTestBase;
  *
  * @group computed_field
  */
+#[Group('computed_field')]
+#[RunTestsInSeparateProcesses]
 class ComputedFieldTypeSettingsKernelTest extends KernelTestBase implements ServiceModifierInterface {
 
   /**
@@ -118,6 +122,11 @@ class ComputedFieldTypeSettingsKernelTest extends KernelTestBase implements Serv
     ]);
     $computed_field->save();
 
+    $config_dependencies = $computed_field->getDependencies();
+    // The computed field config entity depends on the module that provides the
+    // entity reference field it reverses.
+    $this->assertContains('entity_test', $config_dependencies['module']);
+
     $this->assertArrayHasKey('test_rer', $this->entityFieldManager->getFieldDefinitions('user', 'user'));
     $field_definition = $this->entityFieldManager->getFieldDefinitions('user', 'user')['test_rer'];
 
@@ -164,7 +173,7 @@ class TestComputedFieldManager extends ComputedFieldManager {
       'id' => 'automatic_test_link',
       'attach' => [
         'scope' => 'base',
-        'field_name' =>'automatic_test_link',
+        'field_name' => 'automatic_test_link',
         'entity_types' => [
           'entity_test' => [],
         ],
@@ -176,7 +185,7 @@ class TestComputedFieldManager extends ComputedFieldManager {
       'id' => 'automatic_reverse_entity_reference',
       'attach' => [
         'scope' => 'base',
-        'field_name' =>'automatic_reverse_entity_reference',
+        'field_name' => 'automatic_reverse_entity_reference',
         'entity_types' => [
           'user' => [],
         ],
@@ -191,7 +200,7 @@ class TestComputedFieldManager extends ComputedFieldManager {
       'id' => 'automatic_test_string_multiple',
       'attach' => [
         'scope' => 'base',
-        'field_name' =>'automatic_test_string_multiple',
+        'field_name' => 'automatic_test_string_multiple',
         'entity_types' => [
           'entity_test' => [],
         ],
@@ -201,4 +210,3 @@ class TestComputedFieldManager extends ComputedFieldManager {
   }
 
 }
-

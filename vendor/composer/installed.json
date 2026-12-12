@@ -4633,27 +4633,27 @@
         },
         {
             "name": "drupal/computed_field",
-            "version": "4.0.0",
-            "version_normalized": "4.0.0.0",
+            "version": "4.1.0",
+            "version_normalized": "4.1.0.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/computed_field.git",
-                "reference": "4.0.0"
+                "reference": "4.1.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/computed_field-4.0.0.zip",
-                "reference": "4.0.0",
-                "shasum": "16b1a59bd4937457cd4732579b5fe649aaf3a48d"
+                "url": "https://ftp.drupal.org/files/projects/computed_field-4.1.0.zip",
+                "reference": "4.1.0",
+                "shasum": "10106b5999cafbc50ad673baff4c97e6e590fd96"
             },
             "require": {
-                "drupal/core": "^10.2 || ^11"
+                "drupal/core": "^10.3 || ^11"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "4.0.0",
-                    "datestamp": "1769008713",
+                    "version": "4.1.0",
+                    "datestamp": "1796986232",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -4705,6 +4705,10 @@
             ],
             "description": "Provides a UI to add computed fields to entities.",
             "homepage": "https://www.drupal.org/project/computed_field",
+            "keywords": [
+                "Actively maintained",
+                "Site structure"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/computed_field"
             },

@@ -7,6 +7,7 @@ use Drupal\Component\Plugin\ConfigurableInterface;
 use Drupal\computed_field\Attribute\ComputedField;
 use Drupal\computed_field\Field\ComputedFieldDefinitionWithValuePluginInterface;
 use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Config\Entity\ConfigEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\PluginFormInterface;
@@ -76,6 +77,33 @@ class ReverseEntityReference extends ComputedFieldBase implements PluginFormInte
     return [
       'target_type' => $referencing_entity_type_id,
     ];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function calculateDependencies() {
+    $dependencies = [];
+
+    [$referencing_entity_type_id, $field_name] = explode('-', $this->configuration['reference_field']);
+
+    $referencing_entity_type = \Drupal::service('entity_type.manager')->getDefinition($referencing_entity_type_id);
+
+    // Depend on the module providing the entity type on which the reference
+    // field is.
+    $dependencies['module'][] = $referencing_entity_type->getProvider();
+
+    $field_storage_definitions = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions($referencing_entity_type_id);
+    $referencing_field_definition = $field_storage_definitions[$field_name];
+
+    $dependencies['module'][] = $referencing_field_definition->getProvider();
+
+    if ($referencing_field_definition instanceof ConfigEntityInterface) {
+      // Depend on the referencing field if it's a config entity.
+      $dependencies['config'][] = $referencing_field_definition->getConfigDependencyName();
+    }
+
+    return $dependencies;
   }
 
   /**

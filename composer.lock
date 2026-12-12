@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ee048007f02af9a85c19696e1856eef7",
+    "content-hash": "16fdc2c887bf0d653c6954a2857962c9",
     "packages": [
         {
             "name": "albertofem/rsync-lib",
@@ -4461,26 +4461,26 @@
         },
         {
             "name": "drupal/computed_field",
-            "version": "4.0.0",
+            "version": "4.1.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/computed_field.git",
-                "reference": "4.0.0"
+                "reference": "4.1.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/computed_field-4.0.0.zip",
-                "reference": "4.0.0",
-                "shasum": "16b1a59bd4937457cd4732579b5fe649aaf3a48d"
+                "url": "https://ftp.drupal.org/files/projects/computed_field-4.1.0.zip",
+                "reference": "4.1.0",
+                "shasum": "10106b5999cafbc50ad673baff4c97e6e590fd96"
             },
             "require": {
-                "drupal/core": "^10.2 || ^11"
+                "drupal/core": "^10.3 || ^11"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "4.0.0",
-                    "datestamp": "1769008713",
+                    "version": "4.1.0",
+                    "datestamp": "1796986232",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"

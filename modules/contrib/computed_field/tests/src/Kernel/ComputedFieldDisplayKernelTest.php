@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\computed_field\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\DependencyInjection\ServiceModifierInterface;
 use Drupal\Core\Entity\EntityInterface;
@@ -19,6 +21,8 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
  *
  * @group computed_field
  */
+#[Group('computed_field')]
+#[RunTestsInSeparateProcesses]
 class ComputedFieldDisplayKernelTest extends KernelTestBase implements ServiceModifierInterface {
 
   use UserCreationTrait;

@@ -45,7 +45,7 @@
         "drupal/charts": "^5.2",
         "drupal/clientside_validation": "4.1.2",
         "drupal/composer_deploy": "1.10",
-        "drupal/computed_field": "4.0.0",
+        "drupal/computed_field": "^4.1",
         "drupal/computed_field_ui": "4.0.0",
         "drupal/contact": "^1.0",
         "drupal/content_access": "^2.1-rc3",

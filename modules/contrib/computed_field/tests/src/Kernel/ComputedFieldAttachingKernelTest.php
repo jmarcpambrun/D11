@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\computed_field\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\KernelTests\KernelTestBase;
 
 /**
@@ -9,6 +11,8 @@ use Drupal\KernelTests\KernelTestBase;
  *
  * @group computed_field
  */
+#[Group('computed_field')]
+#[RunTestsInSeparateProcesses]
 class ComputedFieldAttachingKernelTest extends KernelTestBase {
 
   /**

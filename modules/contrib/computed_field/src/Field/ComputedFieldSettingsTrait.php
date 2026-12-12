@@ -29,8 +29,8 @@ trait ComputedFieldSettingsTrait {
     $field_settings = $plugin->getFieldDefinitionSettings() + $field_type_manager->getDefaultFieldSettings($type);
 
     // Storage and field settings for a particular field type should not have
-    // any keys in common.
-    // See https://www.drupal.org/project/drupal/issues/3447550.
+    // any keys in common, as documented in
+    // \Drupal\Core\Field\FieldItemInterface.
     return $storage_settings + $field_settings;
   }
 

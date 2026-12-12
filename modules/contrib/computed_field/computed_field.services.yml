@@ -9,3 +9,11 @@ services:
 
   computed_field.computed_field_class_factory:
     class: Drupal\computed_field\ComputedFieldClassFactory
+
+  Drupal\computed_field\Hook\FieldInfoHooks:
+    class: Drupal\computed_field\Hook\FieldInfoHooks
+    autowire: true
+
+  Drupal\computed_field\Hook\ComputedFieldHooks:
+    class: Drupal\computed_field\Hook\ComputedFieldHooks
+    autowire: true

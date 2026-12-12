@@ -2,6 +2,7 @@
 
 namespace Drupal\computed_field\Plugin\ComputedField;
 
+use Drupal\Component\Plugin\DependentPluginInterface;
 use Drupal\Component\Plugin\DerivativeInspectionInterface;
 use Drupal\Component\Plugin\PluginInspectionInterface;
 use Drupal\computed_field\Field\ComputedFieldDefinition;
@@ -27,8 +28,17 @@ use Drupal\Core\Entity\EntityTypeInterface;
  * this, the plugin class must implement both of:
  *   - \Drupal\Component\Plugin\ConfigurableInterface
  *   - \Drupal\Core\Plugin\PluginFormInterface
+ *
+ * The form provided by a configurable plugin is shown in a 'computed_field'
+ * form element. This form element automatically fills in default values in the
+ * form from the value in the saved computed field config entity. Default values
+ * set by the plugin's buildConfigurationForm() will be respected. The plugin's
+ * submitConfigurationForm() method is not called, because of how form element
+ * submission is handled by FormAPI. If a plugin needs the form structure and
+ * the configuration structure to differ, it can set form values in
+ * validateConfigurationForm().
  */
-interface ComputedFieldPluginInterface extends PluginInspectionInterface, DerivativeInspectionInterface {
+interface ComputedFieldPluginInterface extends PluginInspectionInterface, DerivativeInspectionInterface, DependentPluginInterface {
 
   /**
    * Gets the field type for this plugin.

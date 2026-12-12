@@ -75,6 +75,13 @@ abstract class ComputedFieldBase extends PluginBase implements ComputedFieldPlug
   /**
    * {@inheritdoc}
    */
+  public function calculateDependencies() {
+    return [];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function attachAsBaseField(&$fields, EntityTypeInterface $entity_type): void {
     if (!isset($this->pluginDefinition['attach']['scope'])) {
       throw new InvalidPluginDefinitionException($this->pluginId, "The 'scope' key must be specified in the 'attach' array.");
