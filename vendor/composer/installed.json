@@ -9193,18 +9193,18 @@
         },
         {
             "name": "drupal/modeler_api",
-            "version": "1.1.8",
-            "version_normalized": "1.1.8.0",
+            "version": "1.1.9",
+            "version_normalized": "1.1.9.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/modeler_api.git",
-                "reference": "1.1.8"
+                "reference": "1.1.9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/modeler_api-1.1.8.zip",
-                "reference": "1.1.8",
-                "shasum": "d4e9bcdb780aad406b885cda790e4dc4417a22d5"
+                "url": "https://ftp.drupal.org/files/projects/modeler_api-1.1.9.zip",
+                "reference": "1.1.9",
+                "shasum": "027d26e3365e6a0ca8987f0c63d1d6c91550c6ec"
             },
             "require": {
                 "drupal/core": "^11.3 || ^12.0",
@@ -9213,8 +9213,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.1.8",
-                    "datestamp": "1796134604",
+                    "version": "1.1.9",
+                    "datestamp": "1796640048",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
