@@ -36,7 +36,11 @@ class TextFieldRdfaTest extends FieldRdfaTestBase {
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['text', 'filter'];
+  protected static $modules = [
+    'filter',
+    'text',
+    'text_with_summary',
+  ];
 
   /**
    * {@inheritdoc}

@@ -3,16 +3,19 @@
 namespace Drupal\Tests\rdf\Traits;
 
 use Drupal\Core\Url;
-use Drupal\Tests\UiHelperTrait;
 use EasyRdf\Graph;
 use EasyRdf\Parser\Rdfa;
 
 /**
  * Defines a trait for parsing RDF properties from HTML.
+ *
+ * Relies on the composing test class providing drupalGet() — for functional
+ * tests via UiHelperTrait (BrowserTestBase), and for kernel tests via
+ * HttpKernelUiHelperTrait (KernelTestBase). Pulling in UiHelperTrait here
+ * would conflict with HttpKernelUiHelperTrait's assertSession(): WebAssert
+ * return type when composed into a kernel test.
  */
 trait RdfParsingTrait {
-
-  use UiHelperTrait;
 
   /**
    * Runs an easyrdf callback with E_DEPRECATED suppressed.

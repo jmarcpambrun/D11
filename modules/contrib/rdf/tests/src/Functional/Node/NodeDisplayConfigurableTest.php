@@ -59,6 +59,9 @@ class NodeDisplayConfigurableTest extends NodeTestBase {
 
     $user = $this->drupalCreateUser([
       'administer nodes',
+      // Required for the author username to render as a link in the node
+      // "submitted by" markup — core added this access check.
+      'access user profiles',
     ], $this->randomMachineName(14));
     $this->drupalLogin($user);
     $node = $this->drupalCreateNode(['uid' => $user->id()]);
@@ -66,7 +69,7 @@ class NodeDisplayConfigurableTest extends NodeTestBase {
 
     // Check the node with Drupal default non-configurable display.
     $this->drupalGet($node->toUrl());
-    $this->assertNodeHtml($node, $user, TRUE, $metadata_region, $field_classes, $field_classes);
+    $this->assertNodeHtml($node, $user, TRUE, $metadata_region, $field_classes);
 
     // Enable module to make base fields' displays configurable.
     \Drupal::service('module_installer')->install(['node_display_configurable_test']);
@@ -85,7 +88,7 @@ class NodeDisplayConfigurableTest extends NodeTestBase {
     // Recheck the node with configurable display.
     $this->drupalGet($node->toUrl());
 
-    $this->assertNodeHtml($node, $user, FALSE, $metadata_region, $field_classes, FALSE);
+    $this->assertNodeHtml($node, $user, FALSE, $metadata_region, $field_classes);
 
     // Remove from display.
     $display->removeComponent('uid')
@@ -109,16 +112,14 @@ class NodeDisplayConfigurableTest extends NodeTestBase {
    *   The region of the node html content where meta data is expected.
    * @param bool $field_classes
    *   If TRUE, check for field--name-XXX classes on created/uid fields.
-   * @param bool $title_classes
-   *   If TRUE, check for field--name-XXX classes on title field.
    *
    * @internal
    */
-  protected function assertNodeHtml(NodeInterface $node, UserInterface $user, bool $is_inline, string $metadata_region, bool $field_classes, bool $title_classes): void {
+  protected function assertNodeHtml(NodeInterface $node, UserInterface $user, bool $is_inline, string $metadata_region, bool $field_classes): void {
     $assert = $this->assertSession();
 
     $html_element = $is_inline ? 'span' : 'div';
-    $title_selector = 'h1 span' . ($title_classes ? '.field--name-title' : '');
+    $title_selector = 'h1.page-title';
     $assert->elementTextContains('css', $title_selector, $node->getTitle());
 
     // With field classes, the selector can be very specific.
@@ -168,10 +169,7 @@ class NodeDisplayConfigurableTest extends NodeTestBase {
    */
   public static function provideThemes(): array {
     return [
-      ['claro', 'footer', TRUE],
-      // @todo Add coverage for olivero after fixing
-      // https://www.drupal.org/project/drupal/issues/3215220.
-      // ['olivero', 'footer', TRUE],
+      ['default_admin', 'footer', TRUE],
       ['starterkit_theme', 'footer', TRUE],
     ];
   }

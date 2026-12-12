@@ -3,35 +3,36 @@
 namespace Drupal\rdf\Entity;
 
 use Drupal\Core\Config\Entity\ConfigEntityBase;
+use Drupal\Core\Entity\Attribute\ConfigEntityType;
 use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\rdf\RdfMappingInterface;
 
 /**
  * Config entity for working with RDF mappings.
- *
- * @ConfigEntityType(
- *   id = "rdf_mapping",
- *   label = @Translation("RDF mapping"),
- *   label_singular = @Translation("RDF mapping item"),
- *   label_plural = @Translation("RDF mappings items"),
- *   label_count = @PluralTranslation(
- *     singular = "@count RDF mapping item",
- *     plural = "@count RDF mapping items",
- *   ),
- *   config_prefix = "mapping",
- *   entity_keys = {
- *     "id" = "id"
- *   },
- *   admin_permission = "administer site configuration",
- *   config_export = {
- *     "id",
- *     "targetEntityType",
- *     "bundle",
- *     "types",
- *     "fieldMappings",
- *   }
- * )
  */
+#[ConfigEntityType(
+  id: 'rdf_mapping',
+  label: new TranslatableMarkup('RDF mapping'),
+  label_singular: new TranslatableMarkup('RDF mapping item'),
+  label_plural: new TranslatableMarkup('RDF mappings items'),
+  config_prefix: 'mapping',
+  entity_keys: [
+    'id' => 'id',
+  ],
+  admin_permission: 'administer site configuration',
+  label_count: [
+    'singular' => "@count RDF mapping item",
+    'plural' => "@count RDF mapping items",
+  ],
+  config_export: [
+    "id",
+    "targetEntityType",
+    "bundle",
+    "types",
+    "fieldMappings",
+  ],
+)]
 class RdfMapping extends ConfigEntityBase implements RdfMappingInterface {
 
   /**
@@ -134,14 +135,14 @@ class RdfMapping extends ConfigEntityBase implements RdfMappingInterface {
   /**
    * {@inheritdoc}
    */
-  public function id() {
+  public function id(): string|int|null {
     return $this->targetEntityType . '.' . $this->bundle;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function calculateDependencies() {
+  public function calculateDependencies(): static {
     parent::calculateDependencies();
 
     // Create dependency on the bundle.

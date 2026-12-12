@@ -21,6 +21,7 @@ class RssViewIntegrationTest extends BrowserTestBase {
   protected static $modules = [
     'node',
     'rdf_test_namespaces',
+    'text_with_summary',
     'views',
   ];
 

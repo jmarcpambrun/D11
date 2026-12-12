@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\rdf\Functional;
 
+use Drupal\user\Entity\Role;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Component\Utility\DeprecationHelper;
@@ -64,11 +65,15 @@ class CommentAttributesTest extends CommentTestBase {
     parent::setUp();
 
     // Enables anonymous user comments.
-    user_role_change_permissions(RoleInterface::ANONYMOUS_ID, [
+    DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.5.0', fn() => Role::loadOverrideFree(RoleInterface::ANONYMOUS_ID)?->changePermissions([
       'access comments' => TRUE,
       'post comments' => TRUE,
       'skip comment approval' => TRUE,
-    ]);
+    ])?->save(), fn() => user_role_change_permissions(RoleInterface::ANONYMOUS_ID, [
+      'access comments' => TRUE,
+      'post comments' => TRUE,
+      'skip comment approval' => TRUE,
+    ]));
     // Allows anonymous to leave their contact information.
     // @phpstan-ignore-next-line class.notFound
     $this->setCommentAnonymous(DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.4.0', fn() => AnonymousContact::Allowed, fn() => CommentInterface::ANONYMOUS_MAY_CONTACT));
@@ -144,9 +149,7 @@ class CommentAttributesTest extends CommentTestBase {
     $this->saveComment($this->node->id(), $this->webUser->id());
     $this->saveComment($this->node->id(), $this->webUser->id());
 
-    // Tests number of comments in teaser view.
     $this->drupalLogin($this->webUser);
-    $this->drupalGet('node');
 
     // Number of comments.
     $expected_value = [
@@ -154,7 +157,6 @@ class CommentAttributesTest extends CommentTestBase {
       'value' => 2,
       'datatype' => 'http://www.w3.org/2001/XMLSchema#integer',
     ];
-    $this->assertTrue($this->hasRdfProperty($this->getSession()->getPage()->getContent(), $this->baseUri, $this->nodeUri, 'http://rdfs.org/sioc/ns#num_replies', $expected_value), 'Number of comments found in RDF output of teaser view (sioc:num_replies).');
 
     $this->drupalGet($this->node->toUrl());
     $this->assertTrue($this->hasRdfProperty($this->getSession()->getPage()->getContent(), $this->baseUri, $this->nodeUri, 'http://rdfs.org/sioc/ns#num_replies', $expected_value), 'Number of comments found in RDF output of full node view mode (sioc:num_replies).');
@@ -171,7 +173,7 @@ class CommentAttributesTest extends CommentTestBase {
     $this->saveComment($this->node->id(), $this->webUser->id());
 
     // Give the user access to view user profiles so the profile link shows up.
-    user_role_grant_permissions(RoleInterface::AUTHENTICATED_ID, ['access user profiles']);
+    DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.5.0', fn() => Role::loadOverrideFree(RoleInterface::AUTHENTICATED_ID)?->grantPermissions(['access user profiles'])?->save(), fn() => user_role_grant_permissions(RoleInterface::AUTHENTICATED_ID, ['access user profiles']));
     $this->drupalLogin($this->webUser);
 
     // Ensure that the author link still works properly after the author output

@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\rdf\Unit;
 
+use Drupal\Component\Uuid\UuidInterface;
 use PHPUnit\Framework\Attributes\Group;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -50,13 +51,13 @@ class RdfMappingConfigEntityUnitTest extends UnitTestCase {
     $this->entityTypeId = $this->randomMachineName();
 
     $this->entityType = $this->createMock('\Drupal\Core\Entity\EntityTypeInterface');
-    $this->entityType->expects($this->any())
+    $this->entityType->expects($this->atLeastOnce())
       ->method('getProvider')
       ->willReturn('entity');
 
     $this->entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
 
-    $this->uuid = $this->createMock('\Drupal\Component\Uuid\UuidInterface');
+    $this->uuid = $this->createStub(UuidInterface::class);
 
     $container = new ContainerBuilder();
     $container->set('entity_type.manager', $this->entityTypeManager);
@@ -72,18 +73,15 @@ class RdfMappingConfigEntityUnitTest extends UnitTestCase {
     $target_entity_type_id = $this->randomMachineName(16);
 
     $target_entity_type = $this->createMock('\Drupal\Core\Entity\EntityTypeInterface');
-    $target_entity_type->expects($this->any())
+    $target_entity_type->expects($this->once())
       ->method('getProvider')
       ->willReturn('test_module');
     $values = ['targetEntityType' => $target_entity_type_id];
-    $target_entity_type->expects($this->any())
-      ->method('getBundleEntityType')
-      ->willReturn(NULL);
-    $target_entity_type->expects($this->any())
+    $target_entity_type->expects($this->once())
       ->method('getBundleConfigDependency')
       ->willReturn(['type' => 'module', 'name' => 'test_module']);
 
-    $this->entityTypeManager->expects($this->any())
+    $this->entityTypeManager->expects($this->atLeastOnce())
       ->method('getDefinition')
       ->willReturnMap([
         [$target_entity_type_id, TRUE, $target_entity_type],
@@ -102,17 +100,17 @@ class RdfMappingConfigEntityUnitTest extends UnitTestCase {
   public function testCalculateDependenciesWithEntityBundle(): void {
     $target_entity_type_id = $this->randomMachineName(16);
     $target_entity_type = $this->createMock('\Drupal\Core\Entity\EntityTypeInterface');
-    $target_entity_type->expects($this->any())
+    $target_entity_type->expects($this->once())
       ->method('getProvider')
       ->willReturn('test_module');
     $bundle_id = $this->randomMachineName(10);
     $values = ['targetEntityType' => $target_entity_type_id , 'bundle' => $bundle_id];
 
-    $target_entity_type->expects($this->any())
+    $target_entity_type->expects($this->once())
       ->method('getBundleConfigDependency')
       ->willReturn(['type' => 'config', 'name' => 'test_module.type.' . $bundle_id]);
 
-    $this->entityTypeManager->expects($this->any())
+    $this->entityTypeManager->expects($this->exactly(2))
       ->method('getDefinition')
       ->willReturnMap([
         [$target_entity_type_id, TRUE, $target_entity_type],

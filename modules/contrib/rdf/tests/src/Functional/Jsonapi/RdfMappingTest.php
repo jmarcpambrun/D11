@@ -93,7 +93,7 @@ class RdfMappingTest extends ConfigEntityResourceTestBase {
       'jsonapi' => [
         'meta' => [
           'links' => [
-            'self' => ['href' => 'http://jsonapi.org/format/1.1/'],
+            'self' => ['href' => 'https://jsonapi.org/format/1.1/'],
           ],
         ],
         'version' => '1.1',
