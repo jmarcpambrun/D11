@@ -69,7 +69,7 @@
         "drupal/encrypt": "^3.4",
         "drupal/entity": "^1.8",
         "drupal/entity_browser": "^2.18",
-        "drupal/entity_print": "^2.19",
+        "drupal/entity_print": "^2.21",
         "drupal/entity_reference_revisions": "^1.15",
         "drupal/entity_update": "3.0.1",
         "drupal/entity_usage": "^5.0",
