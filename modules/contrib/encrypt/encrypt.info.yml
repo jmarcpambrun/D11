@@ -1,13 +1,13 @@
 name: Encrypt
 description: 'Provides an API for two-way encryption.'
-core_version_requirement: ^10.3 || ^11
+core_version_requirement: ^10.3 || ^11 || ^12
 package: Encryption
 dependencies:
   - key:key
 type: module
 configure: entity.encryption_profile.collection
 
-# Information added by Drupal.org packaging script on 2026-07-21
-version: '8.x-3.3'
+# Information added by Drupal.org packaging script on 2026-12-11
+version: '8.x-3.4'
 project: 'encrypt'
-datestamp: 1784634624
+datestamp: 1796972250

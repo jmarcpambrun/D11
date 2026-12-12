@@ -10,6 +10,8 @@ use Drupal\encrypt\EncryptionProfileInterface;
 use Drupal\encrypt\Exception\EncryptionMethodCanNotDecryptException;
 use Drupal\key\Entity\Key;
 use Drupal\key\KeyRepositoryInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Prophecy\PhpUnit\ProphecyTrait;
 
 /**
@@ -21,6 +23,7 @@ use Prophecy\PhpUnit\ProphecyTrait;
  *
  * @coversDefaultClass \Drupal\encrypt\EncryptService
  */
+#[Group('encrypt')]
 class EncryptServiceTest extends UnitTestCase {
 
   use ProphecyTrait;
@@ -129,6 +132,7 @@ class EncryptServiceTest extends UnitTestCase {
    *
    * @dataProvider encryptionDataProvider
    */
+  #[DataProvider('encryptionDataProvider')]
   public function testEncryptDecrypt($key, $valid_key) {
     // Set up expectations for Key.
     $this->key->getKeyValue()->willReturn($key);

@@ -7,6 +7,8 @@ use Drupal\Tests\UnitTestCase;
 use Drupal\encrypt\EncryptionMethodInterface;
 use Drupal\encrypt\Entity\EncryptionProfile;
 use Drupal\key\KeyInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Unit tests for EncryptionProfile class.
@@ -17,6 +19,7 @@ use Drupal\key\KeyInterface;
  *
  * @coversDefaultClass \Drupal\encrypt\Entity\EncryptionProfile
  */
+#[Group('encrypt')]
 class EncryptionProfileTest extends UnitTestCase {
 
   /**
@@ -108,6 +111,7 @@ class EncryptionProfileTest extends UnitTestCase {
    *
    * @dataProvider validateDataProvider
    */
+  #[DataProvider('validateDataProvider')]
   public function testValidate($enc_method_id, $enc_key, $enc_method_def, $expected_errors) {
     // Set up a mock for the EncryptionProfile class to mock some methods.
     $mock_builder_encryption_profile = $this->getMockBuilder('\Drupal\encrypt\Entity\EncryptionProfile');

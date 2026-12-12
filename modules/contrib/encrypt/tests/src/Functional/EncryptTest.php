@@ -2,11 +2,16 @@
 
 namespace Drupal\Tests\encrypt\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Tests the encrypt admin UI and encryption / decryption service.
  *
  * @group encrypt
  */
+#[Group('encrypt')]
+#[RunTestsInSeparateProcesses]
 class EncryptTest extends EncryptTestBase {
 
   /**
