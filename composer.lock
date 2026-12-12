@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b1b1ae1b48f79814d44d03ebb10e6f7a",
+    "content-hash": "b9d378d1936af2b1daf9681cd8867084",
     "packages": [
         {
             "name": "albertofem/rsync-lib",
