@@ -6883,17 +6883,17 @@
         },
         {
             "name": "drupal/field_validation",
-            "version": "3.0.1",
+            "version": "3.0.2",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/field_validation.git",
-                "reference": "3.0.1"
+                "reference": "3.0.2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/field_validation-3.0.1.zip",
-                "reference": "3.0.1",
-                "shasum": "48217ea0a95e207bbd8799723665eddaff2f497e"
+                "url": "https://ftp.drupal.org/files/projects/field_validation-3.0.2.zip",
+                "reference": "3.0.2",
+                "shasum": "119b6de81e00e469504cd712b47bada6a12c8cb0"
             },
             "require": {
                 "drupal/core": "^10.3 || ^11 || ^12",
@@ -6904,8 +6904,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "3.0.1",
-                    "datestamp": "1796282273",
+                    "version": "3.0.2",
+                    "datestamp": "1796719694",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
