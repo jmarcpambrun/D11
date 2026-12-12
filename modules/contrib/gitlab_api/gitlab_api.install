@@ -7,22 +7,18 @@
 
 declare(strict_types=1);
 
-use Drupal\Core\Extension\Requirement\RequirementSeverity;
-use Drupal\Core\Language\LanguageInterface;
-use Drupal\gitlab_api\Entity\GitlabServer;
-
 /**
  * Implements hook_schema().
  *
  * The `gitlab_seen_event` table is the webhook idempotency record. Rows
- * TTL ~10 min via gitlab_api_cron().
+ * TTL ~10 min via \Drupal\gitlab_api\Hook\GitlabApiHooks::cron().
  */
 function gitlab_api_schema(): array {
   $schema['gitlab_seen_event'] = [
     'description' => 'Idempotency record for inbound GitLab webhook events. Rows TTL ~10 min via cron.',
     'fields' => [
       'event_id' => [
-        'description' => 'sha256(project_id . ":" . X-Gitlab-Event-UUID), or hash of payload body if header missing.',
+        'description' => 'sha256 of the project ID and the delivery ID: the first of the webhook-id, Idempotency-Key and X-Gitlab-Event-UUID headers that is set, or the request body if none is.',
         'type' => 'varchar',
         'length' => 64,
         'not null' => TRUE,
@@ -43,27 +39,10 @@ function gitlab_api_schema(): array {
 }
 
 /**
- * Migrate configuration to a config entity.
+ * Implements hook_update_last_removed().
  */
-function gitlab_api_update_8001(): void {
-  $config = \Drupal::config('gitlab_api.settings');
-  $url = $config->get('url');
-  $token = $config->get('token');
-  if (isset($url, $token)) {
-    $id = \Drupal::service('transliteration')->transliterate($url, LanguageInterface::LANGCODE_DEFAULT, '_');
-    $id = mb_strtolower($id);
-    $id = preg_replace('@[^a-z0-9_.]+@', '', $id);
-    $server = GitlabServer::create([
-      'id' => $id,
-      'url' => $url,
-      'auth_token' => $token,
-      'status' => TRUE,
-      'default_server' => TRUE,
-    ]);
-    if ($server->save()) {
-      \Drupal::configFactory()->getEditable('gitlab_api.settings')->delete();
-    }
-  }
+function gitlab_api_update_last_removed(): int {
+  return 8001;
 }
 
 /**
@@ -85,54 +64,6 @@ function gitlab_api_update_9002(): void {
     $tables = gitlab_api_schema();
     $schema->createTable('gitlab_seen_event', $tables['gitlab_seen_event']);
   }
-}
-
-/**
- * Implements hook_requirements().
- *
- * Detects auth_token values that survive the 9003 migration via runtime
- * config overrides (typically `$config[...][auth_token]` in settings.php).
- *
- * gitlab_api_update_9003() can only see and clean the *stored* config layer.
- * If a site additionally sets the token via a config override, the override
- * is applied at read-time and is invisible to update hooks. After the
- * migration the override is dead — nothing in the module reads `auth_token`
- * any more — but the secret still sits in plaintext on disk where a future
- * maintainer might assume it's wired up. Surface that via the status report
- * so it can be cleaned up by hand.
- *
- * @todo Remove this check once all known sites have cleaned up their
- *   overrides. Target: gitlab_api 4.x.
- */
-function gitlab_api_requirements(string $phase): array {
-  $requirements = [];
-  if ($phase !== 'runtime') {
-    return $requirements;
-  }
-
-  $configFactory = \Drupal::configFactory();
-  $stale = [];
-  foreach ($configFactory->listAll('gitlab_api.gitlab_server.') as $configName) {
-    $config = $configFactory->get($configName);
-    $effective = $config->get('auth_token');
-    $stored = $config->getOriginal('auth_token', FALSE);
-    if ($stored === NULL && $effective !== NULL && $effective !== '') {
-      $stale[] = $configName;
-    }
-  }
-
-  if (count($stale) > 0) {
-    $requirements['gitlab_api_orphan_auth_token'] = [
-      'title' => t('GitLab API: orphaned auth_token override'),
-      'value' => t('Found on @count config object(s).', ['@count' => count($stale)]),
-      'description' => t("A runtime config override (typically <code>\$config[...]['auth_token']</code> in <code>settings.php</code>) still exposes an inline GitLab token on: %list. The token has already been migrated to a Key entity, so the override has no effect - but it should be removed so the secret is no longer stored in plaintext on disk.", [
-        '%list' => implode(', ', $stale),
-      ]),
-      'severity' => RequirementSeverity::Warning,
-    ];
-  }
-
-  return $requirements;
 }
 
 /**
@@ -172,7 +103,7 @@ function gitlab_api_update_9003(): void {
     $key = $keyStorage->create([
       'id' => $candidate,
       'label' => 'GitLab server "' . $serverId . '" authentication token',
-      'description' => 'Auto-created by gitlab_api_update_9005 to migrate the inline auth_token to a Key entity.',
+      'description' => 'Auto-created by gitlab_api_update_9003 to migrate the inline auth_token to a Key entity.',
       'key_type' => 'authentication',
       'key_type_settings' => [],
       'key_provider' => 'config',

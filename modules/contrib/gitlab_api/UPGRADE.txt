@@ -23,6 +23,271 @@ The update path is automatic. `drush updatedb` runs the following hooks:
 After update_9003 has finished the server config no longer contains the
 secret in plaintext. The Key entity does.
 
+Create Issue webform handler
+----------------------------
+
+The Create Issue webform handler only creates issues in GitLab projects
+configured in Drupal (GitLab Projects config entities); see "Choosing the
+project of the Create Issue webform handler" in README.md for the static and
+the token-driven project selection and for the allowlist.
+
+Development snapshots of 3.0.x from mid-August 2026 stored a numeric GitLab
+project ID in the handler's project setting. There is no automatic
+migration for such handlers: they create no issues and log that the project
+was not found. The handler list and the handler configuration form show the
+stored value marked "(missing)". Edit each such handler, choose the
+configured project (create it first under Configuration > Web services >
+Gitlab Servers > Projects if needed) and save.
+
+When the title or the description is empty after token replacement, the
+handler still creates no issue. It no longer skips silently, but logs a
+warning and shows the submitter an error message. A title or description
+of "0" is now accepted.
+
+Empty assignee and label settings are now saved as empty lists. Before,
+the handler summary showed "With assignees:" and "With labels:" with
+nothing after them. `drush updatedb` runs the post_update hook
+gitlab_api_post_update_store_plain_lists. It removes the empty values from
+the stored settings of every Create Issue handler.
+
+Create Project webform handler
+------------------------------
+
+In 2.3.x and 3.0.0-alpha1, the Create Project webform handler wrote the
+GitLab project response (JSON) and the SSH clone URL of the new project
+into two webform elements chosen in its settings (`field_gitlab_project`
+and `field_gitlab_url`). 3.0 removes these settings. This is a deliberate
+break, and there is no migration of submission data.
+
+With "Store the GitLab project response with the submission" enabled (the
+default), the handler stores the results under the fixed submission data
+keys `gitlab_api_project_json` (JSON) and `gitlab_api_project_url` (SSH
+clone URL). While result storage is enabled, no webform element may use
+either key; the handler configuration form refuses to save the handler
+otherwise. The elements named by the old settings are no longer filled.
+Existing submissions keep the values stored in them.
+
+`drush updatedb` runs the post_update hook
+gitlab_api_post_update_remove_create_project_result_elements. It removes
+the two old settings from every Create Project handler and lists each
+webform, handler and element that the old settings named.
+
+For each listed handler, update everything that reads the old elements,
+for example views, emails or other webform handlers, to use
+`gitlab_api_project_json` and `gitlab_api_project_url` instead. Then
+remove the old elements from the webform if nothing else needs them.
+
+The handler also has a new optional GitLab server setting (`server`);
+left empty, it creates the project on the enabled default server.
+
+Set issue state tool
+--------------------
+
+In 3.0.0-alpha1, the "GitLab: set issue state" tool
+(`gitlab_api_set_issue_state`) took the global work item ID of the issue in
+its `issue_id` input, defaulting to `[event:issue_id]`. It now takes the
+per-project IID in the `issue_iid` input, defaulting to `[event:issue_iid]`,
+like the other issue tools. It only changes issues of its configured project.
+
+There is no automatic migration. Update every ECA model and AI agent that
+passes `issue_id` to this tool to pass the issue IID as `issue_iid` instead.
+The `issue_id` output token is unchanged.
+
+GitLab quick actions in tool texts
+----------------------------------
+
+In 3.0.0-alpha1, the tools "GitLab: add comment to issue", "GitLab: add
+comment to merge request" and "GitLab: update issue body" sent their body
+unchanged, so GitLab ran every line starting with `/` (for example
+`/close`) as a quick action. 3.0 puts one space before such lines, and
+GitLab shows them as text. To keep quick actions working where the body
+cannot contain text from untrusted sources, set the new "Allow quick
+actions" input (`allow_quick_actions`) of the tool. See "GitLab quick
+actions" in README.md.
+
+Destructive flags of the GitLab tools
+-------------------------------------
+
+The following tools are now declared destructive:
+
+  * "GitLab: change issue title" (`gitlab_api_change_issue_title`)
+  * "GitLab: reopen issue" (`gitlab_api_open_issue`)
+  * "GitLab: remove label(s) from issue" (`gitlab_api_remove_issue_label`)
+  * "GitLab: set issue assignee" (`gitlab_api_set_issue_assignee`)
+  * "GitLab: set issue weight" (`gitlab_api_set_issue_weight`)
+  * "GitLab: unassign user from issue" (`gitlab_api_unset_issue_assignee`)
+  * "GitLab: update issue body" (`gitlab_api_update_issue_body`)
+
+This follows the rule of the Tool module: only a tool that only adds data
+declares itself not destructive. The three tools that add a comment to an
+issue, a comment to a merge request or labels to an issue stay
+non-destructive. "GitLab: close issue" and "GitLab: set issue state" were
+already destructive.
+
+The Tool module itself asks for no confirmation. It reports the flag, for
+example in `drush tool:info`. Callers that confirm destructive tools before
+running them may now ask for confirmation for these tools.
+
+Slash command condition
+-----------------------
+
+In 3.0.0-alpha1, the ECA condition "GitLab: comment matches slash command"
+matched commands from any user, in edited comments, on every issue update
+and inside code blocks. It has two new options. Existing models get their
+defaults without a configuration change:
+
+  * "Only project maintainers" (on by default): a command only matches
+    when the comment author, or on issue events the user who created or
+    edited the issue, is listed under "Maintainer usernames" of the GitLab
+    project. With an empty list, the condition matches nothing and logs a
+    warning. Fill in the maintainer usernames of each project, or turn the
+    option off in the model.
+  * "Also match edited comments" (off by default): only new comments and
+    new issues match. Turn it on to also match edited comments and issue
+    updates that change the description. Issue updates that do not change
+    the description (labels, assignees, closing, reopening) never match.
+
+Commands inside fenced code blocks, >>> quotes and HTML blocks no longer
+match. A negated condition is TRUE in all of these cases.
+
+The condition no longer logs a "start" entry for every evaluation. It logs
+skipped commands at debug level instead of info level. Warnings about
+missing maintainers or usernames are unchanged.
+
+Confidential issue and comment events
+-------------------------------------
+
+GitLab sends events of confidential issues as "Confidential Issue Hook".
+It sends comments on confidential issues, and internal comments on any
+issue or merge request, as "Confidential Note Hook". 3.0.0-alpha1 answered
+these events with 200 and dispatched nothing. By default, this is
+unchanged.
+
+Each GitLab project has a new option "Dispatch confidential issue and
+comment events" (`dispatch_confidential_events`, off by default). When
+checked, these events trigger the same ECA events as regular issues and
+comments. The new token [event:confidential] is TRUE for them and FALSE for
+all other events. Check the option only when every ECA model reacting to
+these events may handle confidential content. Models may otherwise forward
+it outside GitLab, for example to email, chat or AI services.
+
+Webhook requests with an invalid body
+-------------------------------------
+
+In 3.0.0-alpha1, a webhook request whose body was not valid JSON was
+dispatched with an empty payload. Such a request, and any body that is not
+a JSON object, is now logged as a warning and answered with 200. It
+dispatches no event and is not recorded as a processed delivery.
+
+GitLab project list
+-------------------
+
+In 3.0.0-alpha1, the GitLab project list redirected to the server list when
+no server was enabled. It now only redirects when no server exists at all.
+When servers exist but none is enabled, it lists the projects and shows a
+warning.
+
+Webhook secrets of GitLab projects
+----------------------------------
+
+The project form stored the selected webhook secret Keys as a map keyed by
+Key ID. Projects now store them as a plain list, however they are saved.
+`drush updatedb` runs the post_update hook
+gitlab_api_post_update_store_plain_lists, which re-saves every project
+stored the old way.
+
+Composer dependencies
+---------------------
+
+gitlab_api now requires `m4tthumphrey/php-gitlab-api` ^12.0 directly. It no
+longer requires `zeichen32/gitlabapibundle`. As a result, gitlab_api no
+longer installs `symfony/framework-bundle`.
+
+If your own code uses `zeichen32/gitlabapibundle` or
+`symfony/framework-bundle`, require that package in your own composer.json.
+
+Upgrading from 8.x-1.x
+----------------------
+
+3.0 no longer contains the update that migrates the 8.x-1.x settings to
+a GitLab server. Sites still on 8.x-1.x must first update to 2.3.x and
+run its database updates. Only then can they install 3.0. Drupal refuses
+the update otherwise.
+
+For module developers
+---------------------
+
+Api::createProject(), createCommit(), createIssue(), projects(),
+project(), pipelines(), job(), issues(), issue(), issueLinks() and
+addProjectTopic() now throw \Drupal\gitlab_api\Exception\GitlabApiException
+when the GitLab request fails, whether GitLab returns an API error or the
+HTTP transport fails (timeout, DNS failure, refused connection). The
+original exception is available as the previous exception
+(getPrevious()). Every failure is logged once to the gitlab_api logger
+channel.
+
+projects(), pipelines(), issues() and issueLinks() no longer return an
+empty array on failure. project(), job(), issue() and addProjectTopic() no
+longer let the GitLab client exceptions escape unwrapped. Callers that
+relied on either behavior must catch GitlabApiException instead.
+
+Api::projectVariable() and groupVariable() return an empty array only when
+GitLab responds with 404 Not Found, which means that the variable does not
+exist. projectVariableValue() and groupVariableValue() return NULL in that
+case. Every other failure (for example 400, 401, 403, 422, 429, 5xx or a
+transport failure) is logged and throws GitlabApiException. Before, 401,
+403, 429 and 5xx responses were reported as a missing variable, and 400,
+422 and transport failures escaped unwrapped.
+
+The following Api methods, deprecated in 2.1.2, have been removed. Use the
+GitLab client returned by Api::getClient() instead:
+
+  * Api::namespaces() - use getClient()->namespaces()->all().
+  * Api::createPipeline() - use getClient()->projects()->createPipeline().
+  * Api::pipeline() - use getClient()->projects()->pipeline().
+  * Api::jobs() - use getClient()->jobs()->pipelineJobs().
+  * Api::branches() - use getClient()->repositories()->branches().
+  * Api::branch() - use getClient()->repositories()->branch().
+
+These client calls throw the GitLab client exceptions directly; they are
+not wrapped into GitlabApiException.
+
+Api::__construct() no longer takes the config factory. Its only argument
+is the logger channel. Code that constructs or extends Api must adapt.
+The unused `gitlab_api.settings` form Drupal\gitlab_api\Form\Settings
+was removed.
+
+GitLabApiClientFactory::forServer() returns a new client for a GitLab
+server. Pass the server ID, or NULL or an empty string for the enabled
+default server. The client shares no state with the gitlab_api.api
+service. forServer() throws GitlabApiException when the server does not
+exist, is disabled, or has no URL or no access token. It also throws when
+there is no enabled default server.
+
+Api::switchServer() is deprecated and will be removed in 4.0.0. It changes
+the server of the shared gitlab_api.api service for every consumer in the
+same request. Use GitLabApiClientFactory::forServer() instead.
+
+The ECA GitLab API command actions and the Create Project webform handler
+no longer change the server of the shared gitlab_api.api service. Before,
+both reset it to the default server after each call. Both now get their
+own client from forServer(). They send the server token in the
+`Authorization: Bearer` header instead of the `PRIVATE-TOKEN` header.
+GitLab accepts personal, project and group access tokens in both headers.
+For a missing or disabled server, the ECA actions now throw
+GitlabApiException instead of \InvalidArgumentException.
+
+GitLabApiClientFactory::forProject() now throws GitlabApiException when
+the project resolves an empty access token. Before, it built a client that
+sent an empty token. Api::getClient() and every Api method that calls
+GitLab now throw GitlabApiException when the server has no access token.
+Before, they failed with a \TypeError.
+
+GitlabEventBase::__construct() takes an optional third argument,
+`$confidential`, and GitlabEventBase::isConfidential() returns it. It is
+TRUE for events of confidential issues, comments on them and internal
+comments.
+
 ================================================================================
 SECURITY: READ THIS BEFORE YOUR NEXT `drush config:export`
 ================================================================================
@@ -45,8 +310,8 @@ This applies regardless of where the original token came from:
     the migration cannot see the override and will leave the new Key
     entity with an empty value. The override itself is now dead code
     (nothing reads `auth_token` any more) and the module's status-report
-    requirement check (gitlab_api_requirements) will surface a warning
-    about it.
+    requirement check (GitlabApiRequirements::runtime(), an implementation
+    of hook_runtime_requirements()) will surface a warning about it.
 
 What to do BEFORE you next export config
 ----------------------------------------

@@ -8,7 +8,7 @@ dependencies:
   - key:key
 configure: entity.gitlab_server.collection
 
-# Information added by Drupal.org packaging script on 2026-05-12
-version: '3.0.0-alpha1'
+# Information added by Drupal.org packaging script on 2026-12-12
+version: '3.0.0-alpha2'
 project: 'gitlab_api'
-datestamp: 1778571269
+datestamp: 1797077843

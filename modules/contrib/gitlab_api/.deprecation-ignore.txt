@@ -1,0 +1,45 @@
+# Deprecations ignored by the phpunit CI jobs (Drupal core 11.5 and later).
+#
+# Only deprecations raised by dependencies the tests install are listed here,
+# never deprecations in gitlab_api or eca_gitlab_api code. Where the message
+# names a class, plugin ID or file, the pattern is anchored on the dependency's
+# name. Remove an entry once the dependency releases a fix.
+#
+# One PCRE pattern per line, matched against the deprecation message. The CI
+# templates append core's own core/.deprecation-ignore.txt to this file.
+# See https://project.pages.drupalcode.org/gitlab_templates/jobs/phpunit/#deprecations
+
+# Webform: Support PHP attributes for plugin definitions and convert Webform's
+# own plugins, https://www.drupal.org/project/webform/issues/3537358
+%^Not supporting attribute discovery in Drupal\\webform\\Plugin\\Webform[A-Za-z]+Manager is deprecated%
+# Plugin IDs carry no namespace, so this pattern also pins the plugin types.
+%^Using @(?:Action|EntityType|FieldType) annotation for plugin with ID webform(?:_[a-z_]+)? is deprecated%
+
+# Webform: Align definitions of getSortedDefinitions and getGroupedDefinitions
+# with core, https://www.drupal.org/project/webform/issues/3618362
+%^The "Drupal\\webform\\Plugin\\Webform[A-Za-z]+::get(?:Sorted|Grouped)Definitions\(\)" method will require a new "string \$label_key" argument in the next major version of its interface "Drupal\\Component\\Plugin\\CategorizingPluginManagerInterface"%
+
+# Webform: execute() of its action plugins lacks the new $object argument.
+%^The "Drupal\\webform\\Plugin\\Action\\Webform[A-Za-z]+Action::execute\(\)" method will require a new "object\|null \$object" argument in the next major version of its interface "Drupal\\Core\\Executable\\ExecutableInterface"%
+
+# Webform: Requirements hook needs #[LegacyRequirementsHook] attribute,
+# https://www.drupal.org/project/webform/issues/3617732
+%^webform_requirements without a #\[LegacyRequirementsHook\] attribute is deprecated%
+
+# Webform: hooks are still autoloaded from includes/webform.tokens.inc.
+%^Autoloading hooks in the file \(modules/contrib/webform/includes/webform\.tokens\.inc\) is deprecated%
+
+# The two groups below cannot be anchored on Webform: the messages do not name
+# the calling code, and the filter only sees the message. They would also hide
+# the same deprecation in gitlab_api code, which neither reads the original
+# property nor starts a transaction today. Remove them as soon as Webform is
+# fixed, so that a regression in gitlab_api cannot go unnoticed.
+
+# Webform: Commit transactions explicitly instead of letting them go out of
+# scope, https://www.drupal.org/project/webform/issues/3618696
+# WebformEntityStorage and WebformSubmissionStorage rely on the implicit commit.
+%^Database commit by letting a Transaction object go out of scope is deprecated%
+
+# Webform: WebformSubmission, WebformEntityStorage and WebformEditorHooks read
+# $entity->original instead of calling getOriginal().
+%^(?:Checking for|Getting) the original property is deprecated%

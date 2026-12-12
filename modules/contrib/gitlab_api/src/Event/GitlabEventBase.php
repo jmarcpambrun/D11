@@ -13,6 +13,10 @@ use Symfony\Contracts\EventDispatcher\Event;
  * Each event carries the local GitLab project (config entity) and the raw
  * webhook payload. There is no local mirror — actions and ECA conditions
  * read everything they need from the payload.
+ *
+ * Issue and comment events can also come from the confidential variants of
+ * their webhooks, which ::isConfidential() tells apart. These cover
+ * confidential issues, comments on them and internal comments.
  */
 abstract class GitlabEventBase extends Event {
 
@@ -22,6 +26,7 @@ abstract class GitlabEventBase extends Event {
   public function __construct(
     private readonly GitlabProjectInterface $project,
     private readonly array $payload,
+    private readonly bool $confidential = FALSE,
   ) {}
 
   /**
@@ -46,6 +51,18 @@ abstract class GitlabEventBase extends Event {
    */
   public function getPayload(): array {
     return $this->payload;
+  }
+
+  /**
+   * Returns whether the event comes from a confidential webhook.
+   *
+   * GitLab sends confidential issues as "Confidential Issue Hook". It sends
+   * comments on confidential issues, and internal comments on any issue or
+   * merge request, as "Confidential Note Hook". These events are only
+   * dispatched for projects that opt in.
+   */
+  public function isConfidential(): bool {
+    return $this->confidential;
   }
 
 }

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\gitlab_api\Plugin\tool\Tool;
 
-use Drupal\Core\Plugin\Context\ContextDefinition;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\tool\Attribute\Tool;
 use Drupal\tool\ExecutableResult;
 use Drupal\tool\Tool\ToolOperation;
 use Drupal\tool\TypedData\InputDefinition;
+use Drupal\tool\TypedData\OutputDefinition;
 
 /**
  * Tool: assign a GitLab issue to a user (looked up by username).
@@ -19,7 +19,7 @@ use Drupal\tool\TypedData\InputDefinition;
   label: new TranslatableMarkup('GitLab: set issue assignee'),
   description: new TranslatableMarkup('Replaces the assignees of a GitLab issue with a single user identified by username.'),
   operation: ToolOperation::Write,
-  destructive: FALSE,
+  destructive: TRUE,
   input_definitions: [
     'project' => new InputDefinition(
       data_type: 'string',
@@ -43,7 +43,7 @@ use Drupal\tool\TypedData\InputDefinition;
     ),
   ],
   output_definitions: [
-    'issue_iid' => new ContextDefinition(
+    'issue_iid' => new OutputDefinition(
       data_type: 'integer',
       label: new TranslatableMarkup('Issue IID'),
       default_value: '[output:issue_iid]',

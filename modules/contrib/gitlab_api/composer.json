@@ -17,19 +17,23 @@
   ],
   "support": {
     "issues": "https://www.drupal.org/project/issues/gitlab_api",
-    "source": "https://git.drupal.org/project/gitlab_api"
+    "source": "https://git.drupalcode.org/project/gitlab_api"
   },
   "require": {
     "php": ">=8.3",
-    "zeichen32/gitlabapibundle": "^6.0 | ^7.2",
+    "m4tthumphrey/php-gitlab-api": "^12.0",
     "drupal/key": "^1.18",
     "symfony/http-client": "^5.4 | ^6.2 | ^7.1 | ^8.0",
-    "nyholm/psr7": "^1.4"
+    "nyholm/psr7": "^1.4",
+    "psr/http-client": "^1.0"
   },
   "require-dev": {
     "drupal/eca": "^3.1",
-    "drupal/tool": "^1.0@beta",
+    "drupal/tool": "^1.0.0-beta9",
     "drupal/webform": "^6.2 | ^6.3",
     "drupal/modeler_api": "^1.1"
+  },
+  "conflict": {
+    "drupal/tool": "<1.0.0-beta9"
   }
 }

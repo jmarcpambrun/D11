@@ -41,8 +41,21 @@ final class GitlabProjectForm extends EntityForm {
     ];
 
     $server_options = [];
-    foreach (GitlabServer::loadMultiple() as $id => $server) {
+    foreach (GitlabServer::loadEnabledServers() as $id => $server) {
       $server_options[$id] = $server->label() ?: $server->getUrl();
+    }
+    // A project that already points at a server which has since been disabled
+    // keeps that server as an option. Dropping it would remove the currently
+    // selected value from the list, so saving the form for any unrelated
+    // reason would silently move the project to another server.
+    $current_server_id = $entity->getServerId();
+    if ($current_server_id !== '' && !isset($server_options[$current_server_id])) {
+      $current_server = GitlabServer::load($current_server_id);
+      if ($current_server !== NULL) {
+        $server_options[$current_server_id] = $this->t('@label (disabled)', [
+          '@label' => $current_server->label() ?: $current_server->getUrl(),
+        ]);
+      }
     }
     $form['server'] = [
       '#type' => 'select',
@@ -105,14 +118,38 @@ final class GitlabProjectForm extends EntityForm {
       '#options' => $key_options,
       '#multiple' => TRUE,
       '#default_value' => $entity->getWebhookSecretKeyIds(),
-      '#required' => TRUE,
-      '#description' => $this->t('Any selected secret will pass verification on inbound webhooks. Use multiple to support rotation.'),
+      '#description' => $this->t('Any selected secret will pass verification on inbound webhooks. Use multiple to support rotation. Not needed when a signature is required.'),
+      '#states' => [
+        'required' => [
+          ':input[name="require_webhook_signature"]' => ['checked' => FALSE],
+        ],
+      ],
+    ];
+    $form['webhook_signing_keys'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Webhook signing tokens (Key entities)'),
+      '#options' => $key_options,
+      '#multiple' => TRUE,
+      '#default_value' => $entity->getWebhookSigningKeyIds(),
+      '#description' => $this->t('The signing token GitLab shows for the webhook, starting with whsec_. A signed webhook must match one of the selected tokens and its secret token is then ignored. Use multiple to support rotation.'),
+    ];
+    $form['require_webhook_signature'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Require a signature'),
+      '#default_value' => $entity->isWebhookSignatureRequired(),
+      '#description' => $this->t('Reject webhooks without a valid signature, even when their secret token is correct.'),
     ];
     $form['maintainers'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Maintainer usernames'),
-      '#description' => $this->t('Comma-separated GitLab usernames, no @. Exposed in ECA actions as @-mentions.'),
+      '#description' => $this->t('Comma-separated GitLab usernames, no @. Exposed in ECA actions as @-mentions. The ECA slash command condition only accepts commands from these users unless its "Only project maintainers" option is off.'),
       '#default_value' => implode(', ', $entity->getMaintainers()),
+    ];
+    $form['dispatch_confidential_events'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Dispatch confidential issue and comment events'),
+      '#description' => $this->t('GitLab sends separate events for confidential issues, for comments on them and for internal comments on any issue or merge request. When checked, they trigger the same ECA events as regular issues and comments, with the token [event:confidential] set to TRUE. ECA models may then forward confidential content outside GitLab, for example to email, chat or AI services. Only check this when every model reacting to these events handles confidential content appropriately.'),
+      '#default_value' => $entity->dispatchesConfidentialEvents(),
     ];
     $form['status'] = [
       '#type' => 'checkbox',
@@ -134,13 +171,32 @@ final class GitlabProjectForm extends EntityForm {
       $form_state->setErrorByName('access_token_key', $this->t('Select a Key entity, or switch the source to inherit from the server.'));
     }
 
-    // gitlab_project_id must be unique across all GitlabProject entities.
-    $pid = (int) $form_state->getValue('gitlab_project_id');
-    /** @var \Drupal\gitlab_api\Entity\GitlabProjectInterface[] $all */
-    $all = $this->entityTypeManager->getStorage('gitlab_project')->loadMultiple();
-    foreach ($all as $other) {
-      if ($other->id() !== $form_state->getValue('id') && $other->getGitLabProjectId() === $pid) {
-        $form_state->setErrorByName('gitlab_project_id', $this->t('Another GitLab Project (%label) already uses this GitLab project ID.', ['%label' => $other->label()]));
+    // A required signature makes the webhook secrets unused, so they are only
+    // mandatory without it.
+    if ($form_state->getValue('require_webhook_signature')) {
+      if (array_filter((array) $form_state->getValue('webhook_signing_keys')) === []) {
+        $form_state->setErrorByName('webhook_signing_keys', $this->t('Select at least one signing token, or do not require a signature.'));
+      }
+    }
+    elseif (array_filter((array) $form_state->getValue('webhook_secret_keys')) === []) {
+      $form_state->setErrorByName('webhook_secret_keys', $this->t('Select at least one webhook secret, or require a signature.'));
+    }
+
+    // A numeric project ID is unique per GitLab instance only, so it must be
+    // unique per server, not across all GitLab Project entities.
+    $server_id = (string) $form_state->getValue('server');
+    /** @var \Drupal\gitlab_api\Entity\GitlabProjectInterface[] $duplicates */
+    $duplicates = $this->entityTypeManager->getStorage('gitlab_project')->loadByProperties([
+      'server' => $server_id,
+      'gitlab_project_id' => (int) $form_state->getValue('gitlab_project_id'),
+    ]);
+    foreach ($duplicates as $other) {
+      if ($other->id() !== $form_state->getValue('id')) {
+        $server = GitlabServer::load($server_id);
+        $form_state->setErrorByName('gitlab_project_id', $this->t('Another GitLab Project (%label) already uses this GitLab project ID on server %server.', [
+          '%label' => $other->label(),
+          '%server' => $server?->label() ?: $server_id,
+        ]));
         break;
       }
     }
@@ -156,6 +212,8 @@ final class GitlabProjectForm extends EntityForm {
     $maintainers = (string) ($values['maintainers'] ?? '');
     $values['maintainers'] = array_values(array_filter(array_map('trim', explode(',', $maintainers))));
 
+    $values['dispatch_confidential_events'] = (bool) ($values['dispatch_confidential_events'] ?? FALSE);
+
     if (($values['access_token_source'] ?? '') === GitlabProject::TOKEN_SOURCE_SERVER) {
       $values['access_token_key'] = '';
     }
@@ -168,7 +226,7 @@ final class GitlabProjectForm extends EntityForm {
   /**
    * {@inheritdoc}
    */
-  public function save(array $form, FormStateInterface $form_state) {
+  public function save(array $form, FormStateInterface $form_state): int {
     $result = parent::save($form, $form_state);
     $this->messenger()->addStatus($this->t('Saved GitLab Project %label.', ['%label' => $this->entity->label()]));
     $form_state->setRedirectUrl($this->entity->toUrl('collection'));

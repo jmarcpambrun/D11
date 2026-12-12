@@ -1,0 +1,62 @@
+eca.event.plugin.eca_gitlab_api_event:*:
+  type: eca.event.plugin
+  label: 'GitLab API webhook'
+  mapping:
+    scope:
+      type: string
+      label: 'Scope'
+      constraints:
+        Choice:
+          choices:
+            - all
+            - selected
+    projects:
+      type: sequence
+      label: 'GitLab projects'
+      sequence:
+        type: machine_name
+        label: 'GitLab project ID'
+
+eca.condition.plugin.eca_gitlab_api_slash_command:
+  type: eca.condition.plugin
+  label: 'GitLab: comment matches slash command'
+  mapping:
+    body:
+      type: string
+      label: 'Comment body'
+    command:
+      type: string
+      label: 'Slash command'
+    args:
+      type: string
+      label: 'Arguments'
+    only_maintainers:
+      type: boolean
+      label: 'Only project maintainers'
+    match_edited:
+      type: boolean
+      label: 'Also match edited comments'
+
+eca.condition.plugin.eca_gitlab_api_body_follows_template:
+  type: eca.condition.plugin
+  label: 'GitLab: body follows template'
+  mapping:
+    body:
+      type: string
+      label: 'Body'
+    min_length:
+      type: integer
+      label: 'Minimum character count'
+    min_headings:
+      type: integer
+      label: 'Minimum heading count'
+    required_headings:
+      type: string
+      label: 'Required headings'
+
+# Each derivative wraps a different GitLab API method and stores one
+# "api_<parameter>" key per method parameter, so no static mapping can
+# describe the configuration of all of them.
+action.configuration.eca_gitlab_api_command:*:
+  type: ignore
+  label: 'GitLab API command'

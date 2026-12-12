@@ -1,0 +1,79 @@
+webform.handler.gitlab_api_create_project:
+  type: mapping
+  label: 'Create Project'
+  mapping:
+    server:
+      type: string
+      label: 'GitLab server'
+    namespace:
+      type: string
+      label: 'Namespace'
+    path_pattern:
+      type: string
+      label: 'Path Pattern'
+    name_pattern:
+      type: string
+      label: 'Name Pattern'
+    store_results:
+      type: boolean
+      label: 'Store results'
+
+webform.handler.gitlab_api_create_issue:
+  type: mapping
+  label: 'Create Issue'
+  mapping:
+    project_source:
+      type: string
+      label: 'GitLab project source'
+      constraints:
+        Choice:
+          choices:
+            - static
+            - token
+    project_id:
+      type: machine_name
+      label: 'GitLab project'
+    project_token:
+      type: string
+      label: 'GitLab project token'
+    allowed_projects:
+      type: gitlab_api.create_issue.allowed_projects.[%parent.project_source]
+      label: 'Allowed GitLab projects'
+    title:
+      type: string
+      label: 'Title'
+    description:
+      type: string
+      label: 'Description'
+    assignee_ids:
+      type: sequence
+      label: 'Assignee IDs'
+      sequence:
+        type: string
+    due_date:
+      type: string
+      label: 'Due Date'
+    labels:
+      type: sequence
+      label: 'Labels'
+      sequence:
+        type: string
+    store_results:
+      type: boolean
+      label: 'Store results'
+
+# The projects a Create Issue handler in token mode may select. Only the token
+# source requires at least one; every other source, including an invalid one,
+# falls back to the unconstrained type.
+gitlab_api.create_issue.allowed_projects.*:
+  type: sequence
+  label: 'Allowed GitLab projects'
+  sequence:
+    type: machine_name
+    label: 'GitLab project'
+
+gitlab_api.create_issue.allowed_projects.token:
+  type: gitlab_api.create_issue.allowed_projects.*
+  constraints:
+    NotBlank:
+      message: 'In token mode, at least one GitLab project must be allowed.'

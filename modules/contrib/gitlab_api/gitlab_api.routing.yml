@@ -36,10 +36,12 @@ gitlab_api.webhook:
     _controller: '\Drupal\gitlab_api\Controller\WebhookController::receive'
   methods: [POST]
   requirements:
-    # Public, unauthenticated endpoint — GitLab posts directly without a
-    # session. The controller authenticates each request via the
-    # X-Gitlab-Token header (per-project shared secret).
-    _access: 'TRUE'
+    # Public, session-less endpoint — GitLab posts directly, so there is no
+    # user to authorize. Instead the WebhookAccessCheck below authenticates
+    # every request via the X-Gitlab-Token header (per-project shared secret),
+    # after enforcing a flood limit and confirming the project exists and is
+    # enabled. Anything it rejects gets a bare 403.
+    _gitlab_api_webhook: 'TRUE'
     project: '[a-z0-9_]+'
   options:
     no_cache: TRUE

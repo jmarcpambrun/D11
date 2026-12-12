@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Drupal\gitlab_api\Plugin\tool\Tool;
 
-use Drupal\Core\Plugin\Context\ContextDefinition;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\gitlab_api\QuickActions;
 use Drupal\tool\Attribute\Tool;
 use Drupal\tool\ExecutableResult;
 use Drupal\tool\Tool\ToolOperation;
 use Drupal\tool\TypedData\InputDefinition;
+use Drupal\tool\TypedData\OutputDefinition;
 
 /**
  * Tool: add a comment (note) to a GitLab merge request.
@@ -41,9 +42,16 @@ use Drupal\tool\TypedData\InputDefinition;
       description: new TranslatableMarkup('Comment text (markdown).'),
       required: TRUE,
     ),
+    'allow_quick_actions' => new InputDefinition(
+      data_type: 'boolean',
+      label: new TranslatableMarkup('Allow quick actions'),
+      description: new TranslatableMarkup('Send lines that start with "/" unchanged, so GitLab runs them as quick actions (for example /merge or /approve) with the rights of the GitLab access token. Off by default: such lines get a leading space, and GitLab shows them as text. Only enable this if the body cannot contain text from untrusted sources.'),
+      required: FALSE,
+      default_value: FALSE,
+    ),
   ],
   output_definitions: [
-    'mr_iid' => new ContextDefinition(
+    'mr_iid' => new OutputDefinition(
       data_type: 'integer',
       label: new TranslatableMarkup('Merge request IID'),
       default_value: '[output:mr_iid]',
@@ -65,6 +73,9 @@ final class AddMrComment extends GitlabIssueToolBase {
     $body = (string) $values['body'];
     if ($iid <= 0 || $body === '') {
       return ExecutableResult::failure($this->t('Invalid MR IID @iid or empty body.', ['@iid' => $iid]));
+    }
+    if (empty($values['allow_quick_actions'])) {
+      $body = QuickActions::neutralize($body);
     }
     try {
       $this->clientFactory->forProject($project)

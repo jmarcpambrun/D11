@@ -4,34 +4,38 @@ namespace Drupal\eca_gitlab_api\Plugin\Action;
 
 use Drupal\Component\Plugin\Definition\PluginDefinitionInterface;
 use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Action\Attribute\Action;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\eca\Attribute\EcaAction;
 use Drupal\eca\Plugin\Action\ConfigurableActionBase;
 use Drupal\eca\Plugin\ECA\PluginFormTrait;
 use Drupal\eca\Service\YamlParser;
-use Drupal\gitlab_api\Api;
+use Drupal\gitlab_api\Service\GitLabApiClientFactory;
 use Gitlab\Exception\RuntimeException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Wrapper action for all gitlab_api commands.
- *
- * @Action(
- *   id = "eca_gitlab_api_command",
- *   deriver = "\Drupal\eca_gitlab_api\Plugin\Action\CommandDeriver",
- *   eca_version_introduced = "2.3.0"
- * )
  */
+#[Action(
+  id: 'eca_gitlab_api_command',
+  deriver: CommandDeriver::class,
+)]
+#[EcaAction(
+  version_introduced: '2.3.0',
+)]
 class Command extends ConfigurableActionBase {
 
   use PluginFormTrait;
 
   /**
-   * The GitLab API service.
+   * The GitLab client factory.
    *
-   * @var \Drupal\gitlab_api\Api
+   * @var \Drupal\gitlab_api\Service\GitLabApiClientFactory
    */
-  protected Api $api;
+  protected GitLabApiClientFactory $clientFactory;
 
   /**
    * The YAML parser.
@@ -41,12 +45,20 @@ class Command extends ConfigurableActionBase {
   protected YamlParser $yamlParser;
 
   /**
+   * The logger channel.
+   *
+   * @var \Drupal\Core\Logger\LoggerChannelInterface
+   */
+  protected LoggerChannelInterface $logger;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
-    $instance->api = $container->get('gitlab_api.api');
+    $instance->clientFactory = $container->get('gitlab_api.client_factory');
     $instance->yamlParser = $container->get('eca.service.yaml_parser');
+    $instance->logger = $container->get('logger.factory')->get('gitlab_api');
     return $instance;
   }
 
@@ -88,7 +100,9 @@ class Command extends ConfigurableActionBase {
    */
   public function buildConfigurationForm(array $form, FormStateInterface $form_state): array {
     $instances = [];
-    foreach ($this->entityTypeManager->getStorage('gitlab_server')->loadMultiple() as $item) {
+    $servers = $this->entityTypeManager->getStorage('gitlab_server')
+      ->loadByProperties(['status' => TRUE]);
+    foreach ($servers as $item) {
       $instances[$item->id()] = $item->label();
     }
     $form['gitlab'] = [
@@ -149,7 +163,10 @@ class Command extends ConfigurableActionBase {
    * {@inheritdoc}
    */
   public function execute(mixed $object = NULL): void {
-    $this->api->switchServer($this->configuration['gitlab']);
+    $gitlab = $this->configuration['gitlab'];
+    if ($gitlab === '_eca_token') {
+      $gitlab = $this->getTokenValue('gitlab', '');
+    }
     $clientMethod = $this->getDefinition('client_method');
     $apiMethod = $this->getDefinition('api_method');
     $params = $this->getDefinition('params');
@@ -182,12 +199,24 @@ class Command extends ConfigurableActionBase {
       $args[] = $value;
     }
 
-    $callable = [$this->api->getClient()->{$clientMethod}(), $apiMethod];
+    // A client of its own, so that the shared Api service is never redirected
+    // to the server selected here.
+    $client = $this->clientFactory->forServer($gitlab);
+    $callable = [$client->{$clientMethod}(), $apiMethod];
     if (!is_callable($callable)) {
       throw new \InvalidArgumentException('API method can not be called');
     }
-    $result = call_user_func_array($callable, $args);
-    $response = $this->api->getClient()->getLastResponse();
+    try {
+      $result = call_user_func_array($callable, $args);
+    }
+    catch (\Throwable $e) {
+      $this->logger->error('GitLab API command @command failed: @message', [
+        '@command' => $clientMethod . '::' . $apiMethod,
+        '@message' => $e->getMessage(),
+      ]);
+      throw new \RuntimeException('Failed to execute the GitLab API command: ' . $clientMethod . '::' . $apiMethod, 0, $e);
+    }
+    $response = $client->getLastResponse();
     if ($response === NULL || $response->getStatusCode() >= 400) {
       $reason = $response === NULL ?
         'unknown' :

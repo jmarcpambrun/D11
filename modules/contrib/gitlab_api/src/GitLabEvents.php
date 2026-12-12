@@ -7,6 +7,8 @@ namespace Drupal\gitlab_api;
  */
 final class GitLabEvents {
 
+  public const CREATEISSUE = 'create issue';
+
   public const CREATEPROJECT = 'create project';
 
 }

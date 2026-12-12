@@ -1,7 +1,7 @@
 services:
   gitlab_api.api:
     class: Drupal\gitlab_api\Api
-    arguments: ['@config.factory']
+    arguments: ['@logger.channel.gitlab_api']
 
   logger.channel.gitlab_api:
     parent: logger.channel_base
@@ -10,5 +10,19 @@ services:
   gitlab_api.signature_verifier:
     class: Drupal\gitlab_api\Service\SignatureVerifier
 
+  gitlab_api.signing_token_verifier:
+    class: Drupal\gitlab_api\Service\SigningTokenVerifier
+    arguments: ['@datetime.time']
+
   gitlab_api.client_factory:
     class: Drupal\gitlab_api\Service\GitLabApiClientFactory
+
+  gitlab_api.webhook_access_check:
+    class: Drupal\gitlab_api\Access\WebhookAccessCheck
+    arguments: ['@entity_type.manager', '@flood', '@gitlab_api.signature_verifier', '@gitlab_api.signing_token_verifier', '@logger.channel.gitlab_api']
+    tags:
+      - { name: access_check, applies_to: _gitlab_api_webhook }
+
+  Drupal\gitlab_api\Hook\GitlabApiHooks:
+    class: Drupal\gitlab_api\Hook\GitlabApiHooks
+    autowire: true

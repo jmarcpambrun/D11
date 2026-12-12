@@ -1,3 +1,4 @@
+CREATEISSUE
 CREATEPROJECT
 drupalcode
 Webform
@@ -7,3 +8,9 @@ mygroup
 myproject
 glpat
 updatedb
+Nyholm
+htmldecode
+gitlabapibundle
+zeichen
+tthumphrey
+whsec

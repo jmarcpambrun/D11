@@ -22,6 +22,11 @@ interface GitlabProjectInterface extends ConfigEntityInterface {
   public function getServer(): ?GitlabServer;
 
   /**
+   * Returns whether the project and its bound server are both enabled.
+   */
+  public function isOperational(): bool;
+
+  /**
    * Returns the numeric GitLab project ID.
    */
   public function getGitLabProjectId(): int;
@@ -43,6 +48,9 @@ interface GitlabProjectInterface extends ConfigEntityInterface {
 
   /**
    * Returns the resolved access token (server's auth_token or Key value).
+   *
+   * A project that is not operational resolves to an empty string, whatever
+   * its access-token source.
    */
   public function resolveAccessToken(): string;
 
@@ -63,11 +71,47 @@ interface GitlabProjectInterface extends ConfigEntityInterface {
   public function resolveWebhookSecrets(): array;
 
   /**
+   * Returns the configured webhook signing token Key entity IDs.
+   *
+   * @return string[]
+   *   List of values, in declaration order.
+   */
+  public function getWebhookSigningKeyIds(): array;
+
+  /**
+   * Returns resolved webhook signing tokens (in declaration order).
+   *
+   * Keys that no longer exist or hold no value are skipped.
+   *
+   * @return string[]
+   *   List of values, in declaration order.
+   */
+  public function resolveWebhookSigningTokens(): array;
+
+  /**
+   * Returns whether webhooks must carry a valid signature.
+   *
+   * When TRUE, a webhook is rejected unless it is signed with one of the
+   * signing tokens. The X-Gitlab-Token header is then never accepted alone.
+   */
+  public function isWebhookSignatureRequired(): bool;
+
+  /**
    * Returns the configured maintainer GitLab usernames.
    *
    * @return string[]
    *   List of values, in declaration order.
    */
   public function getMaintainers(): array;
+
+  /**
+   * Returns whether confidential issue and comment events are dispatched.
+   *
+   * GitLab sends confidential issues as "Confidential Issue Hook". It sends
+   * comments on confidential issues, and internal comments on any issue or
+   * merge request, as "Confidential Note Hook". When this returns TRUE, they
+   * are dispatched like the regular issue and comment events.
+   */
+  public function dispatchesConfidentialEvents(): bool;
 
 }

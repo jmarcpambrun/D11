@@ -5,53 +5,58 @@ namespace Drupal\gitlab_api\Entity;
 use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
 use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Config\Entity\ConfigEntityBase;
+use Drupal\Core\Entity\Attribute\ConfigEntityType;
+use Drupal\Core\Entity\EntityDeleteForm;
 use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\gitlab_api\Entity\ListBuilder\GitlabServerListBuilder;
+use Drupal\gitlab_api\Form\GitlabServerForm;
+use Drupal\key\KeyInterface;
 
 /**
  * Defines the gitlab server entity type.
- *
- * @ConfigEntityType(
- *   id = "gitlab_server",
- *   label = @Translation("Gitlab Server"),
- *   label_collection = @Translation("Gitlab Servers"),
- *   label_singular = @Translation("gitlab server"),
- *   label_plural = @Translation("gitlab servers"),
- *   label_count = @PluralTranslation(
- *     singular = "@count gitlab server",
- *     plural = "@count gitlab servers",
- *   ),
- *   handlers = {
- *     "list_builder" = "Drupal\gitlab_api\Entity\ListBuilder\GitlabServerListBuilder",
- *     "form" = {
- *       "add" = "Drupal\gitlab_api\Form\GitlabServerForm",
- *       "edit" = "Drupal\gitlab_api\Form\GitlabServerForm",
- *       "delete" = "Drupal\Core\Entity\EntityDeleteForm"
- *     }
- *   },
- *   config_prefix = "gitlab_server",
- *   admin_permission = "administer gitlab_server",
- *   links = {
- *     "collection" = "/admin/config/services/gitlab-server",
- *     "add-form" = "/admin/config/services/gitlab-server/add",
- *     "edit-form" = "/admin/config/services/gitlab-server/{gitlab_server}",
- *     "delete-form" = "/admin/config/services/gitlab-server/{gitlab_server}/delete"
- *   },
- *   entity_keys = {
- *     "id" = "id",
- *     "label" = "label",
- *     "uuid" = "uuid",
- *     "status" = "status"
- *   },
- *   config_export = {
- *     "id",
- *     "label",
- *     "url",
- *     "auth_token_key",
- *     "default_server",
- *     "status"
- *   }
- * )
  */
+#[ConfigEntityType(
+  id: 'gitlab_server',
+  label: new TranslatableMarkup('Gitlab Server'),
+  label_collection: new TranslatableMarkup('Gitlab Servers'),
+  label_singular: new TranslatableMarkup('gitlab server'),
+  label_plural: new TranslatableMarkup('gitlab servers'),
+  config_prefix: 'gitlab_server',
+  entity_keys: [
+    'id' => 'id',
+    'label' => 'label',
+    'uuid' => 'uuid',
+    'status' => 'status',
+  ],
+  handlers: [
+    'list_builder' => GitlabServerListBuilder::class,
+    'form' => [
+      'add' => GitlabServerForm::class,
+      'edit' => GitlabServerForm::class,
+      'delete' => EntityDeleteForm::class,
+    ],
+  ],
+  links: [
+    'collection' => '/admin/config/services/gitlab-server',
+    'add-form' => '/admin/config/services/gitlab-server/add',
+    'edit-form' => '/admin/config/services/gitlab-server/{gitlab_server}',
+    'delete-form' => '/admin/config/services/gitlab-server/{gitlab_server}/delete',
+  ],
+  admin_permission: 'administer gitlab_server',
+  label_count: [
+    'singular' => '@count gitlab server',
+    'plural' => '@count gitlab servers',
+  ],
+  config_export: [
+    'id',
+    'label',
+    'url',
+    'auth_token_key',
+    'default_server',
+    'status',
+  ],
+)]
 class GitlabServer extends ConfigEntityBase {
 
   /**
@@ -73,7 +78,7 @@ class GitlabServer extends ConfigEntityBase {
    *
    * @var string
    */
-  protected string $url;
+  protected string $url = '';
 
   /**
    * Key entity ID holding the GitLab authentication token.
@@ -87,26 +92,53 @@ class GitlabServer extends ConfigEntityBase {
    *
    * @var bool
    */
-  protected bool $default_server;
+  protected bool $default_server = FALSE;
 
   /**
-   * Get the default GitLab server.
+   * Get the enabled default GitLab server.
+   *
+   * A disabled server is never usable, so it is not considered here even when
+   * it is still flagged as the default one.
    *
    * @return \Drupal\gitlab_api\Entity\GitlabServer|null
-   *   The default GitLab server config entity or NULL, if it doesn't exist.
+   *   The enabled default GitLab server config entity, or NULL if no such
+   *   server exists.
    */
   public static function loadDefaultServer(): ?GitlabServer {
     try {
       /** @var \Drupal\gitlab_api\Entity\GitlabServer[] $servers */
       $servers = \Drupal::entityTypeManager()
         ->getStorage('gitlab_server')
-        ->loadByProperties(['default_server' => TRUE]);
+        ->loadByProperties([
+          'default_server' => TRUE,
+          'status' => TRUE,
+        ]);
       $server = reset($servers);
     }
     catch (InvalidPluginDefinitionException | PluginNotFoundException) {
       $server = FALSE;
     }
     return $server ?: NULL;
+  }
+
+  /**
+   * Get all enabled GitLab servers.
+   *
+   * @return \Drupal\gitlab_api\Entity\GitlabServer[]
+   *   The enabled GitLab server config entities, keyed by their ID. The list
+   *   is empty if no enabled server exists.
+   */
+  public static function loadEnabledServers(): array {
+    try {
+      /** @var \Drupal\gitlab_api\Entity\GitlabServer[] $servers */
+      $servers = \Drupal::entityTypeManager()
+        ->getStorage('gitlab_server')
+        ->loadByProperties(['status' => TRUE]);
+    }
+    catch (InvalidPluginDefinitionException | PluginNotFoundException) {
+      $servers = [];
+    }
+    return $servers;
   }
 
   /**
@@ -200,6 +232,31 @@ class GitlabServer extends ConfigEntityBase {
     }
 
     return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * A removed auth token Key disables the server and drops its default flag,
+   * because a disabled server is never kept as the default one.
+   */
+  public function onDependencyRemoval(array $dependencies): bool {
+    $changed = parent::onDependencyRemoval($dependencies);
+
+    $keyId = $this->getAuthTokenKeyId();
+    if ($keyId === '') {
+      return $changed;
+    }
+    foreach ($dependencies['config'] ?? [] as $entity) {
+      if ($entity instanceof KeyInterface && $entity->id() === $keyId) {
+        $this->set('auth_token_key', '');
+        $this->setDefault(FALSE);
+        $this->disable();
+        return TRUE;
+      }
+    }
+
+    return $changed;
   }
 
 }

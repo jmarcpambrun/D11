@@ -9,6 +9,12 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\eca\Attribute\EcaCondition;
 use Drupal\eca\Plugin\ECA\Condition\ConditionBase;
 use Drupal\eca_gitlab_api\Service\SlashCommandParser;
+use Drupal\gitlab_api\Event\GitlabCommentEvent;
+use Drupal\gitlab_api\Event\GitlabEventBase;
+use Drupal\gitlab_api\Event\GitlabIssueClosedEvent;
+use Drupal\gitlab_api\Event\GitlabIssueCreatedEvent;
+use Drupal\gitlab_api\Event\GitlabIssueReopenedEvent;
+use Drupal\gitlab_api\Event\GitlabIssueUpdatedEvent;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -19,6 +25,11 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * configuration required. Reads the comment body from a token-replaceable
  * text field (default `[event:body]`). On match, exposes
  * [gitlab_slash:command] and [gitlab_slash:arg:<name>] tokens.
+ *
+ * By default, only commands written by one of the GitLab project's
+ * maintainers match, and only in new comments and new issues. Edited
+ * comments and issue description changes match only when the model opts in;
+ * other issue updates (labels, assignees, closing, reopening) never match.
  */
 #[EcaCondition(
   id: 'eca_gitlab_api_slash_command',
@@ -74,10 +85,13 @@ class SlashCommandCondition extends ConditionBase {
   }
 
   /**
-   * {@inheritdoc}
+   * Logs why an evaluation did not match, at debug level.
+   *
+   * Every webhook event evaluates the condition, so these entries are only
+   * useful while debugging a model.
    */
-  private function logVerbose(string $message, array $context = []): void {
-    $this->logger()->info('SlashCommandCondition: ' . $message, $context);
+  private function logDebug(string $message, array $context = []): void {
+    $this->logger()->debug('SlashCommandCondition: ' . $message, $context);
   }
 
   /**
@@ -88,6 +102,8 @@ class SlashCommandCondition extends ConditionBase {
       'body' => '[event:body]',
       'command' => '',
       'args' => '',
+      'only_maintainers' => TRUE,
+      'match_edited' => FALSE,
     ] + parent::defaultConfiguration();
   }
 
@@ -122,6 +138,22 @@ class SlashCommandCondition extends ConditionBase {
       '#weight' => -10,
     ];
 
+    $form['only_maintainers'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Only project maintainers'),
+      '#description' => $this->t('Match only when the comment author (on issue events, the user who created or edited the issue) is listed under "Maintainer usernames" of the GitLab project. With no maintainers listed, the condition never matches.'),
+      '#default_value' => $this->configuration['only_maintainers'],
+      '#weight' => -5,
+    ];
+
+    $form['match_edited'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Also match edited comments'),
+      '#description' => $this->t('By default, only new comments and new issues match. When checked, an edited comment also matches, and so does an issue update that changes the description. With "Only project maintainers" checked, an edited comment only matches when its author edited it. A command that is still in the edited text runs again.'),
+      '#default_value' => $this->configuration['match_edited'],
+      '#weight' => -4,
+    ];
+
     return parent::buildConfigurationForm($form, $form_state);
   }
 
@@ -132,6 +164,8 @@ class SlashCommandCondition extends ConditionBase {
     $this->configuration['body'] = (string) $form_state->getValue('body');
     $this->configuration['command'] = (string) $form_state->getValue('command');
     $this->configuration['args'] = (string) $form_state->getValue('args');
+    $this->configuration['only_maintainers'] = (bool) $form_state->getValue('only_maintainers');
+    $this->configuration['match_edited'] = (bool) $form_state->getValue('match_edited');
     parent::submitConfigurationForm($form, $form_state);
   }
 
@@ -141,23 +175,27 @@ class SlashCommandCondition extends ConditionBase {
   public function evaluate(): bool {
     $command = trim((string) ($this->configuration['command'] ?? ''));
     $argsRaw = (string) ($this->configuration['args'] ?? '');
-    $body = (string) $this->tokenService->replace($this->configuration['body'] ?? '');
-
-    $this->logVerbose('start; command="@c", args="@a", body_len=@n', [
-      '@c' => $command,
-      '@a' => $argsRaw,
-      '@n' => strlen($body),
-    ]);
 
     if ($command === '') {
       return $this->negationCheck(FALSE);
     }
 
+    $event = isset($this->event) && $this->event instanceof GitlabEventBase ? $this->event : NULL;
+    if (!$this->mayCarryNewCommand($event)) {
+      $this->logDebug('ignored; the event is neither a new comment or issue nor an accepted edit');
+      return $this->negationCheck(FALSE);
+    }
+
+    $body = (string) $this->tokenService->replace($this->configuration['body'] ?? '');
     $argsSpec = $this->parseArgs($argsRaw);
     $vocab = [$command => ['label' => '', 'args' => $argsSpec]];
     $match = $this->parser()->parse($body, $vocab);
 
     if ($match === NULL || $match->command !== $command) {
+      return $this->negationCheck(FALSE);
+    }
+
+    if ($this->configuration['only_maintainers'] && !$this->authorIsMaintainer($event, $command)) {
       return $this->negationCheck(FALSE);
     }
 
@@ -167,6 +205,93 @@ class SlashCommandCondition extends ConditionBase {
     }
 
     return $this->negationCheck(TRUE);
+  }
+
+  /**
+   * Decides whether the event may carry a command that should run.
+   *
+   * New comments and new issues do. Edited comments and issue updates that
+   * change the description only do when "Also match edited comments" is on.
+   * With "Only project maintainers" on, a comment edit must also be made by
+   * the comment's author, because the payload names the author, not the
+   * editor. Other issue updates never do. Other events are not restricted.
+   */
+  private function mayCarryNewCommand(?GitlabEventBase $event): bool {
+    if ($event === NULL) {
+      return TRUE;
+    }
+    $payload = $event->getPayload();
+    $attributes = is_array($payload['object_attributes'] ?? NULL) ? $payload['object_attributes'] : [];
+    $matchEdited = (bool) $this->configuration['match_edited'];
+
+    if ($event instanceof GitlabCommentEvent) {
+      // Older GitLab versions send no action, and no edits either.
+      $action = (string) ($attributes['action'] ?? 'create');
+      if ($action === 'create') {
+        return TRUE;
+      }
+      if ($action !== 'update' || !$matchEdited) {
+        return FALSE;
+      }
+      if (!$this->configuration['only_maintainers']) {
+        return TRUE;
+      }
+      $editor = (string) ($attributes['updated_by_id'] ?? '');
+      return $editor !== '' && $editor === (string) ($attributes['author_id'] ?? '');
+    }
+    if ($event instanceof GitlabIssueCreatedEvent) {
+      return TRUE;
+    }
+    if ($event instanceof GitlabIssueUpdatedEvent) {
+      return $matchEdited && isset($payload['changes']['description']);
+    }
+    return !($event instanceof GitlabIssueClosedEvent || $event instanceof GitlabIssueReopenedEvent);
+  }
+
+  /**
+   * Checks whether the event's author is one of the project's maintainers.
+   *
+   * Usernames compare case-insensitively, ignoring a leading "@".
+   */
+  private function authorIsMaintainer(?GitlabEventBase $event, string $command): bool {
+    $context = ['@c' => $command];
+    if ($event === NULL) {
+      $this->logger()->warning('Slash command /@c ignored: "Only project maintainers" is on, but the event is not a GitLab webhook event.', $context);
+      return FALSE;
+    }
+    $context['@p'] = $event->getProjectId();
+
+    $maintainers = [];
+    foreach ($event->getProject()->getMaintainers() as $maintainer) {
+      $maintainer = $this->normalizeUsername((string) $maintainer);
+      if ($maintainer !== '') {
+        $maintainers[$maintainer] = TRUE;
+      }
+    }
+    if ($maintainers === []) {
+      $this->logger()->warning('Slash command /@c ignored: "Only project maintainers" is on, but GitLab project @p has no maintainer usernames.', $context);
+      return FALSE;
+    }
+
+    $payload = $event->getPayload();
+    $user = is_array($payload['user'] ?? NULL) ? $payload['user'] : [];
+    $author = $this->normalizeUsername((string) ($user['username'] ?? $payload['user_username'] ?? ''));
+    if ($author === '') {
+      $this->logger()->warning('Slash command /@c ignored: "Only project maintainers" is on, but the event of GitLab project @p names no user.', $context);
+      return FALSE;
+    }
+    if (!isset($maintainers[$author])) {
+      $this->logDebug('ignored /@c; @u is not a maintainer of GitLab project @p', $context + ['@u' => $author]);
+      return FALSE;
+    }
+    return TRUE;
+  }
+
+  /**
+   * Normalizes a GitLab username for comparison.
+   */
+  private function normalizeUsername(string $username): string {
+    return strtolower(ltrim(trim($username), '@'));
   }
 
   /**

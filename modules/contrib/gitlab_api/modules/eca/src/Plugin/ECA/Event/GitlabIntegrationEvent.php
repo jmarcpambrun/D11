@@ -157,35 +157,35 @@ class GitlabIntegrationEvent extends EventBase {
         'event_name' => GitlabIssueCreatedEvent::class,
         'event_class' => GitlabIssueCreatedEvent::class,
         'tags' => Tag::RUNTIME,
-        'description' => new TranslatableMarkup('Fired when an Issue Hook with action=open is received.'),
+        'description' => new TranslatableMarkup('Fired when an Issue Hook with action=open is received, or a Confidential Issue Hook for projects that dispatch confidential events.'),
       ],
       'issue_updated' => [
         'label' => 'GitLab issue updated',
         'event_name' => GitlabIssueUpdatedEvent::class,
         'event_class' => GitlabIssueUpdatedEvent::class,
         'tags' => Tag::RUNTIME,
-        'description' => new TranslatableMarkup('Fired when an Issue Hook with action=update is received.'),
+        'description' => new TranslatableMarkup('Fired when an Issue Hook with action=update is received, or a Confidential Issue Hook for projects that dispatch confidential events.'),
       ],
       'issue_closed' => [
         'label' => 'GitLab issue closed',
         'event_name' => GitlabIssueClosedEvent::class,
         'event_class' => GitlabIssueClosedEvent::class,
         'tags' => Tag::RUNTIME,
-        'description' => new TranslatableMarkup('Fired when an Issue Hook with action=close is received.'),
+        'description' => new TranslatableMarkup('Fired when an Issue Hook with action=close is received, or a Confidential Issue Hook for projects that dispatch confidential events.'),
       ],
       'issue_reopened' => [
         'label' => 'GitLab issue reopened',
         'event_name' => GitlabIssueReopenedEvent::class,
         'event_class' => GitlabIssueReopenedEvent::class,
         'tags' => Tag::RUNTIME,
-        'description' => new TranslatableMarkup('Fired when an Issue Hook with action=reopen is received.'),
+        'description' => new TranslatableMarkup('Fired when an Issue Hook with action=reopen is received, or a Confidential Issue Hook for projects that dispatch confidential events.'),
       ],
       'comment' => [
         'label' => 'GitLab comment',
         'event_name' => GitlabCommentEvent::class,
         'event_class' => GitlabCommentEvent::class,
         'tags' => Tag::RUNTIME,
-        'description' => new TranslatableMarkup('Fired when a Note Hook (comment) webhook is received.'),
+        'description' => new TranslatableMarkup('Fired when a Note Hook (comment) webhook is received. For projects that dispatch confidential events, also fired for a Confidential Note Hook: a comment on a confidential issue, or an internal comment.'),
       ],
       'mr' => [
         'label' => 'GitLab merge request',
@@ -346,6 +346,10 @@ class GitlabIntegrationEvent extends EventBase {
       ),
       new Token(name: 'payload_json', description: 'The full GitLab webhook payload as JSON.'),
       new Token(
+        name: 'confidential',
+        description: 'TRUE for events of confidential issues, of comments on them and of internal comments on any issue or merge request. FALSE for all other events. Confidential events are only dispatched for GitLab projects that opt in.',
+      ),
+      new Token(
         name: 'maintainer_mentions',
         description: "The project's maintainer usernames as a space-separated string of @-mentions.",
       ),
@@ -370,6 +374,7 @@ class GitlabIntegrationEvent extends EventBase {
     $data['user_username'] = (string) ($user['username'] ?? $payload['user_username'] ?? '');
     $data['user_id'] = (string) ($user['id'] ?? $payload['user_id'] ?? '');
     $data['payload_json'] = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '';
+    $data['confidential'] = $event->isConfidential();
 
     $maintainers = array_values(array_filter(array_map(
       static fn ($u): string => trim((string) $u),
