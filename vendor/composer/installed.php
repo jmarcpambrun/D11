@@ -3,7 +3,7 @@
         'name' => 'drupal/legacy-project',
         'pretty_version' => 'dev-D11_JMP_UBU',
         'version' => 'dev-D11_JMP_UBU',
-        'reference' => '4b2ca6d688d88bcf0d6dcda5b09f658826ab51a4',
+        'reference' => 'e69e6045d9e26c0f9a7bc9f1a1f12914db21b3fc',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -1258,7 +1258,7 @@
         'drupal/legacy-project' => array(
             'pretty_version' => 'dev-D11_JMP_UBU',
             'version' => 'dev-D11_JMP_UBU',
-            'reference' => '4b2ca6d688d88bcf0d6dcda5b09f658826ab51a4',
+            'reference' => 'e69e6045d9e26c0f9a7bc9f1a1f12914db21b3fc',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -1587,6 +1587,15 @@
             'replaced' => array(
                 0 => '*',
             ),
+        ),
+        'drupal/smtp' => array(
+            'pretty_version' => '1.6.0',
+            'version' => '1.6.0.0',
+            'reference' => '8.x-1.6',
+            'type' => 'drupal-module',
+            'install_path' => __DIR__ . '/../../modules/contrib/smtp',
+            'aliases' => array(),
+            'dev_requirement' => false,
         ),
         'drupal/stable' => array(
             'pretty_version' => '2.1.0',

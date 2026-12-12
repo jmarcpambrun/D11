@@ -127,6 +127,7 @@
         "drupal/seckit": "2.0.3",
         "drupal/session_limit": "^3.0",
         "drupal/seven": "^2.0@beta",
+        "drupal/smtp": "^1.6",
         "drupal/stable": "2.1",
         "drupal/statistics": "1.0.1",
         "drupal/symfony_mailer": "^2.0",
