@@ -2,12 +2,15 @@
 
 namespace Drupal\maestro\Plugin\EngineTasks;
 
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginBase;
+use Drupal\maestro\Engine\MaestroEngine;
+use Drupal\maestro\Form\MaestroExecuteInteractive;
 use Drupal\maestro\MaestroEngineTaskInterface;
 use Drupal\maestro\MaestroTaskTrait;
-use Drupal\maestro\Engine\MaestroEngine;
-use Drupal\Core\Form\FormStateInterface;
-use Drupal\maestro\Form\MaestroExecuteInteractive;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Maestro And Task Plugin.
@@ -23,18 +26,43 @@ use Drupal\maestro\Form\MaestroExecuteInteractive;
  *   task_description = @Translation("The Maestro Engine's And task."),
  * )
  */
-class MaestroAndTask extends PluginBase implements MaestroEngineTaskInterface {
+class MaestroAndTask extends PluginBase implements MaestroEngineTaskInterface, ContainerFactoryPluginInterface {
 
   use MaestroTaskTrait;
 
   /**
    * Constructor.
+   *
+   * @param array $configuration
+   *   The process ID and queue ID, as passed by MaestroEngine::getPluginTask().
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
    */
-  public function __construct($configuration = NULL) {
-    if (is_array($configuration)) {
-      $this->processID = $configuration[0];
-      $this->queueID = $configuration[1];
-    }
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    protected EntityTypeManagerInterface $entityTypeManager,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->processID = $configuration[0] ?? 0;
+    $this->queueID = $configuration[1] ?? 0;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('entity_type.manager'),
+    );
   }
 
   /**
@@ -94,7 +122,7 @@ class MaestroAndTask extends PluginBase implements MaestroEngineTaskInterface {
     // We now detect if all the true pointers and all the false pointers have been completed
 
     // TRUE pointers:
-    $query = \Drupal::entityQuery('maestro_queue')
+    $query = $this->entityTypeManager->getStorage('maestro_queue')->getQuery()
       ->accessCheck(FALSE);
 
     $andMainConditions = $query->andConditionGroup()
@@ -115,7 +143,7 @@ class MaestroAndTask extends PluginBase implements MaestroEngineTaskInterface {
 
     // FALSE pointers:
     if ($falsePointers) {
-      $query = \Drupal::entityQuery('maestro_queue')
+      $query = $this->entityTypeManager->getStorage('maestro_queue')->getQuery()
         ->accessCheck(FALSE);
 
       $andMainConditions = $query->andConditionGroup()

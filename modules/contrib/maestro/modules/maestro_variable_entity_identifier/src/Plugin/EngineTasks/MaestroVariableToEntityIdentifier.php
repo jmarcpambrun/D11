@@ -4,12 +4,17 @@ namespace Drupal\maestro_variable_entity_identifier\Plugin\EngineTasks;
 
 use Drupal\Core\Annotation\Translation;
 use Drupal\Core\Entity\ContentEntityTypeInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginBase;
 use Drupal\maestro\Engine\MaestroEngine;
 use Drupal\maestro\Form\MaestroExecuteInteractive;
 use Drupal\maestro\MaestroEngineTaskInterface;
 use Drupal\maestro\MaestroTaskTrait;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Maestro task that writes a process variable value as a Maestro entity identifier.
@@ -19,18 +24,55 @@ use Drupal\maestro\MaestroTaskTrait;
  *   task_description = @Translation("Converts a process variable value into a Maestro entity identifier."),
  * )
  */
-class MaestroVariableToEntityIdentifier extends PluginBase implements MaestroEngineTaskInterface {
+class MaestroVariableToEntityIdentifier extends PluginBase implements MaestroEngineTaskInterface, ContainerFactoryPluginInterface {
 
   use MaestroTaskTrait;
 
   /**
+   * Logger channel.
+   *
+   * @var \Drupal\Core\Logger\LoggerChannelInterface
+   */
+  protected LoggerChannelInterface $logger;
+
+  /**
+   * Constructor.
+   *
+   * @param array $configuration
+   *   The process ID and queue ID, as passed by MaestroEngine::getPluginTask().
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
+   * @param \Drupal\Core\Logger\LoggerChannelFactoryInterface $logger_factory
+   *   The logger channel factory.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
+   */
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    LoggerChannelFactoryInterface $logger_factory,
+    protected EntityTypeManagerInterface $entityTypeManager,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->processID = $configuration[0] ?? 0;
+    $this->queueID = $configuration[1] ?? 0;
+    $this->logger = $logger_factory->get('maestro_variable_entity_identifier');
+  }
+
+  /**
    * {@inheritdoc}
    */
-  public function __construct($configuration = NULL) {
-    if (is_array($configuration)) {
-      $this->processID = $configuration[0];
-      $this->queueID = $configuration[1];
-    }
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('logger.factory'),
+      $container->get('entity_type.manager'),
+    );
   }
 
   /**
@@ -82,7 +124,7 @@ class MaestroVariableToEntityIdentifier extends PluginBase implements MaestroEng
     $entity_type = $data['entity_type'] ?? '';
 
     if (empty($process_variable) || empty($unique_id) || empty($entity_type)) {
-      \Drupal::logger('maestro_variable_entity_identifier')->warning(
+      $this->logger->warning(
         'Task @task is not properly configured (missing process_variable, unique_id, or entity_type).',
         ['@task' => $taskMachineName]
       );
@@ -92,7 +134,7 @@ class MaestroVariableToEntityIdentifier extends PluginBase implements MaestroEng
     $entity_id = MaestroEngine::getProcessVariable($process_variable, $this->processID);
 
     if (empty($entity_id)) {
-      \Drupal::logger('maestro_variable_entity_identifier')->warning(
+      $this->logger->warning(
         'Process variable "@var" is empty for process @pid; entity identifier not written.',
         ['@var' => $process_variable, '@pid' => $this->processID]
       );
@@ -101,7 +143,7 @@ class MaestroVariableToEntityIdentifier extends PluginBase implements MaestroEng
 
     // Derive the bundle by loading the entity; fall back to entity_type.
     $bundle = $entity_type;
-    $entity = \Drupal::entityTypeManager()->getStorage($entity_type)->load($entity_id);
+    $entity = $this->entityTypeManager->getStorage($entity_type)->load($entity_id);
     if ($entity) {
       $bundle = $entity->bundle();
     }
@@ -167,7 +209,7 @@ class MaestroVariableToEntityIdentifier extends PluginBase implements MaestroEng
 
     // Entity type dropdown content entity types only.
     $entity_type_options = [];
-    $definitions = \Drupal::entityTypeManager()->getDefinitions();
+    $definitions = $this->entityTypeManager->getDefinitions();
     foreach ($definitions as $id => $definition) {
       if ($definition instanceof ContentEntityTypeInterface) {
         $entity_type_options[$id] = (string) $definition->getLabel();

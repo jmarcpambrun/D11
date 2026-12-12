@@ -2,11 +2,14 @@
 
 namespace Drupal\maestro\Plugin\EngineTasks;
 
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginBase;
+use Drupal\maestro\Form\MaestroExecuteInteractive;
 use Drupal\maestro\MaestroEngineTaskInterface;
 use Drupal\maestro\MaestroTaskTrait;
-use Drupal\Core\Form\FormStateInterface;
-use Drupal\maestro\Form\MaestroExecuteInteractive;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Maestro Manual Web Task Plugin.
@@ -22,18 +25,43 @@ use Drupal\maestro\Form\MaestroExecuteInteractive;
  *   task_description = @Translation("The Maestro Engine's Manual Web task."),
  * )
  */
-class MaestroManualWebTask extends PluginBase implements MaestroEngineTaskInterface {
+class MaestroManualWebTask extends PluginBase implements MaestroEngineTaskInterface, ContainerFactoryPluginInterface {
 
   use MaestroTaskTrait;
 
   /**
    * Constructor.
+   *
+   * @param array $configuration
+   *   The process ID and queue ID, as passed by MaestroEngine::getPluginTask().
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
    */
-  public function __construct($configuration = NULL) {
-    if (is_array($configuration)) {
-      $this->processID = $configuration[0];
-      $this->queueID = $configuration[1];
-    }
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    protected EntityTypeManagerInterface $entityTypeManager,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->processID = $configuration[0] ?? 0;
+    $this->queueID = $configuration[1] ?? 0;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('entity_type.manager'),
+    );
   }
 
   /**
@@ -80,7 +108,7 @@ class MaestroManualWebTask extends PluginBase implements MaestroEngineTaskInterf
    * {@inheritdoc}.
    */
   public function execute() {
-    $queueRecord = \Drupal::entityTypeManager()->getStorage('maestro_queue')->load($this->queueID);
+    $queueRecord = $this->entityTypeManager->getStorage('maestro_queue')->load($this->queueID);
     $queueRecord->set('run_once', 1);
     $queueRecord->save();
 
@@ -106,7 +134,7 @@ class MaestroManualWebTask extends PluginBase implements MaestroEngineTaskInterf
    */
   public function getTaskEditForm(array $task, $templateMachineName) {
     $form = [
-      '#markup' => t('Interactive Task Edit'),
+      '#markup' => $this->t('Interactive Task Edit'),
     ];
 
     $form['handler'] = [
@@ -151,14 +179,14 @@ class MaestroManualWebTask extends PluginBase implements MaestroEngineTaskInterf
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The Manual Web Task has not been set up properly.  The handler is missing and thus the engine will be unable to execute this task.'),
+        'reason' => $this->t('The Manual Web Task has not been set up properly.  The handler is missing and thus the engine will be unable to execute this task.'),
       ];
     }
     if ((array_key_exists('modal', $task['data']) && $task['data']['modal'] == '')  || !array_key_exists('modal', $task['data'])) {
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The Manual Web Task has not been set up properly.  The modal option is missing.  
+        'reason' => $this->t('The Manual Web Task has not been set up properly.  The modal option is missing.  
                       This is a critical error with the task that you are unable to fix with the UI.  
                       Please try to remove the task and add it back into your workflow.'),
       ];
@@ -170,7 +198,7 @@ class MaestroManualWebTask extends PluginBase implements MaestroEngineTaskInterf
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The Manual Web Task has not been set up properly.  The Manual Web Task requires assignments to actors, roles or other assignment options.'),
+        'reason' => $this->t('The Manual Web Task has not been set up properly.  The Manual Web Task requires assignments to actors, roles or other assignment options.'),
       ];
     }
   }

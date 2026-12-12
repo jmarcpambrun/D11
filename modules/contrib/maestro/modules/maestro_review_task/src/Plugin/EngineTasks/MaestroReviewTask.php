@@ -5,14 +5,21 @@ namespace Drupal\maestro_review_task\Plugin\EngineTasks;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginBase;
+use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Url;
+use Drupal\Core\Utility\Token;
 use Drupal\maestro\Engine\MaestroEngine;
 use Drupal\maestro\Form\MaestroExecuteInteractive;
 use Drupal\maestro\MaestroEngineTaskInterface;
 use Drupal\maestro\MaestroTaskTrait;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Maestro Review Task Plugin.
@@ -30,7 +37,7 @@ use Drupal\maestro\MaestroTaskTrait;
  *   task_description = @Translation("An interactive task with instructions, links to the workflow's content and renameable Accept/Reject buttons."),
  * )
  */
-class MaestroReviewTask extends PluginBase implements MaestroEngineTaskInterface {
+class MaestroReviewTask extends PluginBase implements MaestroEngineTaskInterface, ContainerFactoryPluginInterface {
 
   use MaestroTaskTrait;
 
@@ -44,13 +51,51 @@ class MaestroReviewTask extends PluginBase implements MaestroEngineTaskInterface
    * Constructor.
    *
    * @param array $configuration
-   *   [0] is the process ID and [1] the queue ID, when executing.
+   *   The process ID and queue ID, as passed by MaestroEngine::getPluginTask().
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
+   * @param \Drupal\Core\Extension\ModuleHandlerInterface $moduleHandler
+   *   The module handler.
+   * @param \Drupal\Core\Session\AccountProxyInterface $currentUser
+   *   The current user.
+   * @param \Drupal\Core\Utility\Token $token
+   *   The token service.
+   * @param \Drupal\Core\Entity\EntityTypeBundleInfoInterface $entityTypeBundleInfo
+   *   The entity type bundle info service.
    */
-  public function __construct($configuration = NULL) {
-    if (is_array($configuration)) {
-      $this->processID = $configuration[0];
-      $this->queueID = $configuration[1];
-    }
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    protected EntityTypeManagerInterface $entityTypeManager,
+    protected ModuleHandlerInterface $moduleHandler,
+    protected AccountProxyInterface $currentUser,
+    protected Token $token,
+    protected EntityTypeBundleInfoInterface $entityTypeBundleInfo,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->processID = $configuration[0] ?? 0;
+    $this->queueID = $configuration[1] ?? 0;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('entity_type.manager'),
+      $container->get('module_handler'),
+      $container->get('current_user'),
+      $container->get('token'),
+      $container->get('entity_type.bundle.info'),
+    );
   }
 
   /**
@@ -96,8 +141,8 @@ class MaestroReviewTask extends PluginBase implements MaestroEngineTaskInterface
    * assigned person completes it with Accept or Reject.
    */
   public function execute() {
-    $queueRecord = \Drupal::entityTypeManager()->getStorage('maestro_queue')->load($this->queueID);
-    \Drupal::moduleHandler()->invokeAll('maestro_pre_task_execute', [$this->queueID, $this->processID, MaestroEngine::getTaskIdFromQueueId($this->queueID)]);
+    $queueRecord = $this->entityTypeManager->getStorage('maestro_queue')->load($this->queueID);
+    $this->moduleHandler->invokeAll('maestro_pre_task_execute', [$this->queueID, $this->processID, MaestroEngine::getTaskIdFromQueueId($this->queueID)]);
     $queueRecord->set('run_once', 1);
     $queueRecord->save();
     return FALSE;
@@ -116,7 +161,7 @@ class MaestroReviewTask extends PluginBase implements MaestroEngineTaskInterface
     // Instructions, with Maestro tokens replaced for this process.
     $preamble = $review['preamble']['value'] ?? '';
     if (trim($preamble) !== '') {
-      $preamble = \Drupal::token()->replace($preamble, [
+      $preamble = $this->token->replace($preamble, [
         'maestro' => [
           'task' => $task,
           'queueID' => $this->queueID,
@@ -195,7 +240,7 @@ class MaestroReviewTask extends PluginBase implements MaestroEngineTaskInterface
   protected function buildEntityLinks(array $review): array {
     $items = [];
     $link_attributes = !empty($review['new_tab']) ? ['target' => '_blank', 'rel' => 'noopener'] : [];
-    $entity_type_manager = \Drupal::entityTypeManager();
+    $entity_type_manager = $this->entityTypeManager;
 
     foreach ($review['identifiers'] ?? [] as $identifier) {
       if (empty($identifier['show']) || empty($identifier['unique_id'])) {
@@ -227,7 +272,7 @@ class MaestroReviewTask extends PluginBase implements MaestroEngineTaskInterface
       }
       $type_label = $entity->getEntityType()->getLabel();
       if ($entity instanceof ContentEntityInterface && $entity->getEntityType()->hasKey('bundle')) {
-        $bundle_info = \Drupal::service('entity_type.bundle.info')->getBundleInfo($entity_type_id);
+        $bundle_info = $this->entityTypeBundleInfo->getBundleInfo($entity_type_id);
         $type_label = $bundle_info[$entity->bundle()]['label'] ?? $type_label;
       }
 
@@ -265,11 +310,11 @@ class MaestroReviewTask extends PluginBase implements MaestroEngineTaskInterface
     }
     $queueID = intval($form_state->getValue('maestro_queue_id')) ?: $this->queueID;
     // MaestroInteractiveFormBase only calls this for the assigned user; checked again to be safe.
-    if (!MaestroEngine::canUserExecuteTask($queueID, \Drupal::currentUser()->id())) {
+    if (!MaestroEngine::canUserExecuteTask($queueID, $this->currentUser->id())) {
       return;
     }
 
-    MaestroEngine::completeTask($queueID, \Drupal::currentUser()->id());
+    MaestroEngine::completeTask($queueID, $this->currentUser->id());
     if ($button === 'review_reject') {
       // Same as the Content Type task's Reject: complete, then flag as cancelled.
       MaestroEngine::setTaskStatus($queueID, TASK_STATUS_CANCEL);
@@ -314,7 +359,7 @@ class MaestroReviewTask extends PluginBase implements MaestroEngineTaskInterface
       '#format' => $review['preamble']['format'] ?? filter_default_format(),
       '#rows' => 5,
     ];
-    if (\Drupal::moduleHandler()->moduleExists('token')) {
+    if ($this->moduleHandler->moduleExists('token')) {
       $form['review_token_tree'] = [
         '#theme' => 'token_tree_link',
         '#token_types' => ['maestro'],
@@ -376,7 +421,7 @@ class MaestroReviewTask extends PluginBase implements MaestroEngineTaskInterface
     foreach ($review['identifiers'] ?? [] as $identifier) {
       $saved[$identifier['unique_id']] = $identifier;
     }
-    $unique_ids = array_unique(array_merge(self::templateUniqueIds($templateMachineName), array_keys($saved)));
+    $unique_ids = array_unique(array_merge($this->templateUniqueIds($templateMachineName), array_keys($saved)));
 
     $form['review_identifiers'] = [
       '#type' => 'table',
@@ -432,7 +477,7 @@ class MaestroReviewTask extends PluginBase implements MaestroEngineTaskInterface
    * @return string[]
    *   The unique IDs, in the order found.
    */
-  public static function templateUniqueIds(?string $templateMachineName): array {
+  public function templateUniqueIds(?string $templateMachineName): array {
     $ids = [];
     $template = $templateMachineName ? MaestroEngine::getTemplate($templateMachineName) : NULL;
     foreach ($template->tasks ?? [] as $task) {
@@ -454,8 +499,8 @@ class MaestroReviewTask extends PluginBase implements MaestroEngineTaskInterface
     }
     // A webform whose "Spawn Maestro Workflow" handler starts this template
     // registers its submission as "submission".
-    if ($templateMachineName && \Drupal::moduleHandler()->moduleExists('webform')) {
-      foreach (\Drupal::entityTypeManager()->getStorage('webform')->loadMultiple() as $webform) {
+    if ($templateMachineName && $this->moduleHandler->moduleExists('webform')) {
+      foreach ($this->entityTypeManager->getStorage('webform')->loadMultiple() as $webform) {
         foreach ($webform->getHandlers() as $handler) {
           if ($handler->getPluginId() === 'maestro' && ($handler->getSetting('maestro_template') ?? '') === $templateMachineName) {
             $ids[] = 'submission';

@@ -10,8 +10,6 @@ use Drupal\maestro\MaestroProcessInterface;
 use Drupal\user\UserInterface;
 use Drupal\Core\Entity\EntityChangedTrait;
 
-// TODO: need the list builder for the Process Status entity.
-
 /**
  * Defines the MaestroProcessStatus entity.
  *
@@ -26,7 +24,7 @@ use Drupal\Core\Entity\EntityChangedTrait;
  *   label = @Translation("Maestro Process Status"),
  *   handlers = {
  *     "view_builder" = "Drupal\Core\Entity\EntityViewBuilder",
- *     "list_builder" = "Drupal\maestro\Entity\Controller\MaestroProcessStatusListBuilder",
+ *     "views_data" = "Drupal\views\EntityViewsData",
  *     "form" = {
  *     },
  *     "access" = "Drupal\maestro\MaestroProcessStatusAccessControlHandler",

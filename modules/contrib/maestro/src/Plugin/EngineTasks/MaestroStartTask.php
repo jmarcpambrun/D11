@@ -101,7 +101,7 @@ class MaestroStartTask extends PluginBase implements MaestroEngineTaskInterface 
    */
   public function getTaskEditForm(array $task, $templateMachineName) {
     $form = [
-      '#markup' => t('There is nothing to edit on a Start Task'),
+      '#markup' => $this->t('There is nothing to edit on a Start Task'),
     ];
     return $form;
   }

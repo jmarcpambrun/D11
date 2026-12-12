@@ -2,14 +2,19 @@
 
 namespace Drupal\maestro\Plugin\EngineTasks;
 
-use Drupal\maestro\Engine\Exception\MaestroSaveEntityException;
-use Drupal\Core\Url;
-use Drupal\Core\Plugin\PluginBase;
-use Drupal\maestro\MaestroEngineTaskInterface;
-use Drupal\maestro\Engine\MaestroEngine;
-use Drupal\maestro\MaestroTaskTrait;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Plugin\PluginBase;
+use Drupal\Core\Url;
+use Drupal\maestro\Engine\Exception\MaestroSaveEntityException;
+use Drupal\maestro\Engine\MaestroEngine;
 use Drupal\maestro\Form\MaestroExecuteInteractive;
+use Drupal\maestro\MaestroEngineTaskInterface;
+use Drupal\maestro\MaestroTaskTrait;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Maestro Spawn Sub Flow Task Plugin.
@@ -25,18 +30,55 @@ use Drupal\maestro\Form\MaestroExecuteInteractive;
  *   task_description = @Translation("The Maestro Engine's Spawn Sub Flow Task."),
  * )
  */
-class MaestroSpawnSubFlowTask extends PluginBase implements MaestroEngineTaskInterface {
+class MaestroSpawnSubFlowTask extends PluginBase implements MaestroEngineTaskInterface, ContainerFactoryPluginInterface {
 
   use MaestroTaskTrait;
 
   /**
-   * Constructor.
+   * Logger channel.
+   *
+   * @var \Drupal\Core\Logger\LoggerChannelInterface
    */
-  public function __construct($configuration = NULL) {
-    if (is_array($configuration)) {
-      $this->processID = $configuration[0];
-      $this->queueID = $configuration[1];
-    }
+  protected LoggerChannelInterface $logger;
+
+  /**
+   * Constructor.
+   *
+   * @param array $configuration
+   *   The process ID and queue ID, as passed by MaestroEngine::getPluginTask().
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
+   * @param \Drupal\Core\Logger\LoggerChannelFactoryInterface $logger_factory
+   *   The logger channel factory.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
+   */
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    LoggerChannelFactoryInterface $logger_factory,
+    protected EntityTypeManagerInterface $entityTypeManager,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->processID = $configuration[0] ?? 0;
+    $this->queueID = $configuration[1] ?? 0;
+    $this->logger = $logger_factory->get('maestro');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('logger.factory'),
+      $container->get('entity_type.manager'),
+    );
   }
 
   /**
@@ -117,7 +159,7 @@ class MaestroSpawnSubFlowTask extends PluginBase implements MaestroEngineTaskInt
         'variable_name' => 'maestro_parent_process_id',
         'variable_value' => $this->processID,
       ];
-      $new_var = \Drupal::entityTypeManager()->getStorage('maestro_process_variables')->create($values);
+      $new_var = $this->entityTypeManager->getStorage('maestro_process_variables')->create($values);
       $new_var->save();
       if (!$new_var->id()) {
         // Throw a maestro exception
@@ -134,7 +176,7 @@ class MaestroSpawnSubFlowTask extends PluginBase implements MaestroEngineTaskInt
             'variable_name' => 'maestro_parent_' . $machine_name,
             'variable_value' => $parent_value,
           ];
-          $new_var = \Drupal::entityTypeManager()->getStorage('maestro_process_variables')->create($values);
+          $new_var = $this->entityTypeManager->getStorage('maestro_process_variables')->create($values);
           $new_var->save();
           if (!$new_var->id()) {
             // Throw a maestro exception
@@ -148,7 +190,7 @@ class MaestroSpawnSubFlowTask extends PluginBase implements MaestroEngineTaskInt
 
     }
     else {
-      \Drupal::logger('maestro')->error('Unable to spawn sub process.  Process spawn returned an error.');
+      $this->logger->error('Unable to spawn sub process.  Process spawn returned an error.');
       return FALSE;
     }
 
@@ -159,7 +201,7 @@ class MaestroSpawnSubFlowTask extends PluginBase implements MaestroEngineTaskInt
    */
   public function getTaskEditForm(array $task, $templateMachineName) {
     $form = [
-      '#markup' => t('Spawn Sub Flow Edit'),
+      '#markup' => $this->t('Spawn Sub Flow Edit'),
     ];
 
     $maestro_templates = MaestroEngine::getTemplates();
@@ -325,7 +367,7 @@ class MaestroSpawnSubFlowTask extends PluginBase implements MaestroEngineTaskInt
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('This task requires a Maestro Template to be chosen.'),
+        'reason' => $this->t('This task requires a Maestro Template to be chosen.'),
       ];
     }
   }

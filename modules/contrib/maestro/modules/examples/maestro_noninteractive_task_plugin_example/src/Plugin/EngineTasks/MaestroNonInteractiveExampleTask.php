@@ -2,11 +2,13 @@
 
 namespace Drupal\maestro_noninteractive_task_plugin_example\Plugin\EngineTasks;
 
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginBase;
+use Drupal\maestro\Form\MaestroExecuteInteractive;
 use Drupal\maestro\MaestroEngineTaskInterface;
 use Drupal\maestro\MaestroTaskTrait;
-use Drupal\Core\Form\FormStateInterface;
-use Drupal\maestro\Form\MaestroExecuteInteractive;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Maestro Non Interactive Example Task Plugin.
@@ -22,7 +24,7 @@ use Drupal\maestro\Form\MaestroExecuteInteractive;
  *   task_description = @Translation("The Maestro Engine's Non Interactive Example task."),
  * )
  */
-class MaestroNonInteractiveExampleTask extends PluginBase implements MaestroEngineTaskInterface {
+class MaestroNonInteractiveExampleTask extends PluginBase implements MaestroEngineTaskInterface, ContainerFactoryPluginInterface {
 
   // Please see the \Drupal\maestro\MaestroTaskTrait for details on what's included.
   use MaestroTaskTrait;
@@ -31,16 +33,31 @@ class MaestroNonInteractiveExampleTask extends PluginBase implements MaestroEngi
    * Constructor.
    *
    * @param array $configuration
-   *   The incoming configuration information from the engine execution.
-   *   [0] - is the process ID
-   *   [1] - is the queue ID
-   *   The processID and queueID properties are defined in the MaestroTaskTrait.
+   *   The process ID and queue ID, as passed by MaestroEngine::getPluginTask().
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
    */
-  public function __construct(array $configuration = NULL) {
-    if (is_array($configuration)) {
-      $this->processID = $configuration[0];
-      $this->queueID = $configuration[1];
-    }
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->processID = $configuration[0] ?? 0;
+    $this->queueID = $configuration[1] ?? 0;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+    );
   }
 
   /**

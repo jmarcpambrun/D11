@@ -2,161 +2,24 @@
 
 /**
  * @file
- * Contains maestro_webform.module.
+ * Callbacks and helpers for the Maestro Webform module.
+ *
+ * Hook implementations live in \Drupal\maestro_webform\Hook.
  */
 
-use Drupal\webform\Entity\WebformSubmission;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\maestro\Engine\MaestroEngine;
+use Drupal\Core\Hook\Attribute\ProceduralHookScanStop;
 use Drupal\Core\Routing\TrustedRedirectResponse;
 use Drupal\Core\Url;
-use Drupal\Core\Render\BubbleableMetadata;
+use Drupal\maestro\Engine\MaestroEngine;
+use Drupal\webform\Entity\WebformSubmission;
 
 /**
- * Implements hook_help().
+ * Submit handler for webforms executed as a Maestro Webform task.
+ *
+ * Added by MaestroWebformFormHooks::formAlter().
  */
-function maestro_webform_help($route_name = '', ?RouteMatchInterface $route_match = NULL) {
-  switch ($route_name) {
-    // Main module help for the maestro_webform module.
-    case 'help.page.maestro_webform':
-      $output = '';
-      $output .= '<h3>' . t('About') . '</h3>';
-      $output .= '<p>' . t('Maestro Webform Module') . '</p>';
-      return $output;
-
-    default:
-  }
-}
-
-/**
- * Implements hook_theme().
- */
-function maestro_webform_theme() {
-  return [
-    'webform_handler_maestro_summary' => [
-      'variables' => ['settings' => NULL, 'handler' => [], 'status' => NULL],
-    ],
-  ];
-}
-
-/**
- * Implements hook_form_alter().
- */
-function maestro_webform_form_alter(&$form, FormStateInterface $form_state, $form_id) {
-  $config = \Drupal::config('maestro.settings');
-  $queueID = intval(\Drupal::request()->query->get('queueid', 0));
-  $isMaestro = intval(\Drupal::request()->query->get('maestro', 0));
-  $tokenValue = '';
-  $tokenQueueID = FALSE;
-  $taskStatus = NULL;
-  $processStatus = NULL;
-  $this_task = NULL;
-  //If we are using a sitewide token in our task URL, try to detect it.
-  $sitewideToken = $config->get('maestro_sitewide_token');
-  if($sitewideToken != '') {
-    //see if the token exists in the URL
-    $tokenValue = \Drupal::request()->query->get($sitewideToken, '');
-    $tokenValue = \Drupal\Component\Utility\Html::escape($tokenValue);
-    if($tokenValue != '') {
-      $tokenQueueID = MaestroEngine::getQueueIdFromToken($tokenValue);
-      $queueRecord = NULL;
-      if($tokenQueueID) {
-        $queueRecord = MaestroEngine::getQueueEntryById($tokenQueueID);
-      }
-      if($queueRecord) {
-        $processRecord = MaestroEngine::getProcessEntryById($queueRecord->process_id->getString());
-        if($processRecord) {
-          $taskStatus = intval($queueRecord->status->getString());
-          $processStatus = intval($processRecord->complete->getString());
-        }
-      }
-      // This should be a valid token on an open task
-      if($tokenQueueID !== FALSE && $taskStatus === 0 && $processStatus === 0) { 
-        // Since we have a token, we can transpose those values to out QueueID variable
-        $queueID = $tokenQueueID;
-        $isMaestro = 1;
-      }
-      else {
-        // Just to be sure, deny access if someone is trying to reuse this token
-        throw new \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException();
-      }
-    }
-  }
-
-  // Both these keys need to exist populated by the Query String or token
-  if ($isMaestro && $queueID) {
-    // Just because we have some of the right values, we will check if this is even a valid task 
-    $queueRecord = MaestroEngine::getQueueEntryById($queueID);
-    if($queueRecord) {
-      $processRecord = MaestroEngine::getProcessEntryById($queueRecord->process_id->getString());
-      if($processRecord) {
-        $taskStatus = intval($queueRecord->status->getString());
-        $processStatus = intval($processRecord->complete->getString());
-      }
-    }
-    if($taskStatus !== 0 || $processStatus !== 0 || !MaestroEngine::canUserExecuteTask($queueID, \Drupal::currentUser()->id())) { 
-      // Redirect to access denied
-      throw new \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException();
-    }
-
-    $templateTask = MaestroEngine::getTemplateTaskByQueueID($queueID);
-    // We only care about Maestro Webform tasks.
-    // We check this by determining if the current task is the MaestroWebformTask or any inherited version
-    if ($templateTask) {
-      $this_task = MaestroEngine::getPluginTask($templateTask['tasktype']);
-    }
-    if ($templateTask && $this_task instanceof \Drupal\maestro_webform\Plugin\EngineTasks\MaestroWebformTask) {
-      $storage = $form_state->getStorage();
-      if ($storage && array_key_exists('form_display', $storage)) {
-        $webformTypes = \Drupal::entityTypeManager()->getStorage('node_type')->loadMultiple();
-        $thisForm = $storage['form_display']->get('bundle');
-        $targetEntityType = $storage['form_display']->get('targetEntityType');
-        if ($isMaestro == 1 &&
-            $targetEntityType == 'webform_submission' &&
-            $templateTask['data']['webform_machine_name'] == $thisForm) {
-          // We now know this is a webform submission.  We are going to add in our own form fields here.
-          $form['maestro'] = [
-            '#tree' => TRUE,
-          ];
-
-          $form['maestro']['type'] = [
-            '#type' => 'hidden',
-            '#default_value' => $thisForm,
-            '#required' => TRUE,
-          ];
-
-          $form['maestro']['queue_id'] = [
-            '#type' => 'hidden',
-            '#default_value' => $queueID,
-            '#required' => TRUE,
-          ];
-
-          $form['maestro']['process_id'] = [
-            '#type' => 'hidden',
-            '#default_value' => MaestroEngine::getProcessIdFromQueueId($queueID),
-            '#required' => TRUE,
-          ];
-
-          if($tokenValue != '' && $sitewideToken != '') {
-            $form['maestro'][$sitewideToken] = [
-              '#type' => 'hidden',
-              '#default_value' => $tokenValue,
-              '#required' => TRUE,
-            ];
-          }
-
-          $form['actions']['submit']['#submit'][] = 'maestro_webform_webform_type_task_submit';
-
-        }
-      }
-    }
-  }
-}
-
-/**
- * Implements hook_webform_type_task_submit().
- */
+#[ProceduralHookScanStop]
 function maestro_webform_webform_type_task_submit(&$form, FormStateInterface $form_state) {
   $config = \Drupal::config('maestro.settings');
   // We have hooked into the webform submission by explicitly telling the webform to execute
@@ -229,147 +92,6 @@ function maestro_webform_webform_type_task_submit(&$form, FormStateInterface $fo
   else {
     // can't bind to a template.  Throw an error?
   }
-}
-
-/**
- * Implements hook_local_tasks_alter().
- */
-function maestro_webform_menu_local_tasks_alter(&$data, $route_name) {
-  // If we're viewing/editing a node AND we have a maestro and queueid query parameter.
-  $queueID = intval(\Drupal::request()->query->get('queueid', 0));
-  $isMaestro = intval(\Drupal::request()->query->get('maestro', 0));
-
-  if (($route_name == 'entity.webform_submission.edit_form' || $route_name == 'entity.webform_submission.canonical') && ($isMaestro > 0 || $queueID > 0)) {
-
-    $oldUrl = $data['tabs'][0]['entity.webform_submission.edit_form']['#link']['url'];
-    $oldRouteParameters = $oldUrl->getRouteParameters();
-
-    $oldurl = $data['tabs'][0]['entity.webform_submission.edit_form']['#link']['url'];
-    $oldRouteParms = $oldurl->getRouteParameters();
-    $url = Url::fromRoute('entity.webform_submission.edit_form', $oldRouteParameters, ['query' => ['maestro' => 1, 'queueid' => $queueID]]);
-    $data['tabs'][0]['entity.webform_submission.edit_form']['#link']['url'] = $url;
-
-    $oldurl = $data['tabs'][0]['entity.webform_submission.canonical']['#link']['url'];
-    $oldRouteParms = $oldurl->getRouteParameters();
-    $url = Url::fromRoute('entity.webform_submission.canonical', $oldRouteParameters, ['query' => ['maestro' => 1, 'queueid' => $queueID]]);
-    $data['tabs'][0]['entity.webform_submission.canonical']['#link']['url'] = $url;
-  }
-}
-
-/**
- * Implements hook_token_info().
- *
- * Declares the 'maestro-webform' token type a global type with no 'needs-data'
- * requirement so it appears in the Webform element editor token browser.
- *
- * Tokens resolve entity identifier field values by reading the Maestro sitewide
- * token from the current request URL, so no $data context is needed at render time.
- *
- * Token format: [maestro-webform:entity-field:unique_id:field_name]
- *   entity-field fixed token name (literal, always present)
- *   unique_id    the Entity Identifier machine name configured on the Maestro task
- *   field_name   the node field machine name or webform submission element key
- */
-function maestro_webform_token_info() {
-  $type = [
-    'name' => t('Maestro (Webform task)'),
-    'description' => t('Tokens resolved from Maestro entity identifiers when a webform is rendered via a Maestro task URL. These tokens read the sitewide Maestro token from the URL query string � no extra context required. Use format: [maestro-webform:entity-field:unique_id:field_name].'),
-    // No 'needs-data' context is derived from the request URL at runtime.
-  ];
-
-  $tokens['entity-field'] = [
-    'name' => t('Entity Identifier field value'),
-    'description' => t('Returns a field value from the entity tracked by a Maestro entity identifier. Format: [maestro-webform:entity-field:unique_id:field_name] � replace unique_id with the identifier machine name configured on the Maestro task, and field_name with the node field or webform element key (e.g. title, field_first_name). Example: [maestro-webform:entity-field:new_article:title].'),
-    'dynamic' => TRUE,
-  ];
-
-  return [
-    'types' => ['maestro-webform' => $type],
-    'tokens' => ['maestro-webform' => $tokens],
-  ];
-}
-
-/**
- * Implements hook_tokens().
- *
- * Resolves 'maestro-webform' tokens and, as a fallback, the legacy
- * 'maestro:entity-identifier:unique_id:field_name' format (which still works in
- * notification context via core maestro.module but is also handled here for the
- * webform task URL context when $data['maestro'] is absent).
- *
- * In both cases the queue/process context is derived from the Maestro sitewide
- * token query parameter on the current request URL.
- */
-function maestro_webform_tokens($type, $tokens, array $data, array $options, BubbleableMetadata $bubbleable_metadata) {
-  $replacements = [];
-
-  $handles_maestro_webform = ($type === 'maestro-webform');
-  // Also handle the 'maestro' type when core maestro.module has no context set.
-  $handles_maestro_fallback = ($type === 'maestro' && empty($data['maestro']));
-
-  if (!$handles_maestro_webform && !$handles_maestro_fallback) {
-    return $replacements;
-  }
-
-  $config = \Drupal::config('maestro.settings');
-  $sitewideToken = $config->get('maestro_sitewide_token');
-  if (empty($sitewideToken)) {
-    return $replacements;
-  }
-
-  $tokenValue = \Drupal::request()->query->get($sitewideToken, '');
-  if (empty($tokenValue)) {
-    return $replacements;
-  }
-
-  // Vary cache per unique maestro task URL so each task's entity values are
-  // rendered and cached independently.
-  $bubbleable_metadata->addCacheContexts(['url.query_args:' . $sitewideToken]);
-
-  $queueID = MaestroEngine::getQueueIdFromToken($tokenValue);
-  if (!$queueID) {
-    return $replacements;
-  }
-
-  $processID = MaestroEngine::getProcessIdFromQueueId($queueID);
-  if (!$processID) {
-    return $replacements;
-  }
-
-  foreach ($tokens as $name => $original) {
-    $parts = explode(':', $name);
-
-    if ($handles_maestro_webform) {
-      // Primary format shown in the token browser:
-      //   [maestro-webform:entity-field:unique_id:field_name]
-      //   parts[0]=entity-field  parts[1]=unique_id  parts[2]=field_name
-      if (count($parts) === 3 && $parts[0] === 'entity-field') {
-        $value = _maestro_webform_resolve_entity_field($processID, $parts[1], $parts[2]);
-        if ($value !== NULL) {
-          $replacements[$original] = $value;
-        }
-      }
-      // Short-hand (typed directly, not via browser):
-      //   [maestro-webform:unique_id:field_name]
-      elseif (count($parts) === 2 && $parts[0] !== 'entity-field') {
-        $value = _maestro_webform_resolve_entity_field($processID, $parts[0], $parts[1]);
-        if ($value !== NULL) {
-          $replacements[$original] = $value;
-        }
-      }
-    }
-    elseif ($handles_maestro_fallback) {
-      // Legacy fallback: [maestro:entity-identifier:unique_id:field_name]
-      if (count($parts) === 3 && $parts[0] === 'entity-identifier') {
-        $value = _maestro_webform_resolve_entity_field($processID, $parts[1], $parts[2]);
-        if ($value !== NULL) {
-          $replacements[$original] = $value;
-        }
-      }
-    }
-  }
-
-  return $replacements;
 }
 
 /**

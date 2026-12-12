@@ -123,4 +123,36 @@ final class AndTaskRegenerationTest extends KernelTestBase {
     self::assertTrue((bool) $process->complete->value);
   }
 
+  /**
+   * An AND that has already fired is created and fires again after a loop.
+   *
+   * The andtask_loop_back template splits into two branches joined by an
+   * AND, then loops back above the split once. The loop back regenerates the
+   * first pass, and on the second pass the AND has to be created anew and
+   * count only the second pass's branches, or the process never reaches its
+   * end.
+   */
+  public function testAndTaskReArmsAfterLoopBack(): void {
+    $process_id = $this->maestroEngine->newProcess('andtask_loop_back');
+
+    // Run the orchestrator until the process completes; the template needs
+    // well under this many passes.
+    for ($pass = 0; $pass < 30; $pass++) {
+      $this->maestroEngine->cleanQueue();
+      if (MaestroEngine::getProcessEntryById($process_id)->complete->value) {
+        break;
+      }
+    }
+
+    self::assertEquals('2', MaestroEngine::getProcessVariable('loop-count', $process_id), 'The flow looped back once.');
+
+    $joins = array_filter(MaestroQueue::loadMultiple(), fn(MaestroQueue $task) => $task->task_id->value === 'join');
+    self::assertCount(2, $joins, 'The AND was created on each pass.');
+    foreach ($joins as $join) {
+      self::assertEquals(TASK_STATUS_SUCCESS, $join->status->value, 'The AND fired on each pass.');
+    }
+
+    self::assertTrue((bool) MaestroEngine::getProcessEntryById($process_id)->complete->value, 'The process reached its end.');
+  }
+
 }

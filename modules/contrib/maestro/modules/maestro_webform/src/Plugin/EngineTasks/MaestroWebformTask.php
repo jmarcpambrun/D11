@@ -2,21 +2,27 @@
 
 namespace Drupal\maestro_webform\Plugin\EngineTasks;
 
-use Drupal\node\Entity\NodeType;
-use Drupal\webform\Controller\WebformSubmissionViewController;
-use Drupal\Core\Url;
-use Drupal\webform\Entity\WebformSubmission;
-use Drupal\Core\Plugin\PluginBase;
-use Drupal\maestro\MaestroEngineTaskInterface;
-use Drupal\maestro\MaestroTaskTrait;
-use Drupal\Core\Form\FormStateInterface;
-use Drupal\maestro\Engine\MaestroEngine;
-use Drupal\maestro\Form\MaestroExecuteInteractive;
-use Symfony\Component\HttpFoundation\RedirectResponse;
-use Drupal\webform\Entity\Webform;
 use Drupal\Core\Ajax\AjaxResponse;
 use Drupal\Core\Ajax\ReplaceCommand;
+use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\DependencyInjection\ClassResolverInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Extension\ModuleHandlerInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Plugin\PluginBase;
+use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Routing\TrustedRedirectResponse;
+use Drupal\Core\Session\AccountProxyInterface;
+use Drupal\Core\Url;
+use Drupal\maestro\Engine\MaestroEngine;
+use Drupal\maestro\Form\MaestroExecuteInteractive;
+use Drupal\maestro\MaestroEngineTaskInterface;
+use Drupal\maestro\MaestroTaskTrait;
+use Drupal\webform\Controller\WebformSubmissionViewController;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
  * Maestro Webform Task Plugin.
@@ -26,7 +32,7 @@ use Drupal\Core\Routing\TrustedRedirectResponse;
  *   task_description = @Translation("The Maestro Engine's Interactive Webform task."),
  * )
  */
-class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterface {
+class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterface, ContainerFactoryPluginInterface {
 
   // Please see the \Drupal\maestro\MaestroTaskTrait for details on what's included.
   use MaestroTaskTrait;
@@ -34,17 +40,61 @@ class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterfac
   /**
    * Constructor.
    *
-   * @param array|null $configuration
-   *   The incoming configuration information from the engine execution.
-   *   [0] - is the process ID
-   *   [1] - is the queue ID
-   *   The processID and queueID properties are defined in the MaestroTaskTrait.
+   * @param array $configuration
+   *   The process ID and queue ID, as passed by MaestroEngine::getPluginTask().
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
+   * @param \Drupal\Core\Extension\ModuleHandlerInterface $moduleHandler
+   *   The module handler.
+   * @param \Drupal\Core\Session\AccountProxyInterface $currentUser
+   *   The current user.
+   * @param \Drupal\Core\Config\ConfigFactoryInterface $configFactory
+   *   The config factory.
+   * @param \Drupal\Core\Messenger\MessengerInterface $messenger
+   *   The messenger.
+   * @param \Drupal\Core\Render\RendererInterface $renderer
+   *   The renderer.
+   * @param \Drupal\Core\DependencyInjection\ClassResolverInterface $classResolver
+   *   The class resolver.
    */
-  public function __construct(?array $configuration = NULL) {
-    if (is_array($configuration)) {
-      $this->processID = $configuration[0];
-      $this->queueID = $configuration[1];
-    }
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    protected EntityTypeManagerInterface $entityTypeManager,
+    protected ModuleHandlerInterface $moduleHandler,
+    protected AccountProxyInterface $currentUser,
+    protected ConfigFactoryInterface $configFactory,
+    MessengerInterface $messenger,
+    protected RendererInterface $renderer,
+    protected ClassResolverInterface $classResolver,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->processID = $configuration[0] ?? 0;
+    $this->queueID = $configuration[1] ?? 0;
+    $this->setMessenger($messenger);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('entity_type.manager'),
+      $container->get('module_handler'),
+      $container->get('current_user'),
+      $container->get('config.factory'),
+      $container->get('messenger'),
+      $container->get('renderer'),
+      $container->get('class_resolver'),
+    );
   }
 
   /**
@@ -99,7 +149,7 @@ class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterfac
      * Setting our run_once flag so that the engine doesn't have to keep trying to process this task.
      */
 
-    $queueRecord = \Drupal::entityTypeManager()->getStorage('maestro_queue')->load($this->queueID);
+    $queueRecord = $this->entityTypeManager->getStorage('maestro_queue')->load($this->queueID);
     $queueRecord->set('run_once', 1);
     $queueRecord->save();
     return TRUE;
@@ -112,8 +162,8 @@ class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterfac
     /*
      * This will be our base form for displaying the webform submission to the end user through the task console.
      */
-    $webform_config = \Drupal::config('webform.settings');
-    $maestro_config = \Drupal::config('maestro.settings');
+    $webform_config = $this->configFactory->get('webform.settings');
+    $maestro_config = $this->configFactory->get('maestro.settings');
     $form['#title'] = $this->t('Submission Review');
 
     // Load the task's configuration so that we can determine which webform and unique identifier this
@@ -160,7 +210,7 @@ class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterfac
     $sid = MaestroEngine::getEntityIdentiferByUniqueID($this->processID, $taskUniqueSubmissionId);
     $webform_submission = NULL;
     if ($sid) {
-      $webform_submission = WebformSubmission::load($sid);
+      $webform_submission = $this->entityTypeManager->getStorage('webform_submission')->load($sid);
     }
     if ($webform_submission) {
       // We have a submission.  Let's now see if we should be showing the edit page.
@@ -192,8 +242,7 @@ class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterfac
         return $response;
       }
       else {
-        $container = \Drupal::getContainer();
-        $webformSubmissionViewController = WebformSubmissionViewController::create($container);
+        $webformSubmissionViewController = $this->classResolver->getInstanceFromDefinition(WebformSubmissionViewController::class);
         $webform_build_view = $webformSubmissionViewController->view($webform_submission, 'table', $langcode = NULL);
 
         $form['submission_information'] = $webform_build_view['information'];
@@ -207,7 +256,7 @@ class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterfac
     else {
       // Not able to retrieve the webform submission.
       if ($sid !== FALSE && $sid !== NULL) {
-        \Drupal::messenger()->addError(t('The submission attached to this workflow was unable to be fetched.'));
+        $this->messenger()->addError($this->t('The submission attached to this workflow was unable to be fetched.'));
         $form['status_messages'] = [
           '#type' => 'status_messages',
           '#weight' => -15,
@@ -253,7 +302,7 @@ class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterfac
     $form['#attached']['library'][] = 'maestro_webform/maestro-webform-css';
 
     // Does the developer/admin wish to attach any custom form elements?  Let them do so here:
-    \Drupal::moduleHandler()->invokeAll('maestro_webform_submission_form',
+    $this->moduleHandler->invokeAll('maestro_webform_submission_form',
         [$this->queueID, &$form, &$this]);
 
     return $form;
@@ -269,15 +318,15 @@ class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterfac
     $triggeringElement = $form_state->getTriggeringElement();
     $templateTask = MaestroEngine::getTemplateTaskByQueueID($queueID);
     if (strstr($triggeringElement['#id'], 'edit-submit') !== FALSE && $queueID > 0) {
-      MaestroEngine::completeTask($queueID, \Drupal::currentUser()->id());
+      MaestroEngine::completeTask($queueID, $this->currentUser->id());
     }
     else {
       // Complete the task, but we'll also flag it as TASK_STATUS_CANCEL
       // Let the devs manage the submission as well:
-      \Drupal::moduleHandler()->invokeAll('maestro_webform_submission_set_cancel_completion_status',
+      $this->moduleHandler->invokeAll('maestro_webform_submission_set_cancel_completion_status',
           [$queueID, &$form, &$form_state, $triggeringElement, &$completeTask]);
       if ($completeTask) {
-        MaestroEngine::completeTask($queueID, \Drupal::currentUser()->id());
+        MaestroEngine::completeTask($queueID, $this->currentUser->id());
         MaestroEngine::setTaskStatus($queueID, TASK_STATUS_CANCEL);
       }
     }
@@ -293,7 +342,7 @@ class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterfac
     }
 
     // Let the devs manage the submission as well:
-    \Drupal::moduleHandler()->invokeAll('maestro_webform_submission_form_submit',
+    $this->moduleHandler->invokeAll('maestro_webform_submission_form_submit',
         [$queueID, &$form, &$form_state, $triggeringElement]);
 
   }
@@ -303,7 +352,7 @@ class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterfac
    */
   public function getTaskEditForm(array $task, $templateMachineName) {
     // let's get all the webforms established in the system.
-    $webforms = Webform::loadMultiple();
+    $webforms = $this->entityTypeManager->getStorage('webform')->loadMultiple();
     // $webforms is an array where the keys are the machine names of the webform and values are the webform entity.
     // the $webform[$key]->title is the human readable name.
     $webform_options = ['' => $this->t('Please Choose')];
@@ -325,7 +374,7 @@ class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterfac
         'wrapper' => 'attached-nodes',
         'progress' => [
           'type' => 'throbber',
-          'message' => t('Fetching Nodes Attached...'),
+          'message' => $this->t('Fetching Nodes Attached...'),
         ],
       ],
     ];
@@ -442,7 +491,7 @@ class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterfac
       '#suffix' => '</div>',
     ];
 
-    $renderer = \Drupal::service('renderer');
+    $renderer = $this->renderer;
     $response = new AjaxResponse();
     $response->addCommand(new ReplaceCommand('#attached-nodes', $renderer->render($elem)));
     return $response;
@@ -498,8 +547,8 @@ class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterfac
   protected function _getAttachedNodeOptions($webform_machine_name) {
     $options = [];
     if ($webform_machine_name != '') {
-      $field_configs = \Drupal::entityTypeManager()->getStorage('field_config')->loadByProperties(['entity_type' => 'node']);
-      $node_types = NodeType::loadMultiple();
+      $field_configs = $this->entityTypeManager->getStorage('field_config')->loadByProperties(['entity_type' => 'node']);
+      $node_types = $this->entityTypeManager->getStorage('node_type')->loadMultiple();
       $ntypes = [];
       $fnames = [];
 
@@ -513,7 +562,7 @@ class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterfac
         }
       }
       if (count($fnames) > 0) {
-        $query = \Drupal::entityTypeManager()->getStorage('node')->getQuery();
+        $query = $this->entityTypeManager->getStorage('node')->getQuery();
         $or = $query->orConditionGroup();
         foreach ($fnames as $field_name) {
           $or->condition($field_name . '.target_id', $webform_machine_name);
@@ -522,7 +571,7 @@ class MaestroWebformTask extends PluginBase implements MaestroEngineTaskInterfac
         $query->accessCheck(FALSE);
         $result = $query->execute();
         // The result are now node IDs we can use to add to the options.
-        $entities = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($result);
+        $entities = $this->entityTypeManager->getStorage('node')->loadMultiple($result);
 
         foreach ($entities as $id => $node) {
           $options['node/' . $id] = $node->label();

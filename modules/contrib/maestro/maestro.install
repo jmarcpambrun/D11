@@ -140,7 +140,7 @@ function maestro_update_8004() {
   if (\Drupal::moduleHandler()->moduleExists('views') && !View::load('maestro_completed_tasks')) {
     $config_path = \Drupal::service('extension.list.module')->getPath('maestro') . '/config/install/views.view.maestro_completed_tasks.yml';
     $data = Yaml::parse(file_get_contents($config_path));
-    \Drupal::configFactory()->getEditable('views.view.maestro_completed_tasks')->setData($data)->save(TRUE);
+    \Drupal::configFactory()->getEditable('views.view.maestro_completed_tasks')->setData($data)->save();
     $message = 'The new Maestro Completed Tasks view has been created.';
   }
   else {
@@ -157,7 +157,7 @@ function maestro_update_8005() {
   if (\Drupal::moduleHandler()->moduleExists('views') && !View::load('maestro_entity_identifiers')) {
     $config_path = \Drupal::service('extension.list.module')->getPath('maestro') . '/config/install/views.view.maestro_entity_identifiers.yml';
     $data = Yaml::parse(file_get_contents($config_path));
-    \Drupal::configFactory()->getEditable('views.view.maestro_entity_identifiers')->setData($data)->save(TRUE);
+    \Drupal::configFactory()->getEditable('views.view.maestro_entity_identifiers')->setData($data)->save();
     $message = 'The new Maestro Entity Identifiers view for the Task Console has been created.';
   }
   else {
@@ -237,7 +237,7 @@ function maestro_update_8009() {
 
   $config = \Drupal::configFactory()->getEditable('maestro.maestro_queue.token');
   $config->set('settings.max_length', 100);
-  $config->save(TRUE);
+  $config->save();
 
   $field_storage =  FieldStorageConfig::loadByName('maestro_queue', 'token');
   if($field_storage) {
@@ -420,7 +420,7 @@ function maestro_update_10005() {
 
   $config = \Drupal::configFactory()->getEditable('maestro.maestro_process_variables.variable_value');
   $config->set('settings.max_length', 10000);
-  $config->save(TRUE);
+  $config->save();
 
   $field_storage =  FieldStorageConfig::loadByName('maestro_process_variables', 'variable_value');
   if($field_storage) {
@@ -612,7 +612,7 @@ function maestro_update_10010() {
       }
     }
     if ($changed) {
-      $config->save(TRUE);
+      $config->save();
     }
   }
 
@@ -639,7 +639,7 @@ function maestro_update_10010() {
       }
     }
     if ($changed) {
-      $config->save(TRUE);
+      $config->save();
     }
   }
   return t('Updated the existing Maestro workflow Views for the modern UI.');
@@ -674,7 +674,7 @@ function maestro_update_10011() {
       $changed = TRUE;
     }
     if ($changed) {
-      $config->save(TRUE);
+      $config->save();
     }
   }
   return t('Placed Task Name before Process Name in the Maestro task report filters.');
@@ -717,7 +717,7 @@ function maestro_update_10012() {
     ->set($path . '.style', $style)
     ->set($path . '.defaults.sorts', FALSE)
     ->set($path . '.sorts', $sorts)
-    ->save(TRUE);
+    ->save();
   return t('Outstanding Tasks now uses a clickable Queue ID header with descending order by default.');
 }
 
@@ -760,7 +760,7 @@ function maestro_update_10013() {
     }
     $config->set($path . '.style', $style);
   }
-  $config->save(TRUE);
+  $config->save();
   return t('Enabled column-header sorting in the All Flows report.');
 }
 
@@ -796,7 +796,7 @@ function maestro_update_10014() {
     }
     $config->set($path . '.style', $style);
   }
-  $config->save(TRUE);
+  $config->save();
   return t('Enabled Task ID, Task, Process Name, and Created header sorting in the Views-based task console.');
 }
 
@@ -831,7 +831,7 @@ function maestro_update_10015() {
   }
   $config->set($path . '.defaults.style', FALSE)
     ->set($path . '.style', $style)
-    ->save(TRUE);
+    ->save();
   return t('Enabled Task, Process Name, Task Assigned, and Process Started header sorting in Outstanding Tasks.');
 }
 
@@ -870,7 +870,7 @@ function maestro_update_10016() {
     }
     $config->set($path . '.defaults.style', FALSE)->set($path . '.style', $style);
   }
-  $config->save(TRUE);
+  $config->save();
   return t('Enabled Class Name, Machine Name, Created, and Started Time header sorting in All Active Tasks.');
 }
 
@@ -896,7 +896,7 @@ function maestro_update_10017() {
           ->set($path . '.use_ajax', TRUE);
       }
     }
-    $config->save(TRUE);
+    $config->save();
   }
   return t('Enabled AJAX for Maestro report sorting, filtering, and paging.');
 }
@@ -931,4 +931,16 @@ function maestro_update_10019() {
     ]);
   $manager->installFieldStorageDefinition('stage_status', 'maestro_process_status', 'maestro', $storage_definition);
   return t('Added the stage status field to maestro_process_status.');
+}
+
+/**
+ * Update 10020 - Rebuild the container for new task plugin manager arguments.
+ */
+function maestro_update_10020() {
+  // Intentionally empty. Running any update makes Drupal flush all caches
+  // afterwards, which rebuilds the service container so that
+  // plugin.manager.maestro_tasks receives the entity type manager it now
+  // requires. Without the rebuild, a cached container would construct the
+  // manager with too few arguments.
+  return t('Rebuilt the service container for the Maestro task plugin manager.');
 }

@@ -5,34 +5,12 @@
  * You need this if you want to simply use MaestroEngine in code calls as we do.
  */
 
+use Drupal\Core\Hook\Attribute\ProceduralHookScanStop;
 use Drupal\maestro\Engine\MaestroEngine;
 
-/**
- * Implements hook_maestro_batch_handlers().
- *
- * Array of function names and help text that will be displayed
- * in the edit task form under the handler field.
- */
-function maestro_utilities_maestro_batch_handlers() {
-  return [
-    'maestro_dummy_batch_function' => t('Dummy Batch Function. Does nothing. Simulates NOOP.'),
-    'maestro_set_process_name' => t('Set a Maestro Process Name to the value stored in the "process_name" variable.'),
-  ];
-}
-
-/**
- * Implements hook_maestro_interactive_handlers().
- *
- * Array of function names and help text that will be displayed
- * in the edit task form under the handler field.
- */
-function maestro_utilities_maestro_interactive_handlers() {
-  return [
-    'maestro_accept_only_form' => t('Simple review task with a single Complete action button.'),
-    'maestro_show_message_form' => t('Requires a process variable called message'),
-    'maestro_show_test_message_form' => t('Simple test interactive task that shows the task title as the message.'),
-  ];
-}
+// Hook implementations live in \Drupal\maestro_utilities\Hook. The functions
+// below are interactive and batch handlers that Maestro templates store and
+// call by name, so they must remain global functions.
 
 /**
  * This is the Maestro Interactive Accept Only form.  This shows off how the interactive function task can fetch form elements
@@ -46,6 +24,7 @@ function maestro_utilities_maestro_interactive_handlers() {
  * @param int $queueID
  *   The ID of the queue task ID you are executing.
  */
+#[ProceduralHookScanStop]
 function maestro_accept_only_form(array &$form, $queueID = 0, $obj = NULL) {
   $form['queueID'] = [
     '#type' => 'hidden',

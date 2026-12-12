@@ -2,15 +2,17 @@
 
 /**
  * @file
- * Hooks for the Maestro Trace Archive module.
+ * Snapshot and pruning helpers for the Maestro Trace Archive module.
+ *
+ * Hook implementations live in \Drupal\maestro_trace_archive\Hook.
  */
 
-use Drupal\maestro\Engine\MaestroEngine;
-use Drupal\maestro_trace_archive\Entity\MaestroTraceSnapshot;
 use Drupal\Core\Cache\Cache;
-use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\RevisionableInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Hook\Attribute\ProceduralHookScanStop;
+use Drupal\maestro\Engine\MaestroEngine;
+use Drupal\maestro_trace_archive\Entity\MaestroTraceSnapshot;
 
 /**
  * Number of snapshots deleted per chunk when pruning.
@@ -26,6 +28,7 @@ const MAESTRO_TRACE_ARCHIVE_PRUNE_MAX_PER_RUN = 25000;
 /**
  * Returns the units the prune age can be expressed in.
  */
+#[ProceduralHookScanStop]
 function _maestro_trace_archive_prune_units() {
   return [
     'hours' => t('Hours'),
@@ -36,45 +39,6 @@ function _maestro_trace_archive_prune_units() {
 }
 
 /**
- * Implements hook_form_FORM_ID_alter() for the main Maestro settings form.
- */
-function maestro_trace_archive_form_maestro_admin_settings_alter(&$form, FormStateInterface $form_state, $form_id) {
-  $config = \Drupal::config('maestro_trace_archive.settings');
-
-  $form['maestro_trace_archive'] = [
-    '#type' => 'details',
-    '#title' => t('Maestro Trace Archive'),
-    '#open' => TRUE,
-    '#description' => t('Trace snapshots are captured before and after every task executes and can grow the database quickly. Snapshots older than the age below are deleted on cron. Set the number to 0 to keep snapshots forever. <b>Trace snapshots can consume a great deal of database space if kept for long periods of time!</b>'),
-  ];
-
-  $form['maestro_trace_archive']['container'] = [
-    '#type' => 'container',
-    '#attributes' => ['class' => ['container-inline']],
-  ];
-
-  $form['maestro_trace_archive']['container']['maestro_trace_archive_prune_age_value'] = [
-    '#type' => 'number',
-    '#title' => t('Delete trace snapshots older than'),
-    '#min' => 0,
-    '#step' => 1,
-    '#size' => 5,
-    '#default_value' => $config->get('prune_age_value') ?? 1,
-    '#required' => TRUE,
-  ];
-
-  $form['maestro_trace_archive']['container']['maestro_trace_archive_prune_age_unit'] = [
-    '#type' => 'select',
-    '#title' => t('Unit'),
-    '#title_display' => 'invisible',
-    '#options' => _maestro_trace_archive_prune_units(),
-    '#default_value' => $config->get('prune_age_unit') ?? 'weeks',
-  ];
-
-  $form['#submit'][] = '_maestro_trace_archive_settings_submit';
-}
-
-/**
  * Submit handler that saves the trace archive pruning settings.
  */
 function _maestro_trace_archive_settings_submit(&$form, FormStateInterface $form_state) {
@@ -82,23 +46,6 @@ function _maestro_trace_archive_settings_submit(&$form, FormStateInterface $form
     ->set('prune_age_value', (int) $form_state->getValue('maestro_trace_archive_prune_age_value'))
     ->set('prune_age_unit', $form_state->getValue('maestro_trace_archive_prune_age_unit'))
     ->save();
-}
-
-/**
- * Implements hook_cron().
- */
-function maestro_trace_archive_cron() {
-  $deleted = _maestro_trace_archive_prune();
-  if ($deleted) {
-    \Drupal::logger('maestro_trace_archive')->info('Pruned @count trace snapshots.', ['@count' => $deleted]);
-  }
-}
-
-/**
- * Implements hook_ENTITY_TYPE_delete() for maestro_process.
- */
-function maestro_trace_archive_maestro_process_delete(EntityInterface $entity) {
-  _maestro_trace_archive_delete_process_snapshots($entity->id());
 }
 
 /**
@@ -181,20 +128,6 @@ function _maestro_trace_archive_delete_chunk($field, $value, $operator) {
   Cache::invalidateTags($tags);
 
   return count($ids);
-}
-
-/**
- * Implements hook_maestro_pre_task_execute().
- */
-function maestro_trace_archive_maestro_pre_task_execute($queueID, $processID, $taskID) {
-  _maestro_trace_archive_take_snapshot($queueID, $processID, $taskID, 'before');
-}
-
-/**
- * Implements hook_maestro_post_task_execute().
- */
-function maestro_trace_archive_maestro_post_task_execute($queueID, $processID, $taskID) {
-  _maestro_trace_archive_take_snapshot($queueID, $processID, $taskID, 'after');
 }
 
 /**

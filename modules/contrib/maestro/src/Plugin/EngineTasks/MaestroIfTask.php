@@ -2,12 +2,17 @@
 
 namespace Drupal\maestro\Plugin\EngineTasks;
 
-use Drupal\Core\Plugin\PluginBase;
-use Drupal\maestro\MaestroEngineTaskInterface;
-use Drupal\maestro\Engine\MaestroEngine;
-use Drupal\maestro\MaestroTaskTrait;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Plugin\PluginBase;
+use Drupal\maestro\Engine\MaestroEngine;
 use Drupal\maestro\Form\MaestroExecuteInteractive;
+use Drupal\maestro\MaestroEngineTaskInterface;
+use Drupal\maestro\MaestroTaskTrait;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Maestro If Task Plugin.
@@ -23,18 +28,55 @@ use Drupal\maestro\Form\MaestroExecuteInteractive;
  *   task_description = @Translation("The Maestro Engine's If task."),
  * )
  */
-class MaestroIfTask extends PluginBase implements MaestroEngineTaskInterface {
+class MaestroIfTask extends PluginBase implements MaestroEngineTaskInterface, ContainerFactoryPluginInterface {
 
   use MaestroTaskTrait;
 
   /**
-   * Constructor.
+   * Logger channel.
+   *
+   * @var \Drupal\Core\Logger\LoggerChannelInterface
    */
-  public function __construct($configuration = NULL) {
-    if (is_array($configuration)) {
-      $this->processID = $configuration[0];
-      $this->queueID = $configuration[1];
-    }
+  protected LoggerChannelInterface $logger;
+
+  /**
+   * Constructor.
+   *
+   * @param array $configuration
+   *   The process ID and queue ID, as passed by MaestroEngine::getPluginTask().
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
+   * @param \Drupal\Core\Logger\LoggerChannelFactoryInterface $logger_factory
+   *   The logger channel factory.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
+   */
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    LoggerChannelFactoryInterface $logger_factory,
+    protected EntityTypeManagerInterface $entityTypeManager,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->processID = $configuration[0] ?? 0;
+    $this->queueID = $configuration[1] ?? 0;
+    $this->logger = $logger_factory->get('maestro');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('logger.factory'),
+      $container->get('entity_type.manager'),
+    );
   }
 
   /**
@@ -142,7 +184,8 @@ class MaestroIfTask extends PluginBase implements MaestroEngineTaskInterface {
         // status, we return false.
         $pointers = MaestroEngine::getTaskPointersFromTemplate($templateMachineName, $taskMachineName);
         // Pointers now holds the task machine names (taskIDs).  we fetch these from the queue now.
-        $query = \Drupal::entityQuery('maestro_queue');
+        $queueStorage = $this->entityTypeManager->getStorage('maestro_queue');
+        $query = $queueStorage->getQuery();
         $query->accessCheck(FALSE);
         $andMainConditions = $query->andConditionGroup()
           ->condition('process_id', $this->processID)
@@ -160,7 +203,7 @@ class MaestroIfTask extends PluginBase implements MaestroEngineTaskInterface {
         $query->condition($andMainConditions);
         $entity_ids = $query->execute();
         foreach ($entity_ids as $entityID) {
-          $queueRecord = \Drupal::entityTypeManager()->getStorage('maestro_queue')->load($entityID);
+          $queueRecord = $queueStorage->load($entityID);
           if (strcmp($status, $queueRecord->status->getString()) != 0) {
             $statusFlag = FALSE;
           }
@@ -191,7 +234,7 @@ class MaestroIfTask extends PluginBase implements MaestroEngineTaskInterface {
       return TRUE;
     }
 
-    \Drupal::logger('maestro')->error('If task does not have a statusFlag set and is unable to complete');
+    $this->logger->error('If task does not have a statusFlag set and is unable to complete');
     // Problem here - we have a situation where the IF statement is stuck because the statusFlag was never set.
     return FALSE;
     // This will hold the engine at the IF task forever.
@@ -390,7 +433,7 @@ class MaestroIfTask extends PluginBase implements MaestroEngineTaskInterface {
       $validation_information_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The IF task does not have a TRUE branch connection.'),
+        'reason' => $this->t('The IF task does not have a TRUE branch connection.'),
       ];
     }
     $false = $task['nextfalsestep'] ?? NULL;
@@ -398,7 +441,7 @@ class MaestroIfTask extends PluginBase implements MaestroEngineTaskInterface {
       $validation_information_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The IF task does not have a FALSE branch connection.'),
+        'reason' => $this->t('The IF task does not have a FALSE branch connection.'),
       ];
     }
 
@@ -407,7 +450,7 @@ class MaestroIfTask extends PluginBase implements MaestroEngineTaskInterface {
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The IF task has not been set up properly.  The method of "By Variable" or "By Status" is missing and thus the engine will be unable to execute this task.'),
+        'reason' => $this->t('The IF task has not been set up properly.  The method of "By Variable" or "By Status" is missing and thus the engine will be unable to execute this task.'),
       ];
     }
     else {
@@ -417,7 +460,7 @@ class MaestroIfTask extends PluginBase implements MaestroEngineTaskInterface {
         $validation_failure_tasks[] = [
           'taskID' => $task['id'],
           'taskLabel' => $task['label'],
-          'reason' => t('The IF task has not been set up properly. The operator has not been set. The engine will be unable to execute this task.'),
+          'reason' => $this->t('The IF task has not been set up properly. The operator has not been set. The engine will be unable to execute this task.'),
         ];
       }
 
@@ -428,7 +471,7 @@ class MaestroIfTask extends PluginBase implements MaestroEngineTaskInterface {
             $validation_failure_tasks[] = [
               'taskID' => $task['id'],
               'taskLabel' => $task['label'],
-              'reason' => t('The IF task has not been set up properly. The variable has not been set. The engine will be unable to execute this task.'),
+              'reason' => $this->t('The IF task has not been set up properly. The variable has not been set. The engine will be unable to execute this task.'),
             ];
           }
           // It is conceivable that the variable value could be tested against a blank.  So just make sure the value key exists.
@@ -436,7 +479,7 @@ class MaestroIfTask extends PluginBase implements MaestroEngineTaskInterface {
             $validation_failure_tasks[] = [
               'taskID' => $task['id'],
               'taskLabel' => $task['label'],
-              'reason' => t('The IF task has not been set up properly. The variable value has not been set. The engine will be unable to execute this task.'),
+              'reason' => $this->t('The IF task has not been set up properly. The variable value has not been set. The engine will be unable to execute this task.'),
             ];
           }
           break;
@@ -446,7 +489,7 @@ class MaestroIfTask extends PluginBase implements MaestroEngineTaskInterface {
             $validation_failure_tasks[] = [
               'taskID' => $task['id'],
               'taskLabel' => $task['label'],
-              'reason' => t('The IF task has not been set up properly. The status has not been set. The engine will be unable to execute this task.'),
+              'reason' => $this->t('The IF task has not been set up properly. The status has not been set. The engine will be unable to execute this task.'),
             ];
           }
           break;

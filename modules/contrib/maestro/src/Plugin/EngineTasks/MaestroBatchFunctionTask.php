@@ -2,12 +2,15 @@
 
 namespace Drupal\maestro\Plugin\EngineTasks;
 
-use Drupal\Core\Plugin\PluginBase;
-use Drupal\maestro\MaestroEngineTaskInterface;
-use Drupal\maestro\Engine\MaestroEngine;
-use Drupal\maestro\MaestroTaskTrait;
+use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Plugin\PluginBase;
+use Drupal\maestro\Engine\MaestroEngine;
 use Drupal\maestro\Form\MaestroExecuteInteractive;
+use Drupal\maestro\MaestroEngineTaskInterface;
+use Drupal\maestro\MaestroTaskTrait;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Maestro Batch Function Task Plugin.
@@ -23,18 +26,43 @@ use Drupal\maestro\Form\MaestroExecuteInteractive;
  *   task_description = @Translation("The Maestro Engine's Batch Function task."),
  * )
  */
-class MaestroBatchFunctionTask extends PluginBase implements MaestroEngineTaskInterface {
+class MaestroBatchFunctionTask extends PluginBase implements MaestroEngineTaskInterface, ContainerFactoryPluginInterface {
 
   use MaestroTaskTrait;
 
   /**
    * Constructor.
+   *
+   * @param array $configuration
+   *   The process ID and queue ID, as passed by MaestroEngine::getPluginTask().
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
+   * @param \Drupal\Core\Extension\ModuleHandlerInterface $moduleHandler
+   *   The module handler.
    */
-  public function __construct($configuration = NULL) {
-    if (is_array($configuration)) {
-      $this->processID = $configuration[0];
-      $this->queueID = $configuration[1];
-    }
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    protected ModuleHandlerInterface $moduleHandler,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->processID = $configuration[0] ?? 0;
+    $this->queueID = $configuration[1] ?? 0;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('module_handler'),
+    );
   }
 
   /**
@@ -142,11 +170,11 @@ class MaestroBatchFunctionTask extends PluginBase implements MaestroEngineTaskIn
    */
   public function getTaskEditForm(array $task, $templateMachineName) {
     $form = [
-      '#markup' => t('Batch Function Edit'),
+      '#markup' => $this->t('Batch Function Edit'),
     ];
 
     // Let modules signal the handlers they wish to share.
-    $handlers = \Drupal::moduleHandler()->invokeAll('maestro_batch_handlers', []);
+    $handlers = $this->moduleHandler->invokeAll('maestro_batch_handlers', []);
     $handler_desc = $this->t('The batch function name you wish to call.');
     if (isset($task['handler']) && isset($handlers[$task['handler']])) {
       $handler_desc = $handlers[$task['handler']];
@@ -198,15 +226,15 @@ class MaestroBatchFunctionTask extends PluginBase implements MaestroEngineTaskIn
     $selected_handler = $form_state->getValue('handler');
 
     // Let modules signal the handlers they wish to share.
-    $handlers = \Drupal::moduleHandler()->invokeAll('maestro_batch_handlers', []);
+    $handlers = $this->moduleHandler->invokeAll('maestro_batch_handlers', []);
     if ($selected_handler != '' && !function_exists($selected_handler)) {
-      $handler_desc = \Drupal::translation()->translate('This handler form function does not exist.');
+      $handler_desc = $this->t('This handler form function does not exist.');
     }
     elseif (isset($handlers[$selected_handler])) {
       $handler_desc = $handlers[$selected_handler];
     }
     else {
-      $handler_desc = \Drupal::translation()->translate('The batch function name you wish to call.');
+      $handler_desc = $this->t('The batch function name you wish to call.');
     }
 
     $form['handler_help_text'] = [
@@ -252,7 +280,7 @@ class MaestroBatchFunctionTask extends PluginBase implements MaestroEngineTaskIn
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The handler for the task has not been set. This will cause a failure of the engine to execute'),
+        'reason' => $this->t('The handler for the task has not been set. This will cause a failure of the engine to execute'),
       ];
     }
   }

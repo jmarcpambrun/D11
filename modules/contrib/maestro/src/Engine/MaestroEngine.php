@@ -1228,6 +1228,47 @@ class MaestroEngine {
   }
 
   /**
+   * Gets the stage messages a template defines, as a new process gets them.
+   *
+   * Each task that takes part in a workflow status stage carries a message
+   * for its stage. A stage's message is the one on the task marked as the
+   * stage's default, otherwise the one on the last task in the stage. A
+   * running process's own stage messages can differ: they follow the path the
+   * process takes.
+   *
+   * @param \Drupal\maestro\Entity\MaestroTemplate|string $template
+   *   The template, or its machine name.
+   *
+   * @return array<int|string, string>
+   *   The messages keyed by stage number, in the order the template defines
+   *   the stages. Empty when the template has no stages or does not exist.
+   */
+  public static function getTemplateStageMessages($template) {
+    if (is_string($template)) {
+      $template = self::getTemplate($template);
+    }
+    if (!$template) {
+      return [];
+    }
+    $messages = [];
+    $default_stages = [];
+    foreach ($template->tasks ?? [] as $task) {
+      // Relates to the checkbox on the task editor.
+      if (isset($task['participate_in_workflow_status_stage']) && $task['participate_in_workflow_status_stage'] == 1 && isset($task['workflow_status_stage_number'])) {
+        $stage = $task['workflow_status_stage_number'];
+        $is_default = !empty($task['workflow_status_stage_default']);
+        if ($is_default || !isset($default_stages[$stage])) {
+          $messages[$stage] = $task['workflow_status_stage_message'] ?? '';
+        }
+        if ($is_default) {
+          $default_stages[$stage] = TRUE;
+        }
+      }
+    }
+    return $messages;
+  }
+
+  /**
    * Fetches all of the the status entries for the process.
    *
    * @param int $processID
@@ -1651,23 +1692,7 @@ class MaestroEngine {
         // Now to add the process status and stage information
         // we do this by looping through the tasks and creating an array of values for which we then set
         // the maestro_process_status entity.
-        $status_message_array = [];
-        $default_stages = [];
-        foreach ($template->tasks as $task) {
-          // Relates to the checkbox on the task editor.
-          if (isset($task['participate_in_workflow_status_stage']) && $task['participate_in_workflow_status_stage'] == 1) {
-            if (isset($task['workflow_status_stage_number'])) {
-              $stage = $task['workflow_status_stage_number'];
-              $is_default = !empty($task['workflow_status_stage_default']);
-              if ($is_default || !isset($default_stages[$stage])) {
-                $status_message_array[$stage] = $task['workflow_status_stage_message'];
-              }
-              if ($is_default) {
-                $default_stages[$stage] = TRUE;
-              }
-            }
-          }
-        }
+        $status_message_array = self::getTemplateStageMessages($template);
         if (count($status_message_array)) {
           // We have status messages to set.
           foreach ($status_message_array as $stage_number => $stage_message) {
@@ -2149,6 +2174,13 @@ class MaestroEngine {
         ->condition('process_id', $processID)
         ->condition('status', TASK_STATUS_ACTIVE, '<>')
         ->condition('archived', TASK_ARCHIVE_ACTIVE, '<>')
+        // OR and AND tasks are never detected as loop-back targets (the
+        // regeneration check at the top of this method skips them), so
+        // carrying them into the next round serves no purpose. A carried-over
+        // AND would also look already done to the next round, which would
+        // then never create or fire its own AND.
+        ->condition('task_class_name', 'MaestroOr', '<>')
+        ->condition('task_class_name', 'MaestroAnd', '<>')
         ->sort('id', 'DESC');
       $regen_pointer_entities = $query->execute();
       foreach($regen_pointer_entities as $entityID) {
@@ -2422,7 +2454,8 @@ class MaestroEngine {
             $users = explode(',', $entity);
             foreach ($users as $accountName) {
               if ($accountName != '') {
-                $account = user_load_by_name($accountName);
+                $accounts = \Drupal::entityTypeManager()->getStorage('user')->loadByProperties(['name' => $accountName]);
+                $account = $accounts ? reset($accounts) : FALSE;
                 if ($account) {
                   $notificationList[$account->get('mail')->getString()] = $account->get('mail')->getString();
                 }

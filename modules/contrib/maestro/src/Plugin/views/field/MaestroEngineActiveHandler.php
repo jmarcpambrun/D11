@@ -3,6 +3,7 @@
 namespace Drupal\maestro\Plugin\views\field;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\maestro\Engine\MaestroEngine;
 use Drupal\maestro\Utility\TaskHandler;
 use Drupal\views\Plugin\views\field\FieldPluginBase;
 use Drupal\views\ResultRow;
@@ -37,6 +38,7 @@ class MaestroEngineActiveHandler extends FieldPluginBase {
 
     $options['show_as_link'] = ['default' => '0'];
     $options['link_text'] = ['default' => $this->t('Link')];
+    $options['only_assignees'] = ['default' => FALSE];
 
     return $options;
   }
@@ -63,6 +65,13 @@ class MaestroEngineActiveHandler extends FieldPluginBase {
       ],
     ];
 
+    $form['only_assignees'] = [
+      '#title' => $this->t('Only show to people who can run the task'),
+      '#description' => $this->t("Leaves the field empty for everyone else, such as on a view that lists other people's tasks."),
+      '#type' => 'checkbox',
+      '#default_value' => !empty($this->options['only_assignees']),
+    ];
+
     parent::buildOptionsForm($form, $form_state);
   }
 
@@ -81,6 +90,10 @@ class MaestroEngineActiveHandler extends FieldPluginBase {
       }
       else {
         $queueID = $item->id->getString();
+      }
+
+      if (!empty($this->options['only_assignees']) && !MaestroEngine::canUserExecuteTask($queueID, \Drupal::currentUser()->id())) {
+        return ['#cache' => ['contexts' => ['user']]];
       }
 
       $taskhandler = TaskHandler::getHandlerURL($queueID);
@@ -104,6 +117,9 @@ class MaestroEngineActiveHandler extends FieldPluginBase {
         ];
       }
 
+      if (!empty($this->options['only_assignees'])) {
+        $build['#cache']['contexts'][] = 'user';
+      }
       return $build;
     }
     else {

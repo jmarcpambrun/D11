@@ -3,6 +3,7 @@
 namespace Drupal\maestro;
 
 use Drupal\Core\Cache\CacheBackendInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
 
@@ -23,8 +24,15 @@ class MaestroEngineTasksPluginManager extends DefaultPluginManager {
    *   Cache backend instance to use.
    * @param \Drupal\Core\Extension\ModuleHandlerInterface $module_handler
    *   The module handler to invoke the alter hook with.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager, handed to every task instance.
    */
-  public function __construct(\Traversable $namespaces, CacheBackendInterface $cache_backend, ModuleHandlerInterface $module_handler) {
+  public function __construct(
+    \Traversable $namespaces,
+    CacheBackendInterface $cache_backend,
+    ModuleHandlerInterface $module_handler,
+    protected EntityTypeManagerInterface $entityTypeManager,
+  ) {
     $subdir = 'Plugin/EngineTasks';
 
     $plugin_interface = 'Drupal\maestro\MaestroEngineTaskInterface';
@@ -37,6 +45,24 @@ class MaestroEngineTasksPluginManager extends DefaultPluginManager {
     $this->alterInfo('maestro_tasks_info');
 
     $this->setCacheBackend($cache_backend, 'maestro_tasks_info');
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * Hands the shared services used by MaestroTaskTrait to every task. Doing it
+   * here, rather than in each plugin's constructor, means task plugins written
+   * outside Maestro keep working without changes.
+   */
+  public function createInstance($plugin_id, array $configuration = []) {
+    $instance = parent::createInstance($plugin_id, $configuration);
+    if (method_exists($instance, 'setMaestroModuleHandler')) {
+      $instance->setMaestroModuleHandler($this->moduleHandler);
+    }
+    if (method_exists($instance, 'setMaestroEntityTypeManager')) {
+      $instance->setMaestroEntityTypeManager($this->entityTypeManager);
+    }
+    return $instance;
   }
 
 }

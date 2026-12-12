@@ -594,11 +594,23 @@ views.field.maestro_entity_identifiers_edit_link:
 
 views.field.maestro_entity_identifiers_label:
   type: views_field
-  label: 'User who completed task'
+  label: 'Label of the entity pointed to by an entity identifier'
   mapping:
     link_to_entity:
       type: boolean
-      label: 'Provide a link to the entity'
+      label: 'Provide a link to the entity (used when display is empty)'
+    display:
+      type: string
+      label: 'Show: title, title_link or link'
+    link_text:
+      type: label
+      label: 'Link text, for the link only display'
+    modal:
+      type: boolean
+      label: 'Open the link in a modal dialog'
+    modal_width:
+      type: string
+      label: 'Dialog width'
 
 views.filter.maestro_process_template_filter:
   type: views.filter.in_operator
@@ -618,3 +630,29 @@ views.field.maestro_active_handler:
     link_text:
       type: text
       label: 'Link text'
+    only_assignees:
+      type: boolean
+      label: 'Only show to people who can run the task'
+
+views.field.maestro_assigned_to_current_user:
+  type: views_field
+  label: 'Whether the current user can run the task'
+  mapping:
+    assigned_text:
+      type: label
+      label: 'Text when the current user can run the task'
+    not_assigned_text:
+      type: label
+      label: 'Text otherwise'
+
+views.field.maestro_process_status_stage_label:
+  type: views_field
+  label: 'Stage label from the template'
+  mapping:
+    template_argument:
+      type: string
+      label: 'Contextual filter naming the template, or empty for the process of the row'
+
+views.field.maestro_queue_stage_label:
+  type: views_field
+  label: 'Stage label of a task, from the template'

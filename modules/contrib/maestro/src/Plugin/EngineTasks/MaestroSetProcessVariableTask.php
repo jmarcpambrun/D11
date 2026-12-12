@@ -2,13 +2,16 @@
 
 namespace Drupal\maestro\Plugin\EngineTasks;
 
-use Drupal\Core\Plugin\PluginBase;
-use Drupal\maestro\MaestroEngineTaskInterface;
-use Drupal\maestro\Engine\MaestroEngine;
-use Drupal\maestro\MaestroTaskTrait;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Plugin\PluginBase;
+use Drupal\maestro\Engine\MaestroEngine;
 use Drupal\maestro\Form\MaestroExecuteInteractive;
+use Drupal\maestro\MaestroEngineTaskInterface;
 use Drupal\maestro\MaestroSetProcessVariablePluginBase;
+use Drupal\maestro\MaestroSetProcessVariablePluginManager;
+use Drupal\maestro\MaestroTaskTrait;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Maestro Set Process Variable Task Plugin.
@@ -24,18 +27,43 @@ use Drupal\maestro\MaestroSetProcessVariablePluginBase;
  *   task_description = @Translation("The Maestro Engine's Set Process Variable task."),
  * )
  */
-class MaestroSetProcessVariableTask extends PluginBase implements MaestroEngineTaskInterface {
+class MaestroSetProcessVariableTask extends PluginBase implements MaestroEngineTaskInterface, ContainerFactoryPluginInterface {
 
   use MaestroTaskTrait;
 
   /**
    * Constructor.
+   *
+   * @param array $configuration
+   *   The process ID and queue ID, as passed by MaestroEngine::getPluginTask().
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
+   * @param \Drupal\maestro\MaestroSetProcessVariablePluginManager $spvPluginManager
+   *   The set process variable plugin manager.
    */
-  public function __construct($configuration = NULL) {
-    if (is_array($configuration)) {
-      $this->processID = $configuration[0];
-      $this->queueID = $configuration[1];
-    }
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    protected MaestroSetProcessVariablePluginManager $spvPluginManager,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->processID = $configuration[0] ?? 0;
+    $this->queueID = $configuration[1] ?? 0;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('plugin.manager.set_process_variable_plugins'),
+    );
   }
 
   /**
@@ -94,7 +122,7 @@ class MaestroSetProcessVariableTask extends PluginBase implements MaestroEngineT
         // We fire off the selected plugin
         $variableValue = '';
         $spv_plugin_option = $spv['spv_plugin'];
-        $spv_plugin_manager = \Drupal::service('plugin.manager.set_process_variable_plugins');
+        $spv_plugin_manager = $this->spvPluginManager;
         if($spv_plugin_option && $templateMachineName && $task) {
           $spv_plugin = $spv_plugin_manager->createInstance(
             $spv_plugin_option, 
@@ -225,7 +253,7 @@ class MaestroSetProcessVariableTask extends PluginBase implements MaestroEngineT
     ];
 
     // Set up the Set Process Variable Task's plugins
-    $spv_plugin_manager = \Drupal::service('plugin.manager.set_process_variable_plugins');
+    $spv_plugin_manager = $this->spvPluginManager;
     $plugins = $spv_plugin_manager->getDefinitions(); 
 
     $options = ['' => $this->t('Choose a Set Process Variable Plugin')];
@@ -330,7 +358,7 @@ class MaestroSetProcessVariableTask extends PluginBase implements MaestroEngineT
             $form_state->setErrorByName('spv][spv_plugin', $this->t('You\'ve chosen to set via Plugin, however, you\'ve not chosen one.'));
           }
           else {
-            $spv_plugin_manager = \Drupal::service('plugin.manager.set_process_variable_plugins');
+            $spv_plugin_manager = $this->spvPluginManager;
             $spv_plugin = $spv_plugin_manager->createInstance(
               $spv_plugin_option, 
               [
@@ -403,7 +431,7 @@ class MaestroSetProcessVariableTask extends PluginBase implements MaestroEngineT
     if($spv['method'] == 'byplugin') {
       // Fetch the plugin
       $spv_chosen_plugin = $spv['spv_plugin'];
-      $spv_plugin_manager = \Drupal::service('plugin.manager.set_process_variable_plugins');
+      $spv_plugin_manager = $this->spvPluginManager;
       $spv_plugin = $spv_plugin_manager->createInstance(
         $spv_chosen_plugin, 
         [
@@ -429,21 +457,21 @@ class MaestroSetProcessVariableTask extends PluginBase implements MaestroEngineT
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The SPV Task has not been set up properly.  The variable you wish to set is missing and thus the engine will be unable to execute this task.'),
+        'reason' => $this->t('The SPV Task has not been set up properly.  The variable you wish to set is missing and thus the engine will be unable to execute this task.'),
       ];
     }
     elseif(!is_array($data)) {
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The SPV Task has not been set up.  Seems the task does not have any settings whatsoever.'),
+        'reason' => $this->t('The SPV Task has not been set up.  Seems the task does not have any settings whatsoever.'),
       ];
     }
     if (!is_array($data) || (array_key_exists('method', $data) && $data['method'] == '')  || !array_key_exists('method', $data)) {
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The SPV Task has not been set up properly.  The method you wish to set the variable with is missing and thus the engine will be unable to execute this task.'),
+        'reason' => $this->t('The SPV Task has not been set up properly.  The method you wish to set the variable with is missing and thus the engine will be unable to execute this task.'),
       ];
     }
     // We can have a blank value.... perhaps not in the form, but certainly in code.
@@ -451,7 +479,7 @@ class MaestroSetProcessVariableTask extends PluginBase implements MaestroEngineT
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The SPV Task has not been set up properly.  The variable value you wish to set the variable to is missing and thus the engine will be unable to execute this task.'),
+        'reason' => $this->t('The SPV Task has not been set up properly.  The variable value you wish to set the variable to is missing and thus the engine will be unable to execute this task.'),
       ];
     }
   }

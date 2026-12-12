@@ -39,13 +39,11 @@ function maestro_form_approval_example_install() {
  */
 function maestro_form_approval_example_uninstall() {
   // Remove the two users we created.
-  $user = user_load_by_name('maestro_manager');
-  if ($user) {
-    \Drupal::entityTypeManager()->getStorage('user')->load($user->id())->delete();
-  }
-  $user = user_load_by_name('maestro_employee');
-  if ($user) {
-    \Drupal::entityTypeManager()->getStorage('user')->load($user->id())->delete();
+  $user_storage = \Drupal::entityTypeManager()->getStorage('user');
+  foreach (['maestro_manager', 'maestro_employee'] as $name) {
+    foreach ($user_storage->loadByProperties(['name' => $name]) as $user) {
+      $user->delete();
+    }
   }
 
   // Remove the template.
@@ -86,7 +84,7 @@ function maestro_form_approval_example_update_10001() {
   }
   $updated = implode(',', $assignments);
   if ($updated !== $assigned) {
-    $config->set($key, $updated)->save(TRUE);
+    $config->set($key, $updated)->save();
     return t('Removed the duplicate admin assignment from the Form Approval Flow manager task.');
   }
   return t('The Form Approval Flow manager task already has no duplicate admin assignment.');

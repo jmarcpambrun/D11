@@ -2,12 +2,12 @@ name: 'Maestro Tool Task'
 type: module
 description: 'A Maestro engine task that directly invokes a Tool API tool, mapping Maestro tokens/process variables to the tool inputs and its outputs back into process variables. No AI involved.'
 package: Maestro
-core_version_requirement: ^10 || ^11
+core_version_requirement: ^11.2 || ^12
 dependencies:
   - maestro:maestro (>=4.3)
   - tool:tool
 
-# Information added by Drupal.org packaging script on 2026-11-18
-version: '4.6.1'
+# Information added by Drupal.org packaging script on 2026-12-11
+version: '4.7.0'
 project: 'maestro'
-datestamp: 1795023344
+datestamp: 1797010942

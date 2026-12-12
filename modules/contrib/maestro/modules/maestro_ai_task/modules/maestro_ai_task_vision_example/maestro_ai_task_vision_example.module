@@ -1,36 +1,15 @@
 <?php
 
-use Drupal\Core\Form\FormStateInterface;
+/**
+ * @file
+ * Batch handlers for the Maestro AI Task Vision Example module.
+ *
+ * Hook implementations live in \Drupal\maestro_ai_task_vision_example\Hook.
+ */
+
+use Drupal\Core\Hook\Attribute\ProceduralHookScanStop;
 use Drupal\maestro\Engine\MaestroEngine;
 use Drupal\webform\Entity\WebformSubmission;
-
-/**
- * Implements hook_form_alter().
- */
-function maestro_ai_task_vision_example_form_alter(&$form, FormStateInterface $form_state, $form_id) {
-  // Attach css to our specific expense report form
-  if(
-    $form_id == 'webform_submission_maestro_ai_expense_rcpt_complex_add_form' ||
-    $form_id == 'webform_submission_maestro_ai_expense_rcpt_complex_edit_form '
-  ) {
-    $form['#attached']['library'][] = 'maestro_ai_task_vision_example/maestro_ai_task_vision_example_css';
-  }
-}
-
-/**
- * Implements hook_maestro_batch_handlers().
- *
- * Array of function names and help text that will be displayed
- * in the edit task form under the handler field.
- */
-function maestro_ai_task_vision_example_maestro_batch_handlers() {
-  return [
-    'maestro_ai_task_vision_example_set_webform_composite_value_with_pv' => t('Sets the webform composite field value for Rejection Reason with the "message" process variable value.'),
-    'maestro_ai_task_vision_example_set_webform_has_issues_with_pv' => t('Set the webform field for "Has Receipt Issues" with the process variable value'),
-    'maestro_ai_task_vision_example_set_webform_value_with_pv' => t('Set the singlular "Rejection Reason" webform field value with the "message" process variable.')
-  ];
-}
-
 
 /**
  * Batch function handler that sets a single field value in a webform submission.  
@@ -42,6 +21,7 @@ function maestro_ai_task_vision_example_maestro_batch_handlers() {
  * @param int $queueID
  *   The Maestro queue ID.
  */
+#[ProceduralHookScanStop]
 function maestro_ai_task_vision_example_set_webform_value_with_pv($processID, $queueID) {
   $submission_id = MaestroEngine::getEntityIdentiferByUniqueID($processID, 'submission');
   $webform_submission = WebformSubmission::load($submission_id);

@@ -13,7 +13,7 @@
  **************************************************/
 
 
-// Found in maestro_tokens function
+/// Found in MaestroTokenHooks::tokens()
 // let's pass off the fetching of the data to any hooks that wish to do any work on the entity type.
 function hook_maestro_get_entity_token_value($entity, $token_name, $original, $token_parts, &$replacements) {
   // Using the entity, it's type, the name of the token, the original value, the parts of the token and the current replacement values

@@ -1,7 +1,7 @@
 services:
   plugin.manager.maestro_tasks:
     class: Drupal\maestro\MaestroEngineTasksPluginManager
-    arguments: ['@container.namespaces', '@cache.default', '@module_handler']
+    arguments: ['@container.namespaces', '@cache.default', '@module_handler', '@entity_type.manager']
 
   plugin.manager.set_process_variable_plugins:
     class: Drupal\maestro\MaestroSetProcessVariablePluginManager

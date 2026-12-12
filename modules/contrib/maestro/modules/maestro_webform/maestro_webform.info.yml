@@ -1,13 +1,13 @@
 name: Maestro Webform Integration
 type: module
 description: Maestro Webform Integration Module.
-core_version_requirement: ^10 || ^11
+core_version_requirement: ^11.2 || ^12
 package: Maestro
 dependencies:
   - webform:webform
   - maestro:maestro
 
-# Information added by Drupal.org packaging script on 2026-11-18
-version: '4.6.1'
+# Information added by Drupal.org packaging script on 2026-12-11
+version: '4.7.0'
 project: 'maestro'
-datestamp: 1795023344
+datestamp: 1797010942

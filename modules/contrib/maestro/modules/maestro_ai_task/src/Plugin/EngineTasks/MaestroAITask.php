@@ -3,17 +3,26 @@
 namespace Drupal\maestro_ai_task\Plugin\EngineTasks;
 
 use Drupal\Component\Serialization\Json;
-use Drupal\Core\Plugin\PluginBase;
-use Drupal\maestro\MaestroEngineTaskInterface;
-use Drupal\maestro\Engine\MaestroEngine;
-use Drupal\maestro\MaestroTaskTrait;
+use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Plugin\PluginBase;
+use Drupal\Core\Utility\Token;
 use Drupal\maestro\Engine\Exception\MaestroGeneralException;
+use Drupal\maestro\Engine\MaestroEngine;
 use Drupal\maestro\Form\MaestroExecuteInteractive;
-use Drupal\maestro_ai_task\Entity\MaestroAIStorage;
+use Drupal\maestro\MaestroEngineTaskInterface;
+use Drupal\maestro\MaestroTaskTrait;
 use Drupal\maestro_ai_task\MaestroAiTaskAPI\MaestroAiTaskAPI;
 use Drupal\maestro_ai_task\MaestroAiTaskCapabilitiesPluginBase;
+use Drupal\maestro_ai_task\MaestroAiTaskCapabilitiesPluginManager;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Maestro AI Task Plugin.
@@ -29,18 +38,76 @@ use Drupal\maestro_ai_task\MaestroAiTaskCapabilitiesPluginBase;
  *   task_description = @Translation("The Maestro Engine's AI task."),
  * )
  */
-class MaestroAITask extends PluginBase implements MaestroEngineTaskInterface {
+class MaestroAITask extends PluginBase implements MaestroEngineTaskInterface, ContainerFactoryPluginInterface {
 
   use MaestroTaskTrait;
 
   /**
-   * Constructor.
+   * Logger channel.
+   *
+   * @var \Drupal\Core\Logger\LoggerChannelInterface
    */
-  public function __construct($configuration = NULL) {
-    if (is_array($configuration)) {
-      $this->processID = $configuration[0];
-      $this->queueID = $configuration[1];
-    }
+  protected LoggerChannelInterface $logger;
+
+  /**
+   * Constructor.
+   *
+   * @param array $configuration
+   *   The process ID and queue ID, as passed by MaestroEngine::getPluginTask().
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
+   * @param \Drupal\Core\Logger\LoggerChannelFactoryInterface $logger_factory
+   *   The logger channel factory.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
+   * @param \Drupal\Core\Extension\ModuleHandlerInterface $moduleHandler
+   *   The module handler.
+   * @param \Drupal\Core\Utility\Token $token
+   *   The token service.
+   * @param \Drupal\Core\Config\ConfigFactoryInterface $configFactory
+   *   The config factory.
+   * @param \Drupal\Core\Messenger\MessengerInterface $messenger
+   *   The messenger.
+   * @param \Drupal\maestro_ai_task\MaestroAiTaskCapabilitiesPluginManager $capabilitiesPluginManager
+   *   The Maestro AI task capabilities plugin manager.
+   */
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    LoggerChannelFactoryInterface $logger_factory,
+    protected EntityTypeManagerInterface $entityTypeManager,
+    protected ModuleHandlerInterface $moduleHandler,
+    protected Token $token,
+    protected ConfigFactoryInterface $configFactory,
+    MessengerInterface $messenger,
+    protected MaestroAiTaskCapabilitiesPluginManager $capabilitiesPluginManager,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->processID = $configuration[0] ?? 0;
+    $this->queueID = $configuration[1] ?? 0;
+    $this->logger = $logger_factory->get('maestro_ai_task');
+    $this->setMessenger($messenger);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('logger.factory'),
+      $container->get('entity_type.manager'),
+      $container->get('module_handler'),
+      $container->get('token'),
+      $container->get('config.factory'),
+      $container->get('messenger'),
+      $container->get('plugin.manager.maestro_ai_task_capabilities'),
+    );
   }
 
   /**
@@ -100,7 +167,7 @@ class MaestroAITask extends PluginBase implements MaestroEngineTaskInterface {
     $queueRecord = MaestroEngine::getQueueEntryById($this->queueID);
     if ($queueRecord) {
       // Get the AI config.
-      $config = \Drupal::config('maestro_ai_task.settings');
+      $config = $this->configFactory->get('maestro_ai_task.settings');
 
       // Are we just doing some testing?  The Config allows a sample response.
       $is_testing = $config->get('ai_testing') ?? FALSE;
@@ -149,7 +216,7 @@ class MaestroAITask extends PluginBase implements MaestroEngineTaskInterface {
       if ($return_into == 'process_in_task' && $return_data_as != 'json_yes_no' && $return_data_as != 'json_true_false') {
         // We can't finish this task.  Drop an error in the log.
         $returnValue = FALSE;
-        \Drupal::messenger()->addError($this->t('Error:  Unable to complete the task due to the return not being boolean.'));
+        $this->messenger()->addError($this->t('Error:  Unable to complete the task due to the return not being boolean.'));
         throw new MaestroGeneralException('Unable to complete the task due to the return not being boolean');
       }
       else {
@@ -192,7 +259,7 @@ class MaestroAITask extends PluginBase implements MaestroEngineTaskInterface {
           
           if ($log_return) {
             // The response is passed as a placeholder value, never as the log message itself.
-            \Drupal::logger('maestro_ai_task')->info('AI response for process @pid, queue @qid: @response', [
+            $this->logger->info('AI response for process @pid, queue @qid: @response', [
               '@pid' => $this->processID,
               '@qid' => $this->queueID,
               '@response' => $responseValue ?? 'NULL',
@@ -241,7 +308,7 @@ class MaestroAITask extends PluginBase implements MaestroEngineTaskInterface {
               else {
               // Not an answer at all. That's an error rather than a rejection, so the task is aborted,
               // which an IF task can branch on separately.
-              \Drupal::logger('maestro_ai_task')->warning('The AI response for process @pid, queue @qid was not JSON with a "result" of true/false or yes/no, so the task was aborted. Response: @response', [
+              $this->logger->warning('The AI response for process @pid, queue @qid was not JSON with a "result" of true/false or yes/no, so the task was aborted. Response: @response', [
                   '@pid' => $this->processID,
                   '@qid' => $this->queueID,
                   '@response' => is_string($responseValue) ? mb_substr($responseValue, 0, 500) : var_export($responseValue, TRUE),
@@ -276,7 +343,7 @@ class MaestroAITask extends PluginBase implements MaestroEngineTaskInterface {
               $returnValue = TRUE;
             }
             else {
-              $aiStorageEntity = MaestroAIStorage::create([
+              $aiStorageEntity = $this->entityTypeManager->getStorage('maestro_ai_storage')->create([
                 'machine_name' => $return_into_ai_entity,
                 'task_id' => $templateMachineName,
                 'queue_id' => $this->queueID,
@@ -335,10 +402,10 @@ class MaestroAITask extends PluginBase implements MaestroEngineTaskInterface {
     // for custom return formats.  For some AI calls, this is irrelevant.
     $allow_return_format = NULL;
 
-    $ai_config = \Drupal::config('maestro_ai_task.settings');
+    $ai_config = $this->configFactory->get('maestro_ai_task.settings');
 
     // Set up our Maestro AI Task Capabilities plugin manager.
-    $ai_task_plugin_manager = \Drupal::service('plugin.manager.maestro_ai_task_capabilities');
+    $ai_task_plugin_manager = $this->capabilitiesPluginManager;
     $implemented_maestro_ai_task_capabilities = $ai_task_plugin_manager->getDefinitions(); // Array of available Capability plugins we offer.
 
     $global_testing_on_text = '';
@@ -373,7 +440,7 @@ class MaestroAITask extends PluginBase implements MaestroEngineTaskInterface {
     $maestro_implemented_capabilities = [];
     
     // The AI module stores which providers are configured in it's config settings.
-    $ai_module_settings = \Drupal::config('ai.settings');
+    $ai_module_settings = $this->configFactory->get('ai.settings');
     // $default_providers holds the providers configured.
     $default_providers = $ai_module_settings->get('default_providers') ?? [];
 
@@ -444,8 +511,8 @@ class MaestroAITask extends PluginBase implements MaestroEngineTaskInterface {
             $options = _maestroAiTaskReturnFormatOptions();
             $ai_capability_form_elements['ai_return_format'] = [
               '#type' => 'select',
-              '#title' => t('Return format from the AI Call'),
-              '#description' => t('Default is JSON as a Yes/No string. See documentation for more examples'),
+              '#title' => $this->t('Return format from the AI Call'),
+              '#description' => $this->t('Default is JSON as a Yes/No string. See documentation for more examples'),
               '#options' => $options,
               '#required' => TRUE,
               '#default_value' => $task_ai['ai_return_format'] ?? 'json_yes_no',
@@ -453,10 +520,10 @@ class MaestroAITask extends PluginBase implements MaestroEngineTaskInterface {
 
             $ai_capability_form_elements['ai_return_custom_format'] = [
               '#type' => 'textarea',
-              '#title' => t('Custom return format'),
+              '#title' => $this->t('Custom return format'),
               '#default_value' => $task_ai['ai_return_custom_format'] ?? '',
               '#required' => FALSE,
-              '#description' => t('The custom format that you wish to return the information as. <strong>Please note that the return format you specify may not be supported by the AI Configuration you\'ve chosen.</strong>'),
+              '#description' => $this->t('The custom format that you wish to return the information as. <strong>Please note that the return format you specify may not be supported by the AI Configuration you\'ve chosen.</strong>'),
               '#states' => [
                 // Show this textfield only if the select box above has 'custom' chosen.
                 'visible' => [
@@ -513,7 +580,7 @@ class MaestroAITask extends PluginBase implements MaestroEngineTaskInterface {
     /*
      * Things like :processVariableName will feed IN PV data to the prompt.
      */
-    if (\Drupal::moduleHandler()->moduleExists('token')) {
+    if ($this->moduleHandler->moduleExists('token')) {
       $form['token_tree'] = [
         '#theme' => 'token_tree_link',
         '#token_types' => ['maestro'],
@@ -792,7 +859,7 @@ class MaestroAITask extends PluginBase implements MaestroEngineTaskInterface {
         }
       };
     }
-    $prompt = \Drupal::token()->replace(
+    $prompt = $this->token->replace(
       $prompt,
       [
         'maestro' =>

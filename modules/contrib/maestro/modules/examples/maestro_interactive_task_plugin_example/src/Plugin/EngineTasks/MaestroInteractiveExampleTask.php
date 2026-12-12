@@ -2,11 +2,14 @@
 
 namespace Drupal\maestro_interactive_task_plugin_example\Plugin\EngineTasks;
 
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginBase;
+use Drupal\maestro\Form\MaestroExecuteInteractive;
 use Drupal\maestro\MaestroEngineTaskInterface;
 use Drupal\maestro\MaestroTaskTrait;
-use Drupal\Core\Form\FormStateInterface;
-use Drupal\maestro\Form\MaestroExecuteInteractive;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Maestro Interactive Example Task Plugin.
@@ -22,7 +25,7 @@ use Drupal\maestro\Form\MaestroExecuteInteractive;
  *   task_description = @Translation("The Maestro Engine's Interactive Example task."),
  * )
  */
-class MaestroInteractiveExampleTask extends PluginBase implements MaestroEngineTaskInterface {
+class MaestroInteractiveExampleTask extends PluginBase implements MaestroEngineTaskInterface, ContainerFactoryPluginInterface {
 
   // Please see the \Drupal\maestro\MaestroTaskTrait for details on what's included.
   use MaestroTaskTrait;
@@ -31,16 +34,35 @@ class MaestroInteractiveExampleTask extends PluginBase implements MaestroEngineT
    * Constructor.
    *
    * @param array $configuration
-   *   The incoming configuration information from the engine execution.
-   *   [0] - is the process ID
-   *   [1] - is the queue ID
-   *   The processID and queueID properties are defined in the MaestroTaskTrait.
+   *   The process ID and queue ID, as passed by MaestroEngine::getPluginTask().
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
    */
-  public function __construct(array $configuration = NULL) {
-    if (is_array($configuration)) {
-      $this->processID = $configuration[0];
-      $this->queueID = $configuration[1];
-    }
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    protected EntityTypeManagerInterface $entityTypeManager,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->processID = $configuration[0] ?? 0;
+    $this->queueID = $configuration[1] ?? 0;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('entity_type.manager'),
+    );
   }
 
   /**
@@ -116,7 +138,7 @@ class MaestroInteractiveExampleTask extends PluginBase implements MaestroEngineT
     // custom task needs to execute something on each engine cycle
     // There's currently no API routine to do this as this is so low-level and task specific that
     // there was no need to do so.
-    $queueRecord = \Drupal::entityTypeManager()->getStorage('maestro_queue')->load($this->queueID);
+    $queueRecord = $this->entityTypeManager->getStorage('maestro_queue')->load($this->queueID);
     $queueRecord->set('run_once', 1);
     $queueRecord->save();
     return TRUE;
@@ -248,7 +270,7 @@ class MaestroInteractiveExampleTask extends PluginBase implements MaestroEngineT
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The Example Interactive Task handler is missing and thus the engine will fail to show an execute link to the user. Try to edit and resave the task.'),
+        'reason' => $this->t('The Example Interactive Task handler is missing and thus the engine will fail to show an execute link to the user. Try to edit and resave the task.'),
       ];
     }
 
@@ -257,7 +279,7 @@ class MaestroInteractiveExampleTask extends PluginBase implements MaestroEngineT
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The Example Interactive Task modal option is missing. Try to edit and resave the task.'),
+        'reason' => $this->t('The Example Interactive Task modal option is missing. Try to edit and resave the task.'),
       ];
     }
   }

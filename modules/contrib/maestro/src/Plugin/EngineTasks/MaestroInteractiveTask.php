@@ -2,13 +2,18 @@
 
 namespace Drupal\maestro\Plugin\EngineTasks;
 
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Extension\ModuleHandlerInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginBase;
+use Drupal\Core\Routing\TrustedRedirectResponse;
+use Drupal\Core\Session\AccountProxyInterface;
+use Drupal\maestro\Engine\MaestroEngine;
+use Drupal\maestro\Form\MaestroExecuteInteractive;
 use Drupal\maestro\MaestroEngineTaskInterface;
 use Drupal\maestro\MaestroTaskTrait;
-use Drupal\maestro\Engine\MaestroEngine;
-use Drupal\Core\Form\FormStateInterface;
-use Drupal\maestro\Form\MaestroExecuteInteractive;
-use Drupal\Core\Routing\TrustedRedirectResponse;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Maestro Interactive Task Plugin.
@@ -24,18 +29,51 @@ use Drupal\Core\Routing\TrustedRedirectResponse;
  *   task_description = @Translation("The Maestro Engine's interactive task."),
  * )
  */
-class MaestroInteractiveTask extends PluginBase implements MaestroEngineTaskInterface {
+class MaestroInteractiveTask extends PluginBase implements MaestroEngineTaskInterface, ContainerFactoryPluginInterface {
 
   use MaestroTaskTrait;
 
   /**
    * Constructor.
+   *
+   * @param array $configuration
+   *   The process ID and queue ID, as passed by MaestroEngine::getPluginTask().
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
+   * @param \Drupal\Core\Extension\ModuleHandlerInterface $moduleHandler
+   *   The module handler.
+   * @param \Drupal\Core\Session\AccountProxyInterface $currentUser
+   *   The current user.
    */
-  public function __construct($configuration = NULL) {
-    if (is_array($configuration)) {
-      $this->processID = $configuration[0];
-      $this->queueID = $configuration[1];
-    }
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    protected EntityTypeManagerInterface $entityTypeManager,
+    protected ModuleHandlerInterface $moduleHandler,
+    protected AccountProxyInterface $currentUser,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->processID = $configuration[0] ?? 0;
+    $this->queueID = $configuration[1] ?? 0;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('entity_type.manager'),
+      $container->get('module_handler'),
+      $container->get('current_user'),
+    );
   }
 
   /**
@@ -83,8 +121,8 @@ class MaestroInteractiveTask extends PluginBase implements MaestroEngineTaskInte
   public function execute() {
     // Need to set the run_once flag here
     // as interactive tasks are executed and completed by the user using the Maestro API.
-    $queueRecord = \Drupal::entityTypeManager()->getStorage('maestro_queue')->load($this->queueID);
-    \Drupal::moduleHandler()->invokeAll('maestro_pre_task_execute', [$this->queueID, $this->processID, MaestroEngine::getTaskIdFromQueueId($this->queueID)]);
+    $queueRecord = $this->entityTypeManager->getStorage('maestro_queue')->load($this->queueID);
+    $this->moduleHandler->invokeAll('maestro_pre_task_execute', [$this->queueID, $this->processID, MaestroEngine::getTaskIdFromQueueId($this->queueID)]);
     $queueRecord->set('run_once', 1);
     $queueRecord->save();
 
@@ -143,15 +181,15 @@ class MaestroInteractiveTask extends PluginBase implements MaestroEngineTaskInte
    */
   public function handleExecuteSubmit(array &$form, FormStateInterface $form_state) {
     $queueID = intval($form_state->getValue('maestro_queue_id'));
-    $canExecute = MaestroEngine::canUserExecuteTask($queueID, \Drupal::currentUser()->id());
+    $canExecute = MaestroEngine::canUserExecuteTask($queueID, $this->currentUser->id());
 
     $triggeringElement = $form_state->getTriggeringElement();
     if (strstr($triggeringElement['#id'], 'edit-submit') !== FALSE && $queueID > 0 && $canExecute) {
-      MaestroEngine::completeTask($queueID, \Drupal::currentUser()->id());
+      MaestroEngine::completeTask($queueID, $this->currentUser->id());
     }
     elseif($canExecute) {
       // we'll complete the task, but we'll also flag it as TASK_STATUS_CANCEL.
-      MaestroEngine::completeTask($queueID, \Drupal::currentUser()->id());
+      MaestroEngine::completeTask($queueID, $this->currentUser->id());
       MaestroEngine::setTaskStatus($queueID, TASK_STATUS_CANCEL);
     }
     else {
@@ -171,11 +209,11 @@ class MaestroInteractiveTask extends PluginBase implements MaestroEngineTaskInte
    */
   public function getTaskEditForm(array $task, $templateMachineName) {
     $form = [
-      '#markup' => t('Interactive Task Edit'),
+      '#markup' => $this->t('Interactive Task Edit'),
     ];
 
     // Let modules signal the handlers they wish to share.
-    $handlers = \Drupal::moduleHandler()->invokeAll('maestro_interactive_handlers', []);
+    $handlers = $this->moduleHandler->invokeAll('maestro_interactive_handlers', []);
     $handler_desc = $this->t('The function that contains the form definition for this instance of the interactive task.');
     if (isset($task['handler']) && isset($handlers[$task['handler']])) {
       $handler_desc = $handlers[$task['handler']];
@@ -247,15 +285,15 @@ class MaestroInteractiveTask extends PluginBase implements MaestroEngineTaskInte
     $selected_handler = $new_objective_id = $form_state->getValue('handler');
 
     // Let modules signal the handlers they wish to share.
-    $handlers = \Drupal::moduleHandler()->invokeAll('maestro_interactive_handlers', []);
+    $handlers = $this->moduleHandler->invokeAll('maestro_interactive_handlers', []);
     if ($selected_handler != '' && !function_exists($selected_handler)) {
-      $handler_desc = \Drupal::translation()->translate('This handler form function does not exist.');
+      $handler_desc = $this->t('This handler form function does not exist.');
     }
     elseif (isset($handlers[$selected_handler])) {
       $handler_desc = $handlers[$selected_handler];
     }
     else {
-      $handler_desc = \Drupal::translation()->translate('The function that contains the form definition for this instance of the interactive task.');
+      $handler_desc = $this->t('The function that contains the form definition for this instance of the interactive task.');
     }
 
     $form['handler_help_text'] = [
@@ -325,7 +363,7 @@ class MaestroInteractiveTask extends PluginBase implements MaestroEngineTaskInte
       $validation_information_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The Interactive Task handler is missing and thus the engine will assign the default handler to this task.'),
+        'reason' => $this->t('The Interactive Task handler is missing and thus the engine will assign the default handler to this task.'),
       ];
     }
 
@@ -333,7 +371,7 @@ class MaestroInteractiveTask extends PluginBase implements MaestroEngineTaskInte
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The Interactive Task has not been set up properly.  The "Task Presentation" option is missing and thus the engine will be unable to execute this task.'),
+        'reason' => $this->t('The Interactive Task has not been set up properly.  The "Task Presentation" option is missing and thus the engine will be unable to execute this task.'),
       ];
     }
 
@@ -343,7 +381,7 @@ class MaestroInteractiveTask extends PluginBase implements MaestroEngineTaskInte
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The Interactive Task has not been set up properly.  The Interactive Task requires assignments to actors, roles or other assignment options.'),
+        'reason' => $this->t('The Interactive Task has not been set up properly.  The Interactive Task requires assignments to actors, roles or other assignment options.'),
       ];
     }
   }

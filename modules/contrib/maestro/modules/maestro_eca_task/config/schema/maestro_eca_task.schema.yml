@@ -1,0 +1,26 @@
+eca.condition.plugin.maestro_entity_in_open_process:
+  type: eca.condition.plugin
+  label: 'Maestro: entity is in an open process'
+  mapping:
+    template:
+      type: string
+      label: 'Template'
+    check_identifiers:
+      type: boolean
+      label: 'Look in the process entity identifiers'
+    unique_id:
+      type: string
+      label: 'Entity identifier unique ID'
+    variable:
+      type: string
+      label: 'Process variable holding the entity ID'
+    combine:
+      type: string
+      label: 'When both are used'
+      constraints:
+        Choice:
+          - or
+          - and
+    entity:
+      type: string
+      label: 'Entity'

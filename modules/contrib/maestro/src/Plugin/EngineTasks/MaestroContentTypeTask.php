@@ -2,12 +2,15 @@
 
 namespace Drupal\maestro\Plugin\EngineTasks;
 
-use Drupal\Core\Plugin\PluginBase;
-use Drupal\maestro\MaestroEngineTaskInterface;
-use Drupal\maestro\MaestroTaskTrait;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Plugin\PluginBase;
 use Drupal\maestro\Engine\MaestroEngine;
 use Drupal\maestro\Form\MaestroExecuteInteractive;
+use Drupal\maestro\MaestroEngineTaskInterface;
+use Drupal\maestro\MaestroTaskTrait;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Maestro Content Type Task Plugin.
@@ -23,18 +26,43 @@ use Drupal\maestro\Form\MaestroExecuteInteractive;
  *   task_description = @Translation("The Maestro Engine's content type task."),
  * )
  */
-class MaestroContentTypeTask extends PluginBase implements MaestroEngineTaskInterface {
+class MaestroContentTypeTask extends PluginBase implements MaestroEngineTaskInterface, ContainerFactoryPluginInterface {
 
   use MaestroTaskTrait;
 
   /**
    * Constructor.
+   *
+   * @param array $configuration
+   *   The process ID and queue ID, as passed by MaestroEngine::getPluginTask().
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
    */
-  public function __construct($configuration = NULL) {
-    if (is_array($configuration)) {
-      $this->processID = $configuration[0];
-      $this->queueID = $configuration[1];
-    }
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    protected EntityTypeManagerInterface $entityTypeManager,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->processID = $configuration[0] ?? 0;
+    $this->queueID = $configuration[1] ?? 0;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('entity_type.manager'),
+    );
   }
 
   /**
@@ -82,7 +110,7 @@ class MaestroContentTypeTask extends PluginBase implements MaestroEngineTaskInte
   public function execute() {
     // Need to set the run_once flag here
     // as interactive and content type tasks are executed and completed by the user using the Maestro API.
-    $queueRecord = \Drupal::entityTypeManager()->getStorage('maestro_queue')->load($this->queueID);
+    $queueRecord = $this->entityTypeManager->getStorage('maestro_queue')->load($this->queueID);
     $queueRecord->set('run_once', 1);
     $queueRecord->save();
 
@@ -108,7 +136,7 @@ class MaestroContentTypeTask extends PluginBase implements MaestroEngineTaskInte
    */
   public function getTaskEditForm(array $task, $templateMachineName) {
     $form = [
-      '#markup' => t('Content Type Task Edit'),
+      '#markup' => $this->t('Content Type Task Edit'),
     ];
 
     $form['content_type'] = [
@@ -135,7 +163,7 @@ class MaestroContentTypeTask extends PluginBase implements MaestroEngineTaskInte
       '#required' => FALSE,
     ];
 
-    // Button labels, used only on this task's own content form (see maestro_form_alter()).
+    // Button labels, used only on this task's own content form (see MaestroFormHooks::formAlter()).
     $form['save_label'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Save button label'),
@@ -363,7 +391,7 @@ class MaestroContentTypeTask extends PluginBase implements MaestroEngineTaskInte
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The Content Type Task has not been set up properly.  The "unique identifier" option is missing and thus the engine will be unable to execute this task.'),
+        'reason' => $this->t('The Content Type Task has not been set up properly.  The "unique identifier" option is missing and thus the engine will be unable to execute this task.'),
       ];
     }
 
@@ -371,7 +399,7 @@ class MaestroContentTypeTask extends PluginBase implements MaestroEngineTaskInte
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The Content Type Task has not been set up properly.  The "content type" option is missing and thus the engine will be unable to execute this task.'),
+        'reason' => $this->t('The Content Type Task has not been set up properly.  The "content type" option is missing and thus the engine will be unable to execute this task.'),
       ];
     }
 
@@ -379,7 +407,7 @@ class MaestroContentTypeTask extends PluginBase implements MaestroEngineTaskInte
       $validation_failure_tasks[] = [
         'taskID' => $task['id'],
         'taskLabel' => $task['label'],
-        'reason' => t('The Content Type Task has not been set up properly.  The "Return Path" option is missing and thus the engine will be unable to execute this task.'),
+        'reason' => $this->t('The Content Type Task has not been set up properly.  The "Return Path" option is missing and thus the engine will be unable to execute this task.'),
       ];
     }
   }

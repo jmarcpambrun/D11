@@ -1,13 +1,13 @@
 name: 'Maestro ReactFlow Trace Viewer'
 type: module
 description: 'Read-only visual trace overlay for a Maestro process instance, superimposed on the ReactFlow template diagram.'
-core_version_requirement: ^10 || ^11
+core_version_requirement: ^11.2 || ^12
 package: Maestro
 dependencies:
   - maestro:maestro
   - maestro_reactflow_template_builder
 
-# Information added by Drupal.org packaging script on 2026-11-18
-version: '4.6.1'
+# Information added by Drupal.org packaging script on 2026-12-11
+version: '4.7.0'
 project: 'maestro'
-datestamp: 1795023345
+datestamp: 1797010942

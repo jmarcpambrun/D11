@@ -2,10 +2,13 @@
 
 namespace Drupal\maestro_eca_task\Plugin\EngineTasks;
 
-use Drupal\Core\Plugin\PluginBase;
-use Drupal\maestro\MaestroEngineTaskInterface;
-use Drupal\maestro\MaestroTaskTrait;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Plugin\PluginBase;
+use Drupal\eca\Service\ContentEntityTypes;
 use Drupal\eca_base\BaseEvents;
 use Drupal\eca_base\Event\CustomEvent;
 use Drupal\eca_content\Event\ContentEntityCustomEvent;
@@ -13,8 +16,12 @@ use Drupal\eca_content\Event\ContentEntityEvents;
 use Drupal\eca_content\Plugin\ECA\Event\ContentEntityEvent;
 use Drupal\maestro\Engine\MaestroEngine;
 use Drupal\maestro\Form\MaestroExecuteInteractive;
+use Drupal\maestro\MaestroEngineTaskInterface;
+use Drupal\maestro\MaestroTaskTrait;
 use Drupal\maestro_eca_task\Event\MaestroEcaEntityEvent;
 use Entity;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\EventDispatcher\GenericEvent;
 
 /**
@@ -29,18 +36,63 @@ use Symfony\Component\EventDispatcher\GenericEvent;
  *   task_description = @Translation("ECA Event Task. Fire a Event for which ECA can manage."),
  * )
  */
-class MaestroEcaEventTask extends PluginBase implements MaestroEngineTaskInterface {
+class MaestroEcaEventTask extends PluginBase implements MaestroEngineTaskInterface, ContainerFactoryPluginInterface {
 
   use MaestroTaskTrait;
 
   /**
-   * {@inheritDoc}
+   * Logger channel.
+   *
+   * @var \Drupal\Core\Logger\LoggerChannelInterface
    */
-  public function __construct(array $configuration = NULL) {
-    if (is_array($configuration)) {
-      $this->processID = $configuration[0];
-      $this->queueID = $configuration[1];
-    }
+  protected LoggerChannelInterface $logger;
+
+  /**
+   * Constructor.
+   *
+   * @param array $configuration
+   *   The process ID and queue ID, as passed by MaestroEngine::getPluginTask().
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
+   * @param \Drupal\Core\Logger\LoggerChannelFactoryInterface $logger_factory
+   *   The logger channel factory.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
+   * @param \Drupal\eca\Service\ContentEntityTypes $contentEntityTypes
+   *   The ECA content entity types service.
+   * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface $eventDispatcher
+   *   The event dispatcher.
+   */
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    LoggerChannelFactoryInterface $logger_factory,
+    protected EntityTypeManagerInterface $entityTypeManager,
+    protected ContentEntityTypes $contentEntityTypes,
+    protected EventDispatcherInterface $eventDispatcher,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->processID = $configuration[0] ?? 0;
+    $this->queueID = $configuration[1] ?? 0;
+    $this->logger = $logger_factory->get('maestro_eca_task');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('logger.factory'),
+      $container->get('entity_type.manager'),
+      $container->get('eca.service.content_entity_types'),
+      $container->get('event_dispatcher'),
+    );
   }
 
   /**
@@ -97,7 +149,7 @@ class MaestroEcaEventTask extends PluginBase implements MaestroEngineTaskInterfa
         $identifier = MaestroEngine::getProcessVariable($task_pv, $this->processID);
       }
       else {
-        \Drupal::logger('maestro_eca_task')->critical($this->t('Process Variable not defined for entity identifier. Please fix the task.'));
+        $this->logger->critical($this->t('Process Variable not defined for entity identifier. Please fix the task.'));
       }
     }
 
@@ -108,22 +160,22 @@ class MaestroEcaEventTask extends PluginBase implements MaestroEngineTaskInterfa
       $event_name = $task['data']['eca']['event_name'] ?: 'maestro.eca_event';
       $entity = NULL;
       if($entity_type && $entity_id) {
-        $storage = \Drupal::entityTypeManager()->getStorage($entity_type);
+        $storage = $this->entityTypeManager->getStorage($entity_type);
         $entity = $storage->load($entity_id);
       }
       if($entity) {
-        $entity_types_service = \Drupal::service('eca.service.content_entity_types');
+        $entity_types_service = $this->contentEntityTypes;
         $event = new ContentEntityCustomEvent($entity, $entity_types_service, $event_name, ['is_maestro' => 1, 'event_id' => $event_name, 'maestro_object' => $entity]);
-        \Drupal::service('event_dispatcher')->dispatch($event, ContentEntityEvents::CUSTOM);
+        $this->eventDispatcher->dispatch($event, ContentEntityEvents::CUSTOM);
         $returnValue = TRUE; // This is the only path that completes the task.
       }
       else {
-        \Drupal::logger('maestro_eca_task')->critical($this->t('The entity is unable to be loaded. QueueID: @queue_id', ['@queue_id' => $this->queueID]));
+        $this->logger->critical($this->t('The entity is unable to be loaded. QueueID: @queue_id', ['@queue_id' => $this->queueID]));
       }
       
     }
     else {
-      \Drupal::logger('maestro_eca_task')->critical($this->t('The entity identifier is missing. Unable to continue. QueueID: @queue_id', ['@queue_id' => $this->queueID]));
+      $this->logger->critical($this->t('The entity identifier is missing. Unable to continue. QueueID: @queue_id', ['@queue_id' => $this->queueID]));
     }
     return $returnValue;
   }

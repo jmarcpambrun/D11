@@ -2,9 +2,10 @@
 
 namespace Drupal\maestro;
 
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\maestro\Engine\MaestroEngine;
-use Drupal\user\Entity\User;
 
 /**
  * MaestroTaskTrait.
@@ -43,6 +44,47 @@ trait MaestroTaskTrait {
    * @var int
    */
   protected $completionStatus = MAESTRO_TASK_COMPLETION_NORMAL;
+
+  /**
+   * The module handler, set by the Maestro task plugin manager.
+   *
+   * Named distinctly so it cannot collide with a $moduleHandler property that
+   * a task plugin declares for its own constructor injection.
+   *
+   * @var \Drupal\Core\Extension\ModuleHandlerInterface|null
+   *
+   * @see \Drupal\maestro\MaestroEngineTasksPluginManager::createInstance()
+   */
+  protected ?ModuleHandlerInterface $maestroModuleHandler = NULL;
+
+  /**
+   * The entity type manager, set by the Maestro task plugin manager.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface|null
+   *
+   * @see \Drupal\maestro\MaestroEngineTasksPluginManager::createInstance()
+   */
+  protected ?EntityTypeManagerInterface $maestroEntityTypeManager = NULL;
+
+  /**
+   * Sets the module handler used by the shared task methods.
+   *
+   * @param \Drupal\Core\Extension\ModuleHandlerInterface $module_handler
+   *   The module handler.
+   */
+  public function setMaestroModuleHandler(ModuleHandlerInterface $module_handler): void {
+    $this->maestroModuleHandler = $module_handler;
+  }
+
+  /**
+   * Sets the entity type manager used by the shared task methods.
+   *
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
+   *   The entity type manager.
+   */
+  public function setMaestroEntityTypeManager(EntityTypeManagerInterface $entity_type_manager): void {
+    $this->maestroEntityTypeManager = $entity_type_manager;
+  }
 
   /**
    * Returns the value of the execution status protected variable denoting if the execution of this task is complete.
@@ -270,7 +312,7 @@ trait MaestroTaskTrait {
       '#type' => 'table',
       '#tree' => TRUE,
       '#header' => [$this->t('Delete'), $this->t('To What'), $this->t('By'), $this->t('Assignee')],
-      '#empty' => t('There are no assignments.'),
+      '#empty' => $this->t('There are no assignments.'),
     ];
 
     isset($task['assigned']) ? $assignments = explode(',', $task['assigned']) : $assignments = [];
@@ -412,7 +454,7 @@ trait MaestroTaskTrait {
       '#type' => 'table',
       '#tree' => TRUE,
       '#header' => [$this->t('Delete'), $this->t('To What'), $this->t('By'), $this->t('Assignee'), $this->t('Notification Type')],
-      '#empty' => t('There are no notifications.'),
+      '#empty' => $this->t('There are no notifications.'),
     ];
 
     if (array_key_exists('notifications', $task) && array_key_exists('notification_assignments', $task['notifications'])) {
@@ -445,7 +487,7 @@ trait MaestroTaskTrait {
       }
     }
 
-    if (\Drupal::moduleHandler()->moduleExists('token')) {
+    if ($this->maestroModuleHandler->moduleExists('token')) {
       $form['edit_task_notifications']['token_tree'] = [
         '#theme' => 'token_tree_link',
         '#token_types' => ['maestro'],
@@ -604,7 +646,7 @@ trait MaestroTaskTrait {
         // alright, formulate the assignment.
         if ($taskAssignments['select_assigned_user'] != '' && $taskAssignments['select_assign_to'] == 'user') {
           // Need to get the username.
-          $account = User::load($taskAssignments['select_assigned_user']);
+          $account = $this->maestroEntityTypeManager->getStorage('user')->load($taskAssignments['select_assigned_user']);
           $assignee = $account->getAccountName();
         }
         elseif ($taskAssignments['select_assigned_role'] != '' && $taskAssignments['select_assign_to'] == 'role') {
@@ -644,7 +686,7 @@ trait MaestroTaskTrait {
         // alright, formulate the assignment.
         if ($taskNotifications['select_notification_user'] != '' && $taskNotifications['select_notification_to'] == 'user') {
           // Need to get the username.
-          $account = User::load($taskNotifications['select_notification_user']);
+          $account = $this->maestroEntityTypeManager->getStorage('user')->load($taskNotifications['select_notification_user']);
           $assignee = $account->getAccountName();
         }
         elseif ($taskNotifications['select_notification_role'] != '' && $taskNotifications['select_notification_to'] == 'role') {
@@ -676,7 +718,7 @@ trait MaestroTaskTrait {
     $task['notifications']['escalation_after'] = $taskNotifications['escalation_after'] ?? '';
 
     // Let other modules do their own assignments and notifications and any other task mods they want.
-    \Drupal::moduleHandler()->invokeAll('maestro_pre_task_save', [$templateMachineName, $taskID, &$task, $taskAssignments, $taskNotifications]);
+    $this->maestroModuleHandler->invokeAll('maestro_pre_task_save', [$templateMachineName, $taskID, &$task, $taskAssignments, $taskNotifications]);
 
     // Finally save the task.
     $result = MaestroEngine::saveTemplateTask($templateMachineName, $taskID, $task);
