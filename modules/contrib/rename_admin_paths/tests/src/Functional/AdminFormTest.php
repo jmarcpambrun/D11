@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Drupal\Tests\rename_admin_paths\Functional;
 
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests to ensure that the admin form works correctly.
- *
- * @group rename_admin_paths
  */
+#[Group('rename_admin_paths')]
+#[RunTestsInSeparateProcesses]
 class AdminFormTest extends BrowserTestBase {
 
   /**
@@ -21,7 +23,7 @@ class AdminFormTest extends BrowserTestBase {
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['rename_admin_paths'];
+  protected static $modules = ['views', 'rename_admin_paths'];
 
   /**
    * Setup admin user.
@@ -56,9 +58,9 @@ class AdminFormTest extends BrowserTestBase {
     $this->drupalGet('admin/config/system/rename-admin-paths');
 
     $this->submitForm([
-      'admin_path' => 1,
+      'admin_path' => TRUE,
       'admin_path_value' => 'backend',
-      'user_path' => 1,
+      'user_path' => TRUE,
       'user_path_value' => 'member',
     ], 'Save configuration');
 

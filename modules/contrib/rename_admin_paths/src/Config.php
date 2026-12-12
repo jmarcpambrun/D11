@@ -51,7 +51,7 @@ class Config {
    *   TRUE if the path is enabled.
    */
   public function isPathEnabled(string $path): bool {
-    return (int) $this->configImmutable->get(sprintf('%s_path', $path)) === 1;
+    return (bool) $this->configImmutable->get(sprintf('%s_path', $path));
   }
 
   /**
@@ -72,10 +72,10 @@ class Config {
    *
    * @param string $path
    *   The path to override.
-   * @param int $enabled
-   *   Zero if disabled, one if enabled.
+   * @param bool $enabled
+   *   TRUE if enabled.
    */
-  public function setPathEnabled(string $path, int $enabled): void {
+  public function setPathEnabled(string $path, bool $enabled): void {
     $this->configEditable->set(sprintf('%s_path', $path), $enabled);
   }
 

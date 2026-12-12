@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\rename_admin_paths\Unit\Form;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Drupal\Tests\UnitTestCase;
 use Drupal\rename_admin_paths\Form\RenameAdminPathsValidator;
 
@@ -12,6 +14,7 @@ use Drupal\rename_admin_paths\Form\RenameAdminPathsValidator;
  *
  * @group rename_admin_paths
  */
+#[Group('rename_admin_paths')]
 class RenameAdminPathsValidatorTest extends UnitTestCase {
 
   /**
@@ -22,6 +25,7 @@ class RenameAdminPathsValidatorTest extends UnitTestCase {
    *
    * @dataProvider defaultPaths
    */
+  #[DataProvider('defaultPaths')]
   public function testMatchDefaultPath(string $value): void {
     $this->assertTrue(RenameAdminPathsValidator::isDefaultPath($value));
   }
@@ -49,6 +53,7 @@ class RenameAdminPathsValidatorTest extends UnitTestCase {
    *
    * @dataProvider nonDefaultPaths
    */
+  #[DataProvider('nonDefaultPaths')]
   public function testDefaultPath(string $value): void {
     $this->assertFalse(RenameAdminPathsValidator::isDefaultPath($value));
   }
@@ -73,6 +78,7 @@ class RenameAdminPathsValidatorTest extends UnitTestCase {
    *
    * @dataProvider validPaths
    */
+  #[DataProvider('validPaths')]
   public function testValidPath(string $value): void {
     $this->assertTrue(RenameAdminPathsValidator::isValidPath($value));
   }
@@ -105,6 +111,7 @@ class RenameAdminPathsValidatorTest extends UnitTestCase {
    *
    * @dataProvider invalidPaths
    */
+  #[DataProvider('invalidPaths')]
   public function testInvalidPath(string $value): void {
     $this->assertFalse(RenameAdminPathsValidator::isValidPath($value));
   }

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Drupal\Tests\rename_admin_paths\Functional;
 
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test to confirm access permissions.
- *
- * @group rename_admin_paths
  */
+#[Group('rename_admin_paths')]
+#[RunTestsInSeparateProcesses]
 class AccessTest extends BrowserTestBase {
 
   /**
@@ -39,9 +41,9 @@ class AccessTest extends BrowserTestBase {
     $this->drupalGet('admin/config/system/rename-admin-paths');
 
     $this->submitForm([
-      'admin_path' => 1,
+      'admin_path' => TRUE,
       'admin_path_value' => 'backend',
-      'user_path' => 0,
+      'user_path' => FALSE,
       'user_path_value' => 'member',
     ], 'Save configuration');
 

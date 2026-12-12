@@ -119,7 +119,7 @@
         "drupal/range": "1.6",
         "drupal/rdf": "^4.0",
         "drupal/real_aes": "^2.8",
-        "drupal/rename_admin_paths": "3.1",
+        "drupal/rename_admin_paths": "^3.2",
         "drupal/rules": "4.0.1",
         "drupal/scheduler": "^2.3",
         "drupal/schema_based_config_forms": "1.0-beta6",

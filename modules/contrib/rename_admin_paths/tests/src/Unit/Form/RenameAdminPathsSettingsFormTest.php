@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\rename_admin_paths\Unit\Form;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\TypedConfigManagerInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteBuilderInterface;
 use Drupal\Tests\UnitTestCase;
@@ -19,6 +24,7 @@ use Prophecy\PhpUnit\ProphecyTrait;
  *
  * @group rename_admin_paths
  */
+#[Group('rename_admin_paths')]
 class RenameAdminPathsSettingsFormTest extends UnitTestCase {
 
   use ProphecyTrait;
@@ -27,7 +33,7 @@ class RenameAdminPathsSettingsFormTest extends UnitTestCase {
    * Test when an invalid value is provided.
    */
   public function testValidatePathWithoutValue(): void {
-    $element = [];
+    $element = ['#value' => ''];
     $this->getForm()->validate($element, $this->getInvalidFormState());
   }
 
@@ -39,6 +45,7 @@ class RenameAdminPathsSettingsFormTest extends UnitTestCase {
    *
    * @dataProvider validValues
    */
+  #[DataProvider('validValues')]
   public function testWithValidValue(string $value): void {
     $element = ['#value' => $value];
     $this->getForm()->validate($element, $this->getValidFormState());
@@ -52,6 +59,7 @@ class RenameAdminPathsSettingsFormTest extends UnitTestCase {
    *
    * @dataProvider invalidValues
    */
+  #[DataProvider('invalidValues')]
   public function testWithInvalidValue(string $value): void {
     $element = ['#value' => $value];
     $this->getForm()->validate($element, $this->getInvalidFormState());
@@ -107,8 +115,14 @@ class RenameAdminPathsSettingsFormTest extends UnitTestCase {
 
     $routeBuilder = $this->createMock(RouteBuilderInterface::class);
 
+    $cache = $this->createMock(CacheBackendInterface::class);
+
+    $module_handler = $this->createMock(ModuleHandlerInterface::class);
+
+    $entity_type_manager = $this->createStub(EntityTypeManagerInterface::class);
+
     $settings_form = new RenameAdminPathsSettingsForm(
-      $config_factory, $typed_config_manager, $config, $routeBuilder,
+      $config_factory, $typed_config_manager, $config, $routeBuilder, $cache, $module_handler, $entity_type_manager
     );
     // Inject StringTranslationTrait.
     $settings_form->setStringTranslation($this->getStringTranslationStub());

@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\rename_admin_paths\Hook;
 
 use Drupal\Core\Url;
 use Drupal\Core\Link;
+use Drupal\Core\Routing\AdminContext;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 
@@ -11,6 +14,10 @@ use Drupal\Core\Hook\Attribute\Hook;
  * OOP hooks for the Rename Admin Paths module.
  */
 class RenameAdminPathsHooks {
+
+  public function __construct(
+    protected readonly AdminContext $adminContext,
+  ) {}
 
   /**
    * Implements hook_help().
@@ -33,6 +40,16 @@ class RenameAdminPathsHooks {
 
       default:
         return '';
+    }
+  }
+
+  /**
+   * Implements hook_preprocess_HOOK().
+   */
+  #[Hook('preprocess_html')]
+  public function preprocessHtml(array &$variables): void {
+    if ($this->adminContext->isAdminRoute()) {
+      $variables['attributes']['class'][] = 'path-admin';
     }
   }
 

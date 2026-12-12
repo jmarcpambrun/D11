@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\rename_admin_paths\Unit\EventSubscriber;
 
+use PHPUnit\Framework\Attributes\Group;
 use Drupal\Core\Routing\RouteBuildEvent;
 use Drupal\Tests\UnitTestCase;
 use Drupal\rename_admin_paths\Config;
@@ -16,6 +17,7 @@ use Symfony\Component\Routing\RouteCollection;
  *
  * @group rename_admin_paths
  */
+#[Group('rename_admin_paths')]
 class RenameAdminPathEventSubscriberTest extends UnitTestCase {
 
   /**

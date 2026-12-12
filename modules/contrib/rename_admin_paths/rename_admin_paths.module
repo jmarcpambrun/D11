@@ -24,8 +24,7 @@ function rename_admin_paths_help(string $routeName, RouteMatchInterface $routeMa
 /**
  * Implements hook_preprocess_HOOK().
  */
+#[LegacyHook]
 function rename_admin_paths_preprocess_html(array &$variables): void {
-  if (\Drupal::service('router.admin_context')->isAdminRoute()) {
-    $variables['attributes']['class'][] = 'path-admin';
-  }
+  \Drupal::service(RenameAdminPathsHooks::class)->preprocessHtml($variables);
 }
