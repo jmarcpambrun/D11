@@ -30,6 +30,11 @@ Configure your site for encryption as follows:
 
       `dd if=/dev/urandom bs=32 count=1 | base64 -i -`
 
+    - Option 3: If /dev/urandom is not available, you can use openssl to
+      generate a 256-bit key.
+
+      `openssl rand -base64 32 > /path/to/encryption.key`
+
 3. Create a key using the Key module (at /admin/config/system/keys/add).
     - Select "Encryption" for the key type.
     - Select "256" for the key size.
@@ -39,9 +44,6 @@ Configure your site for encryption as follows:
       for production use.
     - The File provider is more secure, especially if the file is stored outside
       of the web root directory.
-    - An even more secure option is to use an off-site key management service,
-      such as [Lockr](https://www.drupal.org/project/lockr) or
-      [Townsend Security's Alliance Key Manager](https://www.drupal.org/project/townsec_key)
     - Click "Save".
 4. Create an encryption profile using the Encrypt module (at
    /admin/config/system/encryption/profiles/add).
