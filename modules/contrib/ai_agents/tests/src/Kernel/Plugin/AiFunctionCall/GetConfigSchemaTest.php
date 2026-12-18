@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\ai_agents\Kernel\Plugin\AiFunctionCall;
 
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group ai_agents
  */
 #[RunTestsInSeparateProcesses]
+#[Group('ai_agents')]
 final class GetConfigSchemaTest extends KernelTestBase {
 
   /**
@@ -127,7 +129,7 @@ final class GetConfigSchemaTest extends KernelTestBase {
     $textual_result = $function_call->getReadableOutput();
 
     $this->assertIsString($textual_result);
-    $this->assertStringContainsString('admin_compact_mode', $textual_result);
+    $this->assertStringContainsString('mail_notification', $textual_result);
     $this->assertStringContainsString('weight_select_max', $textual_result);
   }
 
@@ -159,7 +161,7 @@ final class GetConfigSchemaTest extends KernelTestBase {
     $textual_result = $function_call->getReadableOutput();
 
     $this->assertIsString($textual_result);
-    $this->assertStringContainsString('admin_compact_mode', $textual_result);
+    $this->assertStringContainsString('mail_notification', $textual_result);
     $this->assertStringContainsString('weight_select_max', $textual_result);
   }
 

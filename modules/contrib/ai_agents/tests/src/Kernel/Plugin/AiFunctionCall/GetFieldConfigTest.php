@@ -6,6 +6,7 @@ namespace Drupal\Tests\ai_agents\Kernel\Plugin\AiFunctionCall;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\ai\Service\FunctionCalling\ExecutableFunctionCallInterface;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group ai_agents
  */
 #[RunTestsInSeparateProcesses]
+#[Group('ai_agents')]
 final class GetFieldConfigTest extends KernelTestBase {
 
   /**
@@ -153,7 +155,7 @@ final class GetFieldConfigTest extends KernelTestBase {
     $this->assertStringContainsString('field_name: body', $result, 'The field name is present in the result.');
     $this->assertStringContainsString('required: false', $result, 'The field required status is present in the result.');
     $this->assertStringContainsString('label: Body', $result, 'The field label is present in the result.');
-    $this->assertStringContainsString('default_value: {  }', $result, 'The default value is present in the result.');
+    $this->assertMatchesRegularExpression('/default_value:\ \{ *\}/', $result, 'The default value is present in the result.');
     // Should not get title information as we did not request it.
     $this->assertStringNotContainsString('field_name: title', $result, 'The title field information is not present in the result.');
   }

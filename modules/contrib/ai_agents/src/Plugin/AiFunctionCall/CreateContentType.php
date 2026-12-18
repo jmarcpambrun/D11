@@ -55,7 +55,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
       description: new TranslatableMarkup("Whether preview mode is enabled or not. 0 is disabled, 2 is required, 1 is optional."),
       default_value: DRUPAL_OPTIONAL,
       constraints: [
-        'Choice' => [DRUPAL_REQUIRED, DRUPAL_OPTIONAL, DRUPAL_DISABLED],
+        'Choice' => ['choices' => [DRUPAL_REQUIRED, DRUPAL_OPTIONAL, DRUPAL_DISABLED]],
       ],
     ),
     'display_submitted' => new ContextDefinition(

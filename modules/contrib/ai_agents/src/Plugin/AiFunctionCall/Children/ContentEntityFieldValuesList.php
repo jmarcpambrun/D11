@@ -30,7 +30,7 @@ use Drupal\ai\Base\FunctionCallBase;
       required: TRUE,
       multiple: TRUE,
       constraints: [
-        'ComplexToolItems' => ContentEntityFieldValue::class,
+        'ComplexToolItems' => ['value' => ContentEntityFieldValue::class],
       ],
     ),
   ],

@@ -6,6 +6,7 @@ namespace Drupal\Tests\ai_agents\Kernel\Plugin\AiFunctionCall;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\ai\Service\FunctionCalling\ExecutableFunctionCallInterface;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group ai_agents
  */
 #[RunTestsInSeparateProcesses]
+#[Group('ai_agents')]
 final class ListContentEntitiesTest extends KernelTestBase {
 
   /**
@@ -254,7 +256,7 @@ final class ListContentEntitiesTest extends KernelTestBase {
     $result = $tool->getReadableOutput();
     // Check so the result is string and contains the articles.
     $this->assertIsString($result, 'The result is a string.');
-    $this->assertStringContainsString('{  }', $result, 'The result contains no content entities found.');
+    $this->assertMatchesRegularExpression('/\{ *\}/', $result, 'The result contains no content entities found.');
   }
 
   /**
@@ -280,7 +282,7 @@ final class ListContentEntitiesTest extends KernelTestBase {
     $result = $tool->getReadableOutput();
     // Check so the result is string and contains the articles.
     $this->assertIsString($result, 'The result is a string.');
-    $this->assertStringContainsString('{  }', $result, 'The result contains no content entities found.');
+    $this->assertMatchesRegularExpression('/\{ *\}/', $result, 'The result contains no content entities found.');
   }
 
   /**

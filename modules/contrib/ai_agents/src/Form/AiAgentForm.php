@@ -417,6 +417,18 @@ final class AiAgentForm extends EntityForm {
       $this->moduleHandler->moduleExists('token'),
     );
 
+    // Lives on the entity form only: the modeler has its own "Enabled" field.
+    // Placed right after the description, with the other basic settings.
+    $position = array_search('description', array_keys($form), TRUE) + 1;
+    $form = array_slice($form, 0, $position, TRUE) + [
+      'status' => [
+        '#type' => 'checkbox',
+        '#title' => $this->t('Enabled'),
+        '#description' => $this->t('A disabled agent cannot run. An agent is disabled when it loses one of its tools, a default information tool or a tool with tool settings because a module is uninstalled.'),
+        '#default_value' => $this->entity->status(),
+      ],
+    ] + array_slice($form, $position, NULL, TRUE);
+
     // Which provider, model and model configuration this agent runs with. This
     // lives on the entity form only, since the Modeler API round-trips its
     // component configuration as scalars.
@@ -475,7 +487,8 @@ final class AiAgentForm extends EntityForm {
         $forced_disabled = [];
 
         foreach ($override_enforcements as $toolId => $enforcement) {
-          $definition = $function_call_plugin_manager->getDefinition($toolId);
+          // An override can keep a tool whose module is uninstalled.
+          $definition = $function_call_plugin_manager->getDefinition($toolId, FALSE);
           $tool_name = $definition['name'] ?? $toolId;
           $override_labels = implode(', ', $enforcement['labels']);
 

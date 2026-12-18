@@ -2,14 +2,14 @@ name: AI Agents Extra
 type: module
 description: Extra Agents (Views, Webform, Module) that still are experimental.
 package: AI Tools
-core_version_requirement: ^10.3 || ^11
+core_version_requirement: ^11 || ^12
 lifecycle: experimental
 hidden: true
 
 dependencies:
   - ai_agents:ai_agents
 
-# Information added by Drupal.org packaging script on 2026-09-02
-version: '1.4.0-beta1'
+# Information added by Drupal.org packaging script on 2026-12-14
+version: '1.4.0-rc1'
 project: 'ai_agents'
-datestamp: 1788349289
+datestamp: 1797259616

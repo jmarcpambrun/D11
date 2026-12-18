@@ -9,10 +9,11 @@ include:
 variables:
   _PHPUNIT_EXTRA: --verbose --suppress-deprecations
   CORE_STABLE: '11.x-dev'
-  OPT_IN_TEST_PREVIOUS_MAJOR: 1
+  OPT_IN_TEST_PREVIOUS_MAJOR: 0
   OPT_IN_TEST_CURRENT: 1
   OPT_IN_TEST_NEXT_MINOR: 0
-  OPT_IN_TEST_NEXT_MAJOR: 0
+  OPT_IN_TEST_NEXT_MAJOR: 1
+  _AUTORUN_NEXT_MAJOR: 'push-and-mr'
   _PHPUNIT_CONCURRENT: 1
   _CSPELL_IGNORE_PATHS: "'.cspell-project-words.txt', 'tests/assets', 'js/micromodal.min.js'"
 pages:
@@ -28,3 +29,23 @@ phpstan:
   allow_failure: false
   before_script:
     - composer require --dev drush/drush
+
+# @todo Make the next major jobs blocking once the dependencies in
+#   _LENIENT_ALLOW_LIST have a Drupal 12 release.
+composer (next major):
+  allow_failure: true
+  variables:
+    # Ignore the drupal/core constraint of dependencies without a Drupal 12
+    # release.
+    _LENIENT_ALLOW_LIST: 'ai_ckeditor,ai_content_suggestions,ai_logging,ai_translate,ai_validations,field_widget_actions,webform'
+  before_script:
+    # Require AI 1.6, the first AI release that supports Drupal 12.
+    - composer require 'drupal/ai:^1.6@beta' --no-update
+phpstan (next major):
+  allow_failure: true
+phpunit (next major):
+  allow_failure: true
+  variables:
+    # Suppress Drupal 13 deprecations so they do not fail Drupal 12 test runs.
+    # @todo Remove once the Drupal 13 deprecations are fixed.
+    _RUNTESTS_EXTRA: '--suppress-deprecations'

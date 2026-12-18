@@ -37,6 +37,58 @@ adding additional prompt information or config. Alternatively, you can
 completely rewrite the prompt by clicking its "override" link. **Once the prompt
 has been overridden, the file in the codebase will NOT be used**.
 
+### Uninstalling a module that provides tools
+An agent depends on the module that provides each of its tools, and on the
+modules that each tool needs. This includes the tools in the default
+information tools and the tools with tool settings. An agent override depends
+on the modules of the tools that it adds or that have tool settings in the
+override.
+
+When you uninstall one of these modules, Drupal keeps the agents and the
+overrides, and removes the tools of that module:
+
+- from the tool list, the tool settings, the tool usage limits and the default
+  information tools of each agent;
+- from the tools to add and the tool settings of each override. The override
+  keeps its tools to remove and its tool usage limits, so that it still
+  applies them if the module is installed again.
+
+The uninstall confirmation page lists these agents and overrides under the
+configuration that will be updated. Installing the module again does not add
+the tools back.
+
+An agent that loses one of its tools, a default information tool or a tool
+with tool settings is also disabled, and a warning is logged with the agent,
+the module and the tools. Without the tool, the agent could keep looking for
+another way to do its task until it reaches its maximum loops, on every run.
+Review the agent, and enable it again. Losing only the module of the AI
+provider or of the short term memory plugin does not disable the agent.
+
+Drupal still deletes an agent or override that has an enforced dependency on
+the module. It also deletes an override that has **Fail if parent missing**
+turned on when its parent agent does not exist, because such an override
+cannot be saved. The confirmation page lists these under the configuration
+that will be deleted. If the parent agent is deleted by the same uninstall,
+for example because of an enforced dependency, the override is kept and
+cannot be saved until it points to an existing agent.
+
+### Disabled agents
+You can disable an agent with the **Enabled** checkbox on its form, or with the
+**Disable** operation in the agent list. The **Enabled** column of the list
+shows which agents are disabled.
+
+A disabled agent does not run. Running it throws an
+`AgentDisabledException` that identifies the agent by its machine name.
+For example, the AI Agents Explorer shows this message for `my_agent`:
+
+> The AI agent "my_agent" is disabled. Review the agent and enable it again before you run it.
+
+The AI chatbot shows its general error message and writes the
+error to the log. When another agent calls it as a tool, the calling agent
+gets the message as the tool result.
+Disabled agents stay available in forms and lists, so the configuration that
+uses them still loads.
+
 ## Using the AI Agents
 Please refer to the instructions for the module you have chosen for utilising
 the AI Agents, or else refer to the developer guide for assistance using the AI

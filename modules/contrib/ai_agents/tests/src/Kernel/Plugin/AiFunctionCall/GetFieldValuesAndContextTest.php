@@ -6,6 +6,7 @@ namespace Drupal\Tests\ai_agents\Kernel\Plugin\AiFunctionCall;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\ai\Service\FunctionCalling\ExecutableFunctionCallInterface;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group ai_agents
  */
 #[RunTestsInSeparateProcesses]
+#[Group('ai_agents')]
 final class GetFieldValuesAndContextTest extends KernelTestBase {
 
   /**
@@ -141,7 +143,7 @@ final class GetFieldValuesAndContextTest extends KernelTestBase {
     // Check so the result is string and contains the field information.
     $this->assertIsString($result, 'The result is a string.');
     $this->assertStringContainsString('field_name: description', $result, 'The field name is present in the result.');
-    $this->assertStringContainsString('default_value: {  }', $result, 'The field default value is present in the result.');
+    $this->assertMatchesRegularExpression('/default_value:\ \{ *\}/', $result, 'The field default value is present in the result.');
     $this->assertStringContainsString('target_entity_type: null', $result, 'The target entity type is present in the result.');
     $this->assertStringContainsString('values_to_fill:', $result, 'The values to fill section is present in the result.');
     // Should not get label information as we did not request it.

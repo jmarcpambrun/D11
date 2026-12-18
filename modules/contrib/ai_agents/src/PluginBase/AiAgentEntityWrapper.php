@@ -41,6 +41,7 @@ use Drupal\ai_agents\Event\AgentStartedExecutionEvent;
 use Drupal\ai_agents\Event\AgentToolFinishedExecutionEvent;
 use Drupal\ai_agents\Event\AgentToolPreExecuteEvent;
 use Drupal\ai_agents\Event\BuildSystemPromptEvent;
+use Drupal\ai_agents\Exception\AgentDisabledException;
 use Drupal\ai_agents\Output\StructuredResultData;
 use Drupal\ai_agents\Output\StructuredResultDataInterface;
 use Drupal\ai_agents\Plugin\AiFunctionCall\AiAgentWrapper;
@@ -615,6 +616,8 @@ class AiAgentEntityWrapper implements PluginInterfacesAiAgentInterface, ConfigAi
    * {@inheritDoc}
    */
   public function determineSolvability() {
+    // Check first, so a disabled agent fires no events and calls no provider.
+    $this->ensureEnabled();
     // Reset error state for this new execution attempt.
     $this->lastError = NULL;
     // We check if a thread id exists or if we should generate one.
@@ -1075,6 +1078,7 @@ class AiAgentEntityWrapper implements PluginInterfacesAiAgentInterface, ConfigAi
    * {@inheritDoc}
    */
   public function solve() {
+    $this->ensureEnabled();
     return $this->question;
   }
 
@@ -1184,6 +1188,7 @@ class AiAgentEntityWrapper implements PluginInterfacesAiAgentInterface, ConfigAi
    * {@inheritDoc}
    */
   public function answerQuestion() {
+    $this->ensureEnabled();
     return $this->question;
   }
 
@@ -1753,14 +1758,15 @@ class AiAgentEntityWrapper implements PluginInterfacesAiAgentInterface, ConfigAi
           case 'force_value':
             if (isset($values[0])) {
               $context_value = $this->getForcedValue($context_definition, $values, !empty($limit['hide_property']));
-              $context_definition->addConstraint('FixedValue', $context_value);
+              // Drupal 12 needs constraint options as a named array.
+              $context_definition->addConstraint('FixedValue', ['value' => $context_value]);
               $context_definition->setDefaultValue($context_value);
             }
             $context_definition->setRequired(FALSE);
             break;
 
           case 'only_allow':
-            $context_definition->addConstraint('Choice', $values);
+            $context_definition->addConstraint('Choice', ['choices' => $values]);
             break;
         }
       }
@@ -2026,6 +2032,18 @@ class AiAgentEntityWrapper implements PluginInterfacesAiAgentInterface, ConfigAi
    */
   public function getLastError(): ?string {
     return $this->lastError;
+  }
+
+  /**
+   * Throws an exception when the agent is disabled.
+   *
+   * @throws \Drupal\ai_agents\Exception\AgentDisabledException
+   *   When the agent is disabled.
+   */
+  protected function ensureEnabled(): void {
+    if (!$this->aiAgent->status()) {
+      throw new AgentDisabledException(sprintf('The AI agent "%s" is disabled. Review the agent and enable it again before you run it.', $this->aiAgent->id()));
+    }
   }
 
   /**

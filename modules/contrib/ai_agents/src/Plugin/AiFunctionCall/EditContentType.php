@@ -57,7 +57,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
       default_value: DRUPAL_OPTIONAL,
       required: FALSE,
       constraints: [
-        'Choice' => [DRUPAL_REQUIRED, DRUPAL_OPTIONAL, DRUPAL_DISABLED],
+        'Choice' => ['choices' => [DRUPAL_REQUIRED, DRUPAL_OPTIONAL, DRUPAL_DISABLED]],
       ],
     ),
     'display_submitted' => new ContextDefinition(

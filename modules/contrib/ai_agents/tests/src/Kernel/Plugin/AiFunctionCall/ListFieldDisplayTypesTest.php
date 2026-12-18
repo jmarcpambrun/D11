@@ -6,6 +6,7 @@ namespace Drupal\Tests\ai_agents\Kernel\Plugin\AiFunctionCall;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\ai\Service\FunctionCalling\ExecutableFunctionCallInterface;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group ai_agents
  */
 #[RunTestsInSeparateProcesses]
+#[Group('ai_agents')]
 final class ListFieldDisplayTypesTest extends KernelTestBase {
 
   /**
@@ -153,7 +155,6 @@ final class ListFieldDisplayTypesTest extends KernelTestBase {
     // Check so the result is string and contains the field information.
     $this->assertIsString($result, 'The result is a string.');
     $this->assertStringContainsString('text_textarea', $result, 'The result contains the text_textarea field display type.');
-    $this->assertStringContainsString('text_textarea_with_summary', $result, 'The result contains the text_textarea_with_summary field display type.');
     $this->assertStringContainsString('entity_reference_autocomplete', $result, 'The result contains the entity_reference_autocomplete field display type.');
     $this->assertStringContainsString('Autocomplete (Tags style)', $result, 'The result contains the Autocomplete (Tags style) field display type.');
   }

@@ -9,6 +9,7 @@ use Drupal\ai\Base\FunctionCallBase;
 use Drupal\ai\Service\FunctionCalling\ExecutableFunctionCallInterface;
 use Drupal\ai\Service\FunctionCalling\FunctionCallInterface;
 use Drupal\ai\Utility\ContextDefinitionNormalizer;
+use Drupal\ai_agents\Exception\AgentDisabledException;
 use Drupal\ai_agents\PluginInterfaces\AiAgentFunctionInterface;
 use Drupal\ai_agents\PluginInterfaces\AiAgentInterface;
 use Drupal\ai_agents\PluginInterfaces\ConfigAiAgentInterface;
@@ -178,15 +179,22 @@ class AiAgentWrapper extends FunctionCallBase implements ExecutableFunctionCallI
     if ($this->agent instanceof ConfigAiAgentInterface) {
       $this->agent->setTokenContexts($this->tokens);
     }
-    $solvability = $this->agent->determineSolvability();
-    if ($solvability == AiAgentInterface::JOB_SHOULD_ANSWER_QUESTION) {
-      $this->output = $this->agent->answerQuestion();
+    try {
+      $solvability = $this->agent->determineSolvability();
+      if ($solvability == AiAgentInterface::JOB_SHOULD_ANSWER_QUESTION) {
+        $this->output = $this->agent->answerQuestion();
+      }
+      elseif ($solvability == AiAgentInterface::JOB_SOLVABLE) {
+        $this->output = $this->agent->solve();
+      }
+      else {
+        $this->output = 'I am not able to solve this task.';
+      }
     }
-    elseif ($solvability == AiAgentInterface::JOB_SOLVABLE) {
-      $this->output = $this->agent->solve();
-    }
-    else {
-      $this->output = 'I am not able to solve this task.';
+    catch (AgentDisabledException $e) {
+      // Give the calling agent one clear tool result instead of failing its
+      // whole run. Its own max_loops still applies.
+      $this->output = $e->getMessage();
     }
   }
 

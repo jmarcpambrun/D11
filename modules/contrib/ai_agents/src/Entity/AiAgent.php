@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Drupal\ai_agents\Entity;
 
 use Drupal\Core\Config\Entity\ConfigEntityBase;
+use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\ai_agents\AiAgentInterface;
+use Drupal\ai_agents\Traits\ToolDependencyTrait;
 
 /**
  * Defines the AI Agent entity type.
@@ -32,6 +34,7 @@ use Drupal\ai_agents\AiAgentInterface;
  *     "id" = "id",
  *     "label" = "label",
  *     "uuid" = "uuid",
+ *     "status" = "status",
  *     "weight" = "weight"
  *   },
  *   config_export = {
@@ -61,6 +64,8 @@ use Drupal\ai_agents\AiAgentInterface;
  * )
  */
 final class AiAgent extends ConfigEntityBase implements AiAgentInterface {
+
+  use ToolDependencyTrait;
 
   /**
    * {@inheritdoc}
@@ -191,24 +196,28 @@ final class AiAgent extends ConfigEntityBase implements AiAgentInterface {
   protected array $short_term_memory_config = [];
 
   /**
+   * The tools and modules that an uninstall removed, to log after the save.
+   *
+   * This is not exported.
+   *
+   * @var array{tools: string[], modules: string[]}
+   */
+  protected array $removedOnUninstall = ['tools' => [], 'modules' => []];
+
+  /**
    * {@inheritdoc}
    */
   public function calculateDependencies() {
     parent::calculateDependencies();
 
-    $tool_definitions = \Drupal::service('plugin.manager.ai.function_calls')->getDefinitions();
-    foreach (array_keys($this->tools) as $tool_id) {
-      if (!isset($tool_definitions[$tool_id])) {
-        continue;
-      }
-
-      if (isset($tool_definitions[$tool_id]['provider'])) {
-        $this->addDependency('module', $tool_definitions[$tool_id]['provider']);
-      }
-      foreach ($tool_definitions[$tool_id]['module_dependencies'] ?? [] as $module) {
-        $this->addDependency('module', $module);
-      }
-    }
+    // A default information tool or a tool with tool settings does not have
+    // to be in "tools", and its plugin must exist when the agent runs (for
+    // example "require_usage" loads the plugin).
+    $this->addToolDependencies(array_merge(
+      array_keys($this->tools),
+      array_keys($this->tool_settings),
+      self::getInformationToolIds($this->default_information_tools),
+    ));
 
     // If the agent pins a specific AI provider, it depends on the module
     // supplying that provider plugin.
@@ -267,7 +276,59 @@ final class AiAgent extends ConfigEntityBase implements AiAgentInterface {
       }
     }
 
-    return $changed;
+    $modules = $dependencies['module'] ?? [];
+    if (empty($modules)) {
+      return $changed;
+    }
+
+    $is_removed = self::getRemovedToolFilter($modules);
+    // A tool stored with FALSE is not used, so losing it does not disable the
+    // agent. The filter below still removes its key.
+    $removed_tools = array_values(array_unique(array_filter(array_merge(
+      array_keys(array_filter($this->tools)),
+      array_keys($this->tool_settings),
+      self::getInformationToolIds($this->default_information_tools),
+    ), $is_removed)));
+    if ($removed_tools) {
+      // Without a tool it relies on, the agent can loop until max_loops on
+      // every run. Disable it, so that someone reviews it first.
+      $this->setStatus(FALSE);
+      $this->removedOnUninstall['tools'] = array_values(array_unique(array_merge($this->removedOnUninstall['tools'], $removed_tools)));
+      $this->removedOnUninstall['modules'] = array_values(array_unique(array_merge($this->removedOnUninstall['modules'], $modules)));
+    }
+
+    foreach (['tools', 'tool_settings', 'tool_usage_limits'] as $property) {
+      $this->{$property} = array_filter($this->{$property}, static fn (int|string $tool_id): bool => !$is_removed($tool_id), ARRAY_FILTER_USE_KEY);
+    }
+    $information_tools = self::removeInformationTools($this->default_information_tools, $is_removed);
+    if ($information_tools !== NULL) {
+      $this->default_information_tools = $information_tools;
+    }
+
+    // Return TRUE even if no tool was removed: the stored dependency can be
+    // stale, for example when a tool plugin no longer exists. Core then
+    // recalculates the dependencies, and it still deletes the agent if the
+    // agent depends on the module for another reason.
+    return TRUE;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function postSave(EntityStorageInterface $storage, $update = TRUE) {
+    parent::postSave($storage, $update);
+
+    // Log here and not in onDependencyRemoval(): core also calls that method
+    // on a copy of the agent for the uninstall confirmation page.
+    if ($this->removedOnUninstall['tools']) {
+      \Drupal::logger('ai_agents')->warning('The AI agent %label (%id) was disabled, because uninstalling @modules removed its tools: @tools. Review the agent and enable it again.', [
+        '%label' => $this->label(),
+        '%id' => $this->id(),
+        '@modules' => implode(', ', $this->removedOnUninstall['modules']),
+        '@tools' => implode(', ', $this->removedOnUninstall['tools']),
+      ]);
+      $this->removedOnUninstall = ['tools' => [], 'modules' => []];
+    }
   }
 
 }

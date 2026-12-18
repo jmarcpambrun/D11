@@ -7,6 +7,7 @@ namespace Drupal\Tests\ai_agents\Kernel\Service\AgentStatus;
 use Drupal\Core\Session\SessionManagerInterface;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\ai_agents\Service\AgentStatus\AiAgentStatusPollerService;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -15,6 +16,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group ai_agents
  */
 #[RunTestsInSeparateProcesses]
+#[Group('ai_agents')]
 final class AiAgentStatusPollerServiceTest extends KernelTestBase {
 
   /**
@@ -47,7 +49,7 @@ final class AiAgentStatusPollerServiceTest extends KernelTestBase {
     parent::setUp();
 
     // Kernel test requires mock.
-    $mock = $this->createMock(SessionManagerInterface::class);
+    $mock = $this->createStub(SessionManagerInterface::class);
     $mock->method('isStarted')->willReturn(TRUE);
     $this->container->set('session_manager', $mock);
 

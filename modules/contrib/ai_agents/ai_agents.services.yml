@@ -25,6 +25,10 @@ services:
   Drupal\ai_agents\Hook\AiAgentCollectionFormAlter:
     class: Drupal\ai_agents\Hook\AiAgentCollectionFormAlter
     autowire: true
+  ai_agents.status_route_subscriber:
+    class: Drupal\ai_agents\Routing\AiAgentStatusRouteSubscriber
+    tags:
+      - { name: event_subscriber }
   ai_agents.artifact_storage:
     class: Drupal\ai_agents\Artifact\InMemoryArtifactStorage
   Drupal\ai_agents\Artifact\ArtifactStorageInterface: '@ai_agents.artifact_storage'

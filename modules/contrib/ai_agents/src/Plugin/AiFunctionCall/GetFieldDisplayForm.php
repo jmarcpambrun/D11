@@ -33,10 +33,10 @@ use Symfony\Component\Yaml\Yaml;
       description: new TranslatableMarkup("You have to specify if you want to list the field display types for a form view or a display view."),
       required: TRUE,
       constraints: [
-        'AllowedValues' => [
+        'AllowedValues' => ['choices' => [
           'form',
           'display',
-        ],
+        ]],
       ],
     ),
     'entity_type' => new ContextDefinition(

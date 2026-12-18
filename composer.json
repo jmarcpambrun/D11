@@ -26,7 +26,7 @@
         "drupal/address": "^2.0",
         "drupal/advancedqueue": "^1.8",
         "drupal/ai": "^1.6@beta",
-        "drupal/ai_agents": "^1.4@beta",
+        "drupal/ai_agents": "^1.4@RC",
         "drupal/ai_ckeditor": "^1.5@beta",
         "drupal/ai_integration_eca": "^1.0",
         "drupal/ai_media_image": "^1.0-alpha4",

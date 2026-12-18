@@ -31,10 +31,10 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
       description: new TranslatableMarkup("If you specifically want just config or content entity types."),
       required: FALSE,
       constraints: [
-        'AllowedValues' => [
+        'AllowedValues' => ['choices' => [
           'config',
           'content',
-        ],
+        ]],
       ],
     ),
   ],

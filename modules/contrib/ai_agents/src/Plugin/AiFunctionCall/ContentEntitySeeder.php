@@ -55,7 +55,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
       required: TRUE,
       multiple: TRUE,
       constraints: [
-        'ComplexToolItems' => ContentEntityFieldValuesList::class,
+        'ComplexToolItems' => ['value' => ContentEntityFieldValuesList::class],
       ],
     ),
   ],

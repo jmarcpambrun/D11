@@ -5,10 +5,13 @@
  * Contains hook implementations for the ai_agents module.
  */
 
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Plugin\Context\ContextDefinition;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
+use Drupal\ai_agents\Entity\AiAgent;
+use Drupal\modeler_api\ModelerApiPermissions;
 
 /**
  * Implements hook_ENTITY_TYPE_insert() for ai_agent entities.
@@ -37,6 +40,32 @@ function ai_agents_ai_agent_update(EntityInterface $entity) {
 function ai_agents_ai_agent_delete(EntityInterface $entity) {
   \Drupal::service('plugin.manager.ai_agents')->clearCachedDefinitions();
   \Drupal::service('plugin.manager.ai.function_calls')->clearCachedDefinitions();
+}
+
+/**
+ * Implements hook_entity_operation().
+ */
+function ai_agents_entity_operation(EntityInterface $entity, ?CacheableMetadata $cacheability = NULL): array {
+  if (!$entity instanceof AiAgent) {
+    return [];
+  }
+  $cacheability?->addCacheContexts(['user.permissions']);
+  // Check the permission of the route: Url::access() fails here, because the
+  // CSRF token is only added when the link is rendered.
+  if (!\Drupal::currentUser()->hasPermission(ModelerApiPermissions::getPermissionKey('edit', 'ai_agents_agent'))) {
+    return [];
+  }
+  // Modeler API adds the same operations when a modeler is installed. The
+  // same keys keep them from being listed twice.
+  // @see \Drupal\ai_agents\Routing\AiAgentStatusRouteSubscriber
+  $operation = $entity->status() ? 'disable' : 'enable';
+  return [
+    $operation => [
+      'title' => $entity->status() ? t('Disable') : t('Enable'),
+      'url' => Url::fromRoute('entity.ai_agent.' . $operation, ['ai_agent' => $entity->id()]),
+      'weight' => $entity->status() ? 51 : 50,
+    ],
+  ];
 }
 
 /**

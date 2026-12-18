@@ -8,6 +8,7 @@ use Drupal\Core\Config\Entity\ConfigEntityBase;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\ai_agents\AiAgentOverrideInterface;
 use Drupal\ai_agents\Exception\ParentAgentNotFoundException;
+use Drupal\ai_agents\Traits\ToolDependencyTrait;
 
 /**
  * Defines the AI Agent Override config entity.
@@ -48,6 +49,8 @@ use Drupal\ai_agents\Exception\ParentAgentNotFoundException;
  * )
  */
 final class AiAgentOverride extends ConfigEntityBase implements AiAgentOverrideInterface {
+
+  use ToolDependencyTrait;
 
   public const PROMPT_MOD_PREFIX = 'prefix';
 
@@ -183,6 +186,53 @@ final class AiAgentOverride extends ConfigEntityBase implements AiAgentOverrideI
    */
   public function getToolUsageLimits(): array {
     return $this->tool_usage_limits;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function calculateDependencies() {
+    parent::calculateDependencies();
+
+    // At run time, the override adds the tools in tools_add to its parent
+    // agent, and the agent loads the plugin of each tool with tool settings
+    // (for example "require_usage"). Depend on their modules, so that an
+    // uninstall removes the tools from the override instead of deleting it.
+    // Removing a tool or limiting its usage does not need the plugin.
+    $this->addToolDependencies(array_merge(
+      $this->tools_add,
+      array_keys($this->tool_settings),
+    ));
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function onDependencyRemoval(array $dependencies) {
+    $changed = parent::onDependencyRemoval($dependencies);
+    $modules = $dependencies['module'] ?? [];
+    if (empty($modules)) {
+      return $changed;
+    }
+    // preSave() throws when the parent agent is missing and the override
+    // must fail then, and that would stop the uninstall. Let core delete
+    // such an override instead. Return FALSE even if the parent removed
+    // third-party settings, otherwise core would try to save it.
+    if ($this->shouldFailIfParentMissing() && !$this->entityTypeManager()->getStorage('ai_agent')->load($this->parent_agent)) {
+      return FALSE;
+    }
+
+    // Only remove the tools that need the plugin. Keep tools_remove and
+    // tool_usage_limits, so that the override still removes or limits the
+    // tools if the module is installed again.
+    $is_removed = self::getRemovedToolFilter($modules);
+    $this->tools_add = array_values(array_filter($this->tools_add, static fn (mixed $tool_id): bool => !$is_removed($tool_id)));
+    $this->tool_settings = array_filter($this->tool_settings, static fn (int|string $tool_id): bool => !$is_removed($tool_id), ARRAY_FILTER_USE_KEY);
+
+    // Return TRUE for the same reason as AiAgent::onDependencyRemoval().
+    return TRUE;
   }
 
   /**

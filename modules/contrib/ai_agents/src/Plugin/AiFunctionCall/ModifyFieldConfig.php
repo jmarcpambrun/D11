@@ -33,10 +33,10 @@ use Symfony\Component\Yaml\Yaml;
       description: new TranslatableMarkup("You have to specify if you want to edit or create the field config, so we can abort if its not correct."),
       required: TRUE,
       constraints: [
-        'AllowedValues' => [
+        'AllowedValues' => ['choices' => [
           'create',
           'edit',
-        ],
+        ]],
       ],
     ),
     'entity_type' => new ContextDefinition(

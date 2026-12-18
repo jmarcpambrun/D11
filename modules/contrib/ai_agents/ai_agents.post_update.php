@@ -5,6 +5,9 @@
  * Contains post_update hooks for ai_agents.
  */
 
+use Drupal\Core\Config\Entity\ConfigEntityInterface;
+use Drupal\Core\Config\Entity\ConfigEntityStorageInterface;
+
 /**
  * Re-run update hook 10307 as it was skipped when updating from 1.1.x to 1.2.x.
  */
@@ -85,6 +88,86 @@ function ai_agents_post_update_10003() {
     if ($config->get('short_term_memory_config') === NULL) {
       $config->set('short_term_memory_config', []);
       $changed = TRUE;
+    }
+
+    if ($changed) {
+      $config->save();
+    }
+  }
+}
+
+/**
+ * Add the module dependencies of all tools to agents and agent overrides.
+ *
+ * Agents now also depend on the modules of their default information tools
+ * and of the tools that have tool settings, and agent overrides on the
+ * modules of the tools that they add or that have tool settings.
+ * Uninstalling one of these modules then removes the tools and keeps the
+ * agent or override.
+ *
+ * @see https://git.drupalcode.org/project/ai_agents/-/work_items/3586090
+ */
+function ai_agents_post_update_tool_dependencies() {
+  $entity_type_manager = \Drupal::entityTypeManager();
+  foreach (['ai_agent', 'ai_agent_override'] as $entity_type_id) {
+    if (!$entity_type_manager->hasDefinition($entity_type_id)) {
+      continue;
+    }
+    $storage = $entity_type_manager->getStorage($entity_type_id);
+    assert($storage instanceof ConfigEntityStorageInterface);
+    // Load without config overrides, so that the save does not write them
+    // into the active configuration.
+    foreach ($storage->loadMultipleOverrideFree() as $entity) {
+      assert($entity instanceof ConfigEntityInterface);
+      $dependencies = $entity->getDependencies();
+      if ($entity->calculateDependencies()->getDependencies() == $dependencies) {
+        continue;
+      }
+      try {
+        $entity->save();
+      }
+      catch (\Exception $e) {
+        // For example an override whose parent agent is missing.
+        \Drupal::logger('ai_agents')->warning('Could not update the dependencies of @type @id: @message', [
+          '@type' => $entity_type_id,
+          '@id' => $entity->id(),
+          '@message' => $e->getMessage(),
+        ]);
+      }
+    }
+  }
+}
+
+/**
+ * Sets missing max loops message and short term memory values on agents.
+ */
+function ai_agents_post_update_14001(): void {
+  // Both 1.3.x and 1.4.x shipped an ai_agents_post_update_10003() that did
+  // different things. Drupal tracks post updates by name, so a site that ran
+  // one version never runs the other. This repeats both. It only fills in
+  // missing values, so it is safe to run on any site.
+  // Post updates are numbered per branch from here on: 13xxx on 1.3.x and
+  // 14xxx on 1.4.x, so the branches cannot clash again.
+  // @see https://git.drupalcode.org/project/ai_agents/-/work_items/3586087
+  $config_factory = \Drupal::configFactory();
+  $defaults = [
+    // From 1.3.x, see #3547457.
+    'max_loops_message' => '',
+    // From 1.4.x, see #3546411.
+    'short_term_memory_plugin' => '',
+    'short_term_memory_config' => [],
+  ];
+
+  foreach ($config_factory->listAll('ai_agents.ai_agent.') as $config_name) {
+    $config = $config_factory->getEditable($config_name);
+    $changed = FALSE;
+
+    foreach ($defaults as $key => $default) {
+      // NULL covers both a missing key and a key explicitly set to NULL.
+      if ($config->get($key) === NULL) {
+        $config->set($key, $default);
+        $changed = TRUE;
+      }
     }
 
     if ($changed) {

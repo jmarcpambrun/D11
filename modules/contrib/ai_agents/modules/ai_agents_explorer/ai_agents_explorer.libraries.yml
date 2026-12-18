@@ -7,3 +7,4 @@ explore:
   dependencies:
     - core/jquery
     - core/drupal
+    - core/drupalSettings

@@ -89,6 +89,23 @@ This will let the AI Agent decide the kind of task it is being asked to perform,
 and return a constant from the AiAgentInterface that allows your custom code to
 identify how it should proceed.
 
+If the agent is disabled, `determineSolvability()`, `solve()` and
+`answerQuestion()` throw a `\Drupal\ai_agents\Exception\AgentDisabledException`
+with a message that includes the agent's machine name. Catch it if your code
+should show that message instead of failing:
+
+```php
+
+  try {
+    $solution_type = $yourAgent->determineSolvability();
+  }
+  catch (AgentDisabledException $e) {
+    $this->messenger()->addWarning($e->getMessage());
+    return;
+  }
+
+```
+
 ## Carry out further action
 The result from the AI Agent's `determineSolvability()` method will be one of
 the AiAgentInterface constants detailed in the [AI Agents plugins documentation](https://project.pages.drupalcode.org/ai_agents/developers/ai_agents_plugins#solutions),
