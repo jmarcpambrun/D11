@@ -1,0 +1,191 @@
+parameters:
+	ignoreErrors:
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Formatter/RangeDecimalFormatterUiTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Formatter/RangeDecimalFormatterUiTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Formatter/RangeDecimalSprintfFormatterUiTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Formatter/RangeDecimalSprintfFormatterUiTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Formatter/RangeIntegerFormatterUiTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Formatter/RangeIntegerFormatterUiTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Formatter/RangeIntegerSprintfFormatterUiTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Formatter/RangeIntegerSprintfFormatterUiTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Formatter/RangeUnformattedFormatterUiTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Formatter/RangeUnformattedFormatterUiTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/RangeFieldUiTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/RangeFieldUiTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/RangeFieldValidationTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/RangeFieldValidationTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Views/RangeViewsArgumentTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Views/RangeViewsArgumentTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Views/RangeViewsFilterTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Views/RangeViewsFilterTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Widget/RangeWidgetUiTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Functional/Widget/RangeWidgetUiTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Kernel/Formatter/DecimalFormatterTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Kernel/Formatter/DecimalFormatterTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Kernel/Formatter/DecimalSprintfFormatterTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Kernel/Formatter/DecimalSprintfFormatterTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Kernel/Formatter/IntegerFormatterTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Kernel/Formatter/IntegerFormatterTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Kernel/Formatter/IntegerSprintfFormatterTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Kernel/Formatter/IntegerSprintfFormatterTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Kernel/Formatter/UnformattedFormatterTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Kernel/Formatter/UnformattedFormatterTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Kernel/Widget/WidgetTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
+			count: 1
+			path: tests/src/Kernel/Widget/WidgetTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\CoversClass does not exist\\.$#"
+			count: 1
+			path: tests/src/Unit/Plugin/Validation/Constraint/RangeBothValuesRequiredConstraintValidatorTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\DataProvider does not exist\\.$#"
+			count: 1
+			path: tests/src/Unit/Plugin/Validation/Constraint/RangeBothValuesRequiredConstraintValidatorTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Unit/Plugin/Validation/Constraint/RangeBothValuesRequiredConstraintValidatorTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\CoversClass does not exist\\.$#"
+			count: 1
+			path: tests/src/Unit/Plugin/Validation/Constraint/RangeFromGreaterToConstraintValidatorTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\DataProvider does not exist\\.$#"
+			count: 1
+			path: tests/src/Unit/Plugin/Validation/Constraint/RangeFromGreaterToConstraintValidatorTest.php
+
+		-
+			message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
+			count: 1
+			path: tests/src/Unit/Plugin/Validation/Constraint/RangeFromGreaterToConstraintValidatorTest.php

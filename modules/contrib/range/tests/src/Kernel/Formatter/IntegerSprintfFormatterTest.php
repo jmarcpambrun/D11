@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\range\Kernel\Formatter;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\Group;
 use Drupal\range\Plugin\Field\FieldFormatter\RangeIntegerSprintfFormatter;
 
 /**
@@ -9,6 +11,8 @@ use Drupal\range\Plugin\Field\FieldFormatter\RangeIntegerSprintfFormatter;
  *
  * @group range
  */
+#[RunTestsInSeparateProcesses]
+#[Group('range')]
 class IntegerSprintfFormatterTest extends FormatterTestBase {
 
   /**

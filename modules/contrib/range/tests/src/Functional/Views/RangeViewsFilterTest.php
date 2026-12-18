@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\range\Functional\Views;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\Group;
 use Drupal\views\Views;
 
 /**
@@ -9,6 +11,8 @@ use Drupal\views\Views;
  *
  * @group range
  */
+#[RunTestsInSeparateProcesses]
+#[Group('range')]
 class RangeViewsFilterTest extends RangeViewsTestBase {
 
   /**

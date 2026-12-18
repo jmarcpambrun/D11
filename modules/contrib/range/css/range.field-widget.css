@@ -3,18 +3,29 @@
  * Visual styles for range field widget.
  */
 
+/*
+ * Multi-value fields: the widget is a plain container holding the from/to
+ * items. Single-value fields: the widget is a fieldset, and its children sit
+ * in .fieldset__wrapper. The wrapper is the flex container, not the
+ * <fieldset> itself, because flex on a fieldset has a history of browser bugs.
+ */
+.field--widget-range-text-fields:not(fieldset),
+.field--widget-range-text-fields > .fieldset__wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: 0.5em;
+}
+
+/* From/To sit side by side at their natural width. */
 .field--widget-range-text-fields .form-item {
-  float: left; /* LTR */
-  margin-right: 0.5em; /* LTR */
+  flex: 0 1 auto;
 }
-.field--widget-range-text-fields .form-item:last-child {
-  margin-right: 0; /* LTR */
-}
-[dir="rtl"] .field--widget-range-text-fields .form-item {
-  float: right;
-  margin-right: 0;
-  margin-left: 0.5em;
-}
-[dir="rtl"] .field--widget-range-text-fields .form-item:last-child {
-  margin-left: 0;
+
+/*
+ * Everything else in the fieldset (description, fieldset prefix and suffix,
+ * error message) takes its own full-width row, in source order.
+ */
+.field--widget-range-text-fields > .fieldset__wrapper > :not(.form-item) {
+  flex-basis: 100%;
 }

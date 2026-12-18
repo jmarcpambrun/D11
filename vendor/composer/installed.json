@@ -10017,27 +10017,27 @@
         },
         {
             "name": "drupal/range",
-            "version": "1.6.0",
-            "version_normalized": "1.6.0.0",
+            "version": "1.7.0",
+            "version_normalized": "1.7.0.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/range.git",
-                "reference": "8.x-1.6"
+                "reference": "8.x-1.7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/range-8.x-1.6.zip",
-                "reference": "8.x-1.6",
-                "shasum": "bb675518aec91a2f1a17c566b975934fd8f15643"
+                "url": "https://ftp.drupal.org/files/projects/range-8.x-1.7.zip",
+                "reference": "8.x-1.7",
+                "shasum": "0e0348b9e06a3af4a940dbf1fadc5e2d0c65b744"
             },
             "require": {
-                "drupal/core": ">=9.5 <12"
+                "drupal/core": ">=10.6 <13"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "8.x-1.6",
-                    "datestamp": "1723585725",
+                    "version": "8.x-1.7",
+                    "datestamp": "1797355545",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -10057,6 +10057,10 @@
             ],
             "description": "Defines a numeric range field type.",
             "homepage": "https://www.drupal.org/project/range",
+            "keywords": [
+                "Minimally maintained",
+                "Site structure"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/range"
             },

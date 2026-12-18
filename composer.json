@@ -116,7 +116,7 @@
         "drupal/protect_form_flood_control": "^1.1",
         "drupal/quickedit": "2.0.1",
         "drupal/quiz": "^8.0@beta",
-        "drupal/range": "1.6",
+        "drupal/range": "^1.7",
         "drupal/rdf": "^4.0",
         "drupal/real_aes": "^2.8",
         "drupal/rename_admin_paths": "^3.2",

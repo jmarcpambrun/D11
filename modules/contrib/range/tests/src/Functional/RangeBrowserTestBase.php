@@ -2,9 +2,9 @@
 
 namespace Drupal\Tests\range\Functional;
 
+use Drupal\Tests\BrowserTestBase;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
-use Drupal\Tests\BrowserTestBase;
 
 /**
  * Base class for the range module's tests.
@@ -186,9 +186,9 @@ abstract class RangeBrowserTestBase extends BrowserTestBase {
   /**
    * {@inheritdoc}
    */
-  protected function createContentType(array $values = []) {
+  protected function createContentType(array $values = [], bool $create_body = TRUE) {
     $values['type'] = $this->bundle;
-    return parent::createContentType($values);
+    return parent::createContentType($values, $create_body);
   }
 
 }

@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\range\Functional\Widget;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\Group;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\Tests\range\Traits\RangeTestTrait;
 
@@ -10,6 +12,8 @@ use Drupal\Tests\range\Traits\RangeTestTrait;
  *
  * @group range
  */
+#[RunTestsInSeparateProcesses]
+#[Group('range')]
 class RangeWidgetUiTest extends BrowserTestBase {
 
   use RangeTestTrait;

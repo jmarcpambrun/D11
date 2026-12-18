@@ -6,7 +6,7 @@ dependencies:
   - range:range
   - drupal:views
 
-# Information added by Drupal.org packaging script on 2024-08-13
-version: '8.x-1.6'
+# Information added by Drupal.org packaging script on 2026-12-15
+version: '8.x-1.7'
 project: 'range'
-datestamp: 1723584521
+datestamp: 1797354881

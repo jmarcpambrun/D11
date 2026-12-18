@@ -3,12 +3,16 @@
 namespace Drupal\Tests\range\Kernel\Formatter;
 
 use Drupal\range\Plugin\Field\FieldFormatter\RangeDecimalSprintfFormatter;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the decimal formatter.
  *
  * @group range
  */
+#[RunTestsInSeparateProcesses]
+#[Group('range')]
 class DecimalSprintfFormatterTest extends FormatterTestBase {
 
   /**

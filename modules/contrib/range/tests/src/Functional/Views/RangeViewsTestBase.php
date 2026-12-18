@@ -2,10 +2,10 @@
 
 namespace Drupal\Tests\range\Functional\Views;
 
+use Drupal\Tests\views\Functional\ViewTestBase;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\node\Entity\NodeType;
-use Drupal\Tests\views\Functional\ViewTestBase;
 
 /**
  * Base class for testing range handlers.

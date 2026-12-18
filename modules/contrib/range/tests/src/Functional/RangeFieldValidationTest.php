@@ -2,11 +2,16 @@
 
 namespace Drupal\Tests\range\Functional;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\Group;
+
 /**
  * Tests range field validation.
  *
  * @group range
  */
+#[RunTestsInSeparateProcesses]
+#[Group('range')]
 class RangeFieldValidationTest extends RangeBrowserTestBase {
 
   /**

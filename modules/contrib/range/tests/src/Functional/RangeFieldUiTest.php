@@ -2,16 +2,20 @@
 
 namespace Drupal\Tests\range\Functional;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\Group;
 use Drupal\Component\Render\FormattableMarkup;
+use Drupal\Tests\field_ui\Traits\FieldUiTestTrait;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
-use Drupal\Tests\field_ui\Traits\FieldUiTestTrait;
 
 /**
  * Tests adding range fields and their settings via field UI.
  *
  * @group range
  */
+#[RunTestsInSeparateProcesses]
+#[Group('range')]
 class RangeFieldUiTest extends RangeBrowserTestBase {
 
   use FieldUiTestTrait;
@@ -41,8 +45,8 @@ class RangeFieldUiTest extends RangeBrowserTestBase {
    * Test creating range field via field UI.
    *
    * @param string $field_type
-   *   Range field type. Could be one of the following values: range_integer,
-   *   range_float or range_decimal.
+   *   Range field type. Could be one of the following values: range_integer or
+   *   range_decimal.
    */
   protected function rangeTestAddNewField($field_type = 'range_integer') {
     $bundle_path = "admin/structure/types/manage/{$this->bundle}";
@@ -61,8 +65,8 @@ class RangeFieldUiTest extends RangeBrowserTestBase {
    * Test range field storage settings.
    *
    * @param string $field_type
-   *   Range field type. Could be one of the following values: range_integer,
-   *   range_float or range_decimal.
+   *   Range field type. Could be one of the following values: range_integer or
+   *   range_decimal.
    */
   protected function rangeTestFieldStorageSettings($field_type = 'range_integer') {
     $field_name = $this->getTestFieldName($field_type);
@@ -99,8 +103,8 @@ class RangeFieldUiTest extends RangeBrowserTestBase {
    * Test range field settings.
    *
    * @param string $field_type
-   *   Range field type. Could be one of the following values: range_integer,
-   *   range_float or range_decimal.
+   *   Range field type. Could be one of the following values: range_integer or
+   *   range_decimal.
    */
   protected function rangeTestFieldSettings($field_type = 'range_integer') {
     $field_name = $this->getTestFieldName($field_type);
@@ -109,7 +113,6 @@ class RangeFieldUiTest extends RangeBrowserTestBase {
 
     switch ($field_type) {
       case 'range_integer':
-      case 'range_float':
       case 'range_decimal':
         $this->assertEquals(
           $settings['min'], $test_settings['min'],
@@ -218,8 +221,8 @@ class RangeFieldUiTest extends RangeBrowserTestBase {
    * Returns storage edit array for a given field type.
    *
    * @param string $field_type
-   *   Range field type. Could be one of the following values: range_integer,
-   *   range_float or range_decimal.
+   *   Range field type. Could be one of the following values: range_integer or
+   *   range_decimal.
    *
    * @return array
    *   Range field storage edit array.
@@ -228,7 +231,6 @@ class RangeFieldUiTest extends RangeBrowserTestBase {
     $test_settings = $this->getTestFieldStorageSettings($field_type);
     switch ($field_type) {
       case 'range_integer':
-      case 'range_float':
         return [];
 
       case 'range_decimal':
@@ -245,8 +247,8 @@ class RangeFieldUiTest extends RangeBrowserTestBase {
    * Returns field edit array for a given field type.
    *
    * @param string $field_type
-   *   Range field type. Could be one of the following values: range_integer,
-   *   range_float or range_decimal.
+   *   Range field type. Could be one of the following values: range_integer or
+   *   range_decimal.
    *
    * @return array
    *   Range field edit array.
@@ -255,7 +257,6 @@ class RangeFieldUiTest extends RangeBrowserTestBase {
     $test_settings = $this->getTestFieldSettings($field_type);
     switch ($field_type) {
       case 'range_integer':
-      case 'range_float':
       case 'range_decimal':
         return [
           'settings[min]' => $test_settings['min'],
@@ -278,7 +279,7 @@ class RangeFieldUiTest extends RangeBrowserTestBase {
    * Tests adding range fields and their settings via field UI.
    */
   public function testRangeFieldsUi() {
-    foreach (['range_integer', 'range_float', 'range_decimal'] as $field_type) {
+    foreach (['range_integer', 'range_decimal'] as $field_type) {
       $this->rangeTestAddNewField($field_type);
       $this->rangeTestFieldStorageSettings($field_type);
       $this->rangeTestFieldSettings($field_type);

@@ -2,10 +2,13 @@
 
 namespace Drupal\Tests\range\Unit\Plugin\Validation\Constraint;
 
+use Drupal\Tests\UnitTestCase;
 use Drupal\range\Plugin\Validation\Constraint\RangeBothValuesRequiredConstraint;
 use Drupal\range\Plugin\Validation\Constraint\RangeBothValuesRequiredConstraintValidator;
 use Drupal\range\RangeItemInterface;
-use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 
@@ -15,6 +18,8 @@ use Symfony\Component\Validator\Exception\UnexpectedTypeException;
  * @coversDefaultClass \Drupal\range\Plugin\Validation\Constraint\RangeBothValuesRequiredConstraintValidator
  * @group range
  */
+#[CoversClass(RangeBothValuesRequiredConstraintValidator::class)]
+#[Group('range')]
 class RangeBothValuesRequiredConstraintValidatorTest extends UnitTestCase {
 
   /**
@@ -25,14 +30,12 @@ class RangeBothValuesRequiredConstraintValidatorTest extends UnitTestCase {
    * @param bool $is_valid
    *   A boolean indicating if the combination is expected to be valid.
    *
-   * @covers ::validate
    * @dataProvider providerValidate
    */
+  #[DataProvider('providerValidate')]
   public function testValidate(array $value, bool $is_valid): void {
-    $item = $this->createMock(RangeItemInterface::class);
-    $item->expects($this->any())
-      ->method('getValue')
-      ->willReturn($value);
+    $item = $this->createStub(RangeItemInterface::class);
+    $item->method('getValue')->willReturn($value);
 
     $context = $this->createMock(ExecutionContextInterface::class);
     $context->expects($is_valid ? $this->never() : $this->once())
@@ -67,10 +70,10 @@ class RangeBothValuesRequiredConstraintValidatorTest extends UnitTestCase {
   }
 
   /**
-   * @covers ::validate
+   * Tests processing of the invalid value type.
    */
   public function testInvalidValueType() {
-    $context = $this->createMock(ExecutionContextInterface::class);
+    $context = $this->createStub(ExecutionContextInterface::class);
     $constraint = new RangeBothValuesRequiredConstraint();
     $validate = new RangeBothValuesRequiredConstraintValidator();
     $validate->initialize($context);

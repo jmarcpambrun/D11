@@ -3,15 +3,19 @@
 namespace Drupal\Tests\range\Kernel\Widget;
 
 use Drupal\Core\Entity\FieldableEntityInterface;
-use Drupal\entity_test\Entity\EntityTest;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\Group;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\Tests\range\Traits\RangeTestTrait;
+use Drupal\entity_test\Entity\EntityTest;
 
 /**
  * Tests field widget.
  *
  * @group range
  */
+#[RunTestsInSeparateProcesses]
+#[Group('range')]
 class WidgetTest extends KernelTestBase {
 
   use RangeTestTrait;

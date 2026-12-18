@@ -52,9 +52,21 @@ variables:
   OPT_IN_TEST_NEXT_MINOR: 1
   OPT_IN_TEST_NEXT_MAJOR: 1
   OPT_IN_TEST_MAX_PHP: 1
-  # Override supported minimum PHP version.
-  CORE_PREVIOUS_PHP_MIN: '8.0'
   # Show extra log output
   _SHOW_ENVIRONMENT_VARIABLES: 1
   # Run Upgrade status job. See https://project.pages.drupalcode.org/gitlab_templates/jobs/upgrade-status/
   RUN_JOB_UPGRADE_STATUS: 1
+  # CSpell configuration.
+  _CSPELL_WORDS: "Roman, Paska, taran2l"
+  _CSPELL_IGNORE_PATHS: "tests/fixtures/*"
+
+# Use the latest PHP version for the previous major.
+composer (previous major):
+  variables:
+    PHP_IMAGE_VARIANT: "ubuntu-apache"
+    PHP_VERSION: $CORE_PREVIOUS_PHP_MAX
+
+# Ignore some PHPUnit 12 issues for Drupal 10.
+phpstan (previous major):
+  variables:
+    _PHPSTAN_BASELINE_FILENAME: 'phpstan-baseline-d10.neon'

@@ -17,7 +17,7 @@ use Drupal\Core\Form\FormStateInterface;
  *     @Translation("For example, 123.4-128.9 (should be used in imprecise contexts such as a walking trail distance)"),
  *   },
  *   category = "range",
- *   weight = -10,
+ *   no_ui = TRUE,
  *   default_widget = "range",
  *   default_formatter = "range_decimal",
  *   constraints = {"RangeBothValuesRequired" = {}, "RangeFromGreaterTo" = {}}

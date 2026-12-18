@@ -2,9 +2,9 @@
 
 namespace Drupal\Tests\range\Kernel\Formatter;
 
-use Drupal\entity_test\Entity\EntityTest;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\Tests\range\Traits\RangeTestTrait;
+use Drupal\entity_test\Entity\EntityTest;
 
 /**
  * Base class for range functional integration tests.

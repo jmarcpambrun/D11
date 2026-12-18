@@ -12,6 +12,8 @@ abstract class RangeFormatterUiTestBase extends BrowserTestBase {
 
   use RangeTestTrait;
 
+  const string ENTITY_TEST_MANAGE_DISPLAY_PATH = 'entity_test/structure/entity_test/display/default';
+
   /**
    * {@inheritdoc}
    */
@@ -74,7 +76,7 @@ abstract class RangeFormatterUiTestBase extends BrowserTestBase {
    * Tests the formatter UI.
    */
   public function testFormatterUi() {
-    $this->drupalGet('entity_test/structure/entity_test/display');
+    $this->drupalGet(static::ENTITY_TEST_MANAGE_DISPLAY_PATH);
 
     // Enable Default formatter.
     $edit = [

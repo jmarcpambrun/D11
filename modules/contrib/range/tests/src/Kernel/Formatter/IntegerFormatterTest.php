@@ -3,12 +3,16 @@
 namespace Drupal\Tests\range\Kernel\Formatter;
 
 use Drupal\range\Plugin\Field\FieldFormatter\RangeIntegerFormatter;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the integer formatter.
  *
  * @group range
  */
+#[RunTestsInSeparateProcesses]
+#[Group('range')]
 class IntegerFormatterTest extends FormatterTestBase {
 
   /**

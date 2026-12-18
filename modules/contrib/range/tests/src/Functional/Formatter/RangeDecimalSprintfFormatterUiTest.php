@@ -2,11 +2,16 @@
 
 namespace Drupal\Tests\range\Functional\Formatter;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\Group;
+
 /**
  * Tests the 'range_decimal_sprintf' formatter UI.
  *
  * @group range
  */
+#[RunTestsInSeparateProcesses]
+#[Group('range')]
 class RangeDecimalSprintfFormatterUiTest extends RangeFormatterUiTestBase {
 
   /**
@@ -25,7 +30,7 @@ class RangeDecimalSprintfFormatterUiTest extends RangeFormatterUiTestBase {
   public function testFormatterUi() {
     parent::testFormatterUi();
 
-    $this->drupalGet('entity_test/structure/entity_test/display');
+    $this->drupalGet(static::ENTITY_TEST_MANAGE_DISPLAY_PATH);
 
     // Enable Default formatter.
     $edit = [

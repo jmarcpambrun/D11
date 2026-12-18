@@ -41,7 +41,7 @@ class RangeIntegerFormatter extends RangeFormatterBase {
       '.' => $this->t('Decimal point'),
       ',' => $this->t('Comma'),
       ' ' => $this->t('Space'),
-      chr(8201) => $this->t('Thin space'),
+      "\u{2009}" => $this->t('Thin space'),
       "'" => $this->t('Apostrophe'),
     ];
     $elements['thousand_separator'] = [
