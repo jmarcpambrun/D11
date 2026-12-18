@@ -24,7 +24,6 @@ use Drupal\quiz\Entity\QuizResult;
 use Drupal\quiz\Util\QuizUtil;
 use Drupal\user\Entity\User;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use function check_markup;
 
 /**
  * Quiz Result object view builder.
@@ -33,30 +32,6 @@ class QuizResultViewBuilder extends EntityViewBuilder {
 
   use MessengerTrait;
 
-  /**
-   * Constructs a new EntityViewBuilder.
-   *
-   * @param \Drupal\Core\Entity\EntityTypeInterface $entity_type
-   *   The entity type definition.
-   * @param \Drupal\Core\Entity\EntityRepositoryInterface $entity_repository
-   *   The entity repository service.
-   * @param \Drupal\Core\Language\LanguageManagerInterface $language_manager
-   *   The language manager.
-   * @param \Drupal\Core\Theme\Registry $theme_registry
-   *   The theme registry.
-   * @param \Drupal\Core\Entity\EntityDisplayRepositoryInterface $entity_display_repository
-   *   The entity display repository.
-   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
-   *   The entity type manager service.
-   * @param \Drupal\Core\Session\AccountProxyInterface $currentUser
-   *   The current user session account.
-   * @param \Drupal\Core\Render\Renderer $renderer
-   *   The renderer service.
-   * @param \Drupal\Core\Utility\Token $token
-   *   The token service.
-   * @param \Drupal\Core\Config\Config $config
-   *   The configuration settings for quiz.
-   */
   public function __construct(
     EntityTypeInterface $entity_type,
     EntityRepositoryInterface $entity_repository,
@@ -214,7 +189,11 @@ class QuizResultViewBuilder extends EntityViewBuilder {
     if ($paragraph = $this->getRangeFeedback($quiz, $quiz_result->get('score')->getString())) {
       // Found quiz feedback based on a grade range.
       $paragraph_text = $paragraph->get('quiz_feedback')->get(0)->getValue();
-      $summary['result'] = check_markup($this->token->replace($paragraph_text['value'], $token_types), $paragraph_text['format']);
+      $summary['result'] = [
+        '#type' => 'processed_text',
+        '#text' => $this->token->replace($paragraph_text['value'], $token_types),
+        '#format' => $paragraph_text['format'],
+      ];
     }
 
     $pass_text = $quiz->get('summary_pass')->getValue()[0];
@@ -223,16 +202,28 @@ class QuizResultViewBuilder extends EntityViewBuilder {
     if ($this->config->get('use_passfail', 1) && $quiz->get('pass_rate')->getString() > 0) {
       if ($quiz_result->get('score')->getString() >= $quiz->get('pass_rate')->getString()) {
         // Pass/fail is enabled and user passed.
-        $summary['passfail'] = check_markup($this->token->replace($pass_text['value'], $token_types), $pass_text['format']);
+        $summary['passfail'] = [
+          '#type' => 'processed_text',
+          '#text' => $this->token->replace($pass_text['value'], $token_types),
+          '#format' => $pass_text['format'],
+        ];
       }
       else {
         // User failed.
-        $summary['passfail'] = check_markup($this->token->replace($default_text['value'], $token_types), $default_text['format']);
+        $summary['passfail'] = [
+          '#type' => 'processed_text',
+          '#text' => $this->token->replace($default_text['value'], $token_types),
+          '#format' => $default_text['format'],
+        ];
       }
     }
     else {
       // Pass/fail is not being used so display the default.
-      $summary['passfail'] = check_markup($this->token->replace($default_text['value'], $token_types), $default_text['format']);
+      $summary['passfail'] = [
+        '#type' => 'processed_text',
+        '#text' => $this->token->replace($default_text['value'], $token_types),
+        '#format' => $default_text['format'],
+      ];
     }
 
     return $summary;

@@ -4,7 +4,6 @@ namespace Drupal\quiz_multichoice\Plugin\quiz\QuizQuestion;
 
 use Drupal\quiz\Entity\QuizResultAnswer;
 use Drupal\quiz\Util\QuizUtil;
-use function check_markup;
 
 /**
  * Extension of QuizQuestionResponse.
@@ -124,11 +123,19 @@ class MultichoiceResponse extends QuizResultAnswer {
           'chosen' => $chosen,
         ],
         'data' => [
-          'choice' => check_markup($alternative->multichoice_answer->value, $alternative->multichoice_answer->format),
+          'choice' => [
+            '#type' => 'processed_text',
+            '#text' => $alternative->multichoice_answer->value,
+            '#format' => $alternative->multichoice_answer->format,
+          ],
           'attempt' => $chosen ? QuizUtil::icon('selected') : '',
           'correct' => $icon_correct,
           'score' => (int) $alternative->{"multichoice_score_{$not}chosen"}->value,
-          'answer_feedback' => check_markup((string) $chosen_feedback->value, $chosen_feedback->format),
+          'answer_feedback' => [
+            '#type' => 'processed_text',
+            '#text' => (string) $chosen_feedback->value,
+            '#format' => $chosen_feedback->format,
+          ],
           'question_feedback' => 'Question feedback',
           'solution' => $correct ? QuizUtil::icon('should') : ($simple_scoring ? QuizUtil::icon('should-not') : ''),
           'quiz_feedback' => 'Quiz feedback',

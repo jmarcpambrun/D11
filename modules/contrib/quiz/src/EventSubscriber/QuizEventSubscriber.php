@@ -11,12 +11,6 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  */
 class QuizEventSubscriber implements EventSubscriberInterface {
 
-  /**
-   * Constructs a new QuizEventSubscriber object.
-   *
-   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
-   *   The entity type manager.
-   */
   public function __construct(protected EntityTypeManagerInterface $entityTypeManager) {
   }
 

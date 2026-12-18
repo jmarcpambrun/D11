@@ -20,18 +20,6 @@ class QuizResultEntityForm extends ContentEntityForm {
 
   use MessengerTrait;
 
-  /**
-   * Constructs a QuizResultEntityForm object.
-   *
-   * @param \Drupal\Core\Entity\EntityRepositoryInterface $entity_repository
-   *   The entity repository.
-   * @param \Drupal\Core\Entity\EntityTypeBundleInfoInterface $entity_type_bundle_info
-   *   The entity type bundle service.
-   * @param \Drupal\Component\Datetime\TimeInterface $time
-   *   The time service.
-   * @param \Drupal\quiz\Services\QuizSessionInterface $quizSession
-   *   The quiz session service.
-   */
   public function __construct(
     EntityRepositoryInterface $entity_repository,
     EntityTypeBundleInfoInterface $entity_type_bundle_info,

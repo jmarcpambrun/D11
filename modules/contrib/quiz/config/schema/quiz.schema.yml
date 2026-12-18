@@ -63,6 +63,9 @@ quiz.feedback.type.*:
     description:
       type: text
       label: 'Description'
+    component:
+      type: string
+      label: 'Component'
 
 field.field.*.*.*.third_party.quiz:
   type: mapping

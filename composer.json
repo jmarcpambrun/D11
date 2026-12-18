@@ -115,7 +115,7 @@
         "drupal/private_message": "^4.0@alpha",
         "drupal/protect_form_flood_control": "^1.1",
         "drupal/quickedit": "2.0.1",
-        "drupal/quiz": "^8.0-alpha",
+        "drupal/quiz": "^8.0@beta",
         "drupal/range": "1.6",
         "drupal/rdf": "^4.0",
         "drupal/real_aes": "^2.8",

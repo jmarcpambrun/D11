@@ -544,9 +544,9 @@ class Quiz extends EditorialContentEntityBase implements EntityChangedInterface,
     WHERE qqr.quiz_vid = :quiz_vid
     AND qqr.question_status = :question_status
     ORDER BY parent_weight, qqr.weight, qq.qqid', [
-      ':quiz_vid' => $this->getRevisionId(),
-      ':question_status' => QuizQuestion::QUESTION_ALWAYS,
-    ]);
+        ':quiz_vid' => $this->getRevisionId(),
+        ':question_status' => QuizQuestion::QUESTION_ALWAYS,
+      ]);
       $i = 0;
       while ($question_node = $query->fetchAssoc()) {
         // Just to make it easier on us, let's use a 1-based index.
@@ -803,8 +803,22 @@ class Quiz extends EditorialContentEntityBase implements EntityChangedInterface,
         'quiz_vid' => $old_quiz->getRevisionId(),
       ]);
 
+    $question_storage = $this->entityTypeManager()->getStorage('quiz_question');
     $new_questions = [];
     foreach ($quiz_questions as $quiz_question) {
+      // Old quizzes can retain relationships to deleted questions/revisions.
+      // Do not carry these into a new revision or dereference them in save().
+      $question_id = $quiz_question->get('question_id')->target_id;
+      $question_vid = $quiz_question->get('question_vid')->value;
+      if (!$question_id || !$question_vid) {
+        continue;
+      }
+      $question = $question_storage->load($question_id);
+      $question_revision = $question_storage->loadRevision($question_vid);
+      if (!$question || !$question_revision || $question_revision->id() != $question->id()) {
+        continue;
+      }
+
       $new_question = $quiz_question->createDuplicate();
       $new_question->set('quiz_vid', $this->getRevisionId());
       $new_question->set('quiz_id', $this->id());
@@ -815,7 +829,9 @@ class Quiz extends EditorialContentEntityBase implements EntityChangedInterface,
 
     foreach ($new_questions as $quiz_question) {
       if (!$quiz_question->get('qqr_pid')->isEmpty()) {
-        $quiz_question->set('qqr_pid', $new_questions[$quiz_question->get('qqr_pid')->getString()]->id());
+        // Keep surviving children even if their parent page no longer exists.
+        $parent_id = $quiz_question->get('qqr_pid')->getString();
+        $quiz_question->set('qqr_pid', isset($new_questions[$parent_id]) ? $new_questions[$parent_id]->id() : NULL);
         $quiz_question->save();
       }
     }

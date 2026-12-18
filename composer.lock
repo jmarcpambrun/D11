@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e0efd2ea2eb86dc758d00f2d57a4bd69",
+    "content-hash": "186062775709ee11dd116d089cea1f28",
     "packages": [
         {
             "name": "albertofem/rsync-lib",
@@ -9612,17 +9612,17 @@
         },
         {
             "name": "drupal/quiz",
-            "version": "8.0.0-alpha1",
+            "version": "8.0.0-beta1",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/quiz.git",
-                "reference": "8.0.0-alpha1"
+                "reference": "8.0.0-beta1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/quiz-8.0.0-alpha1.zip",
-                "reference": "8.0.0-alpha1",
-                "shasum": "234590205a33b1da540f966a9eb9fb6846169f23"
+                "url": "https://ftp.drupal.org/files/projects/quiz-8.0.0-beta1.zip",
+                "reference": "8.0.0-beta1",
+                "shasum": "655d0fd202971cf6aa2247860f313ba21281cff0"
             },
             "require": {
                 "drupal/core": "^11.3 || ^12",
@@ -9641,11 +9641,11 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "8.0.0-alpha1",
-                    "datestamp": "1783696534",
+                    "version": "8.0.0-beta1",
+                    "datestamp": "1797293806",
                     "security-coverage": {
                         "status": "not-covered",
-                        "message": "Alpha releases are not covered by Drupal security advisories."
+                        "message": "Beta releases are not covered by Drupal security advisories."
                     }
                 }
             },
@@ -23020,7 +23020,7 @@
         "drupal/multivalue_form_element": 10,
         "drupal/openai": 10,
         "drupal/private_message": 15,
-        "drupal/quiz": 15,
+        "drupal/quiz": 10,
         "drupal/schema_based_config_forms": 10,
         "drupal/seven": 10,
         "drupal/tfa": 15,

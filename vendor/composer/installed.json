@@ -9942,18 +9942,18 @@
         },
         {
             "name": "drupal/quiz",
-            "version": "8.0.0-alpha1",
-            "version_normalized": "8.0.0.0-alpha1",
+            "version": "8.0.0-beta1",
+            "version_normalized": "8.0.0.0-beta1",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/quiz.git",
-                "reference": "8.0.0-alpha1"
+                "reference": "8.0.0-beta1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/quiz-8.0.0-alpha1.zip",
-                "reference": "8.0.0-alpha1",
-                "shasum": "234590205a33b1da540f966a9eb9fb6846169f23"
+                "url": "https://ftp.drupal.org/files/projects/quiz-8.0.0-beta1.zip",
+                "reference": "8.0.0-beta1",
+                "shasum": "655d0fd202971cf6aa2247860f313ba21281cff0"
             },
             "require": {
                 "drupal/core": "^11.3 || ^12",
@@ -9972,11 +9972,11 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "8.0.0-alpha1",
-                    "datestamp": "1783696534",
+                    "version": "8.0.0-beta1",
+                    "datestamp": "1797293806",
                     "security-coverage": {
                         "status": "not-covered",
-                        "message": "Alpha releases are not covered by Drupal security advisories."
+                        "message": "Beta releases are not covered by Drupal security advisories."
                     }
                 }
             },
@@ -10005,6 +10005,10 @@
             ],
             "description": "Create and take graded quizzes.",
             "homepage": "https://www.drupal.org/project/quiz",
+            "keywords": [
+                "Minimally maintained",
+                "User engagement"
+            ],
             "support": {
                 "source": "https://git.drupal.org/project/quiz.git",
                 "issues": "https://www.drupal.org/project/issues/quiz"

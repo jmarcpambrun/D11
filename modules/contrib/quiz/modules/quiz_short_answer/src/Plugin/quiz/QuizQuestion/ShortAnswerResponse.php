@@ -101,7 +101,11 @@ class ShortAnswerResponse extends QuizResultAnswer {
         'attempt' => $this->get('short_answer')->getString(),
         'correct' => $icon,
         'score' => !$this->isEvaluated() ? $this->t('This answer has not yet been scored.') : $this->getPoints(),
-        'answer_feedback' => check_markup((string) $answer_feedback['value'], $answer_feedback['format']),
+        'answer_feedback' => [
+          '#type' => 'processed_text',
+          '#text' => (string) $answer_feedback['value'],
+          '#format' => $answer_feedback['format'],
+        ],
         'solution' => $this->getQuizQuestion()->get('short_answer_correct')->getString(),
       ],
     ];

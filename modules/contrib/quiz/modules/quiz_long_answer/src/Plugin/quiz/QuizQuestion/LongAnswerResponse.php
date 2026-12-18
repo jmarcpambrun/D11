@@ -5,7 +5,6 @@ namespace Drupal\quiz_long_answer\Plugin\quiz\QuizQuestion;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\quiz\Entity\QuizResultAnswer;
 use Drupal\quiz\Util\QuizUtil;
-use function check_markup;
 
 /**
  * Extension of QuizQuestionResponse.
@@ -71,11 +70,23 @@ class LongAnswerResponse extends QuizResultAnswer {
       'data' => [
         // Hide this column as there are no choices for long answer.
         'choice' => NULL,
-        'attempt' => is_array($user_answer) ? check_markup($user_answer['value'], $user_answer['format']) : $user_answer,
+        'attempt' => is_array($user_answer) ? [
+          '#type' => 'processed_text',
+          '#text' => $user_answer['value'],
+          '#format' => $user_answer['format'],
+        ] : $user_answer,
         'correct' => $icon,
         'score' => !$this->isEvaluated() ? $this->t('This answer has not yet been scored.') : $score,
-        'answer_feedback' => $answer_feedback ? check_markup((string) $answer_feedback['value'], $answer_feedback['format']) : '',
-        'solution' => $rubric ? check_markup($rubric['value'], $rubric['format']) : '',
+        'answer_feedback' => $answer_feedback ? [
+          '#type' => 'processed_text',
+          '#text' => (string) $answer_feedback['value'],
+          '#format' => $answer_feedback['format'],
+        ] : '',
+        'solution' => $rubric ? [
+          '#type' => 'processed_text',
+          '#text' => $rubric['value'],
+          '#format' => $rubric['format'],
+        ] : '',
       ],
     ];
 

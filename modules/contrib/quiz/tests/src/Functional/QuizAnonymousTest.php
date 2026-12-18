@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\quiz\Functional;
 
+use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\user\Entity\Role;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\quiz\Entity\QuizQuestion;
@@ -58,10 +60,16 @@ class QuizAnonymousTest extends QuizTestBase {
     $quiz->save();
 
     // Add permissions for anonymous user to take quizzes.
-    user_role_grant_permissions(
+    DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.5.0', fn() => Role::loadOverrideFree(AccountInterface::ANONYMOUS_ROLE)
+      ?->grantPermissions([
+        'view own quiz_result',
+        'view any quiz',
+        'access quiz',
+      ])
+      ?->save(), fn() => user_role_grant_permissions(
       AccountInterface::ANONYMOUS_ROLE,
       ['view own quiz_result', 'view any quiz', 'access quiz']
-    );
+    ));
 
     // Logout.
     $this->drupalLogout();

@@ -15,14 +15,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class QuizQuestionFeedbackForm extends FormBase {
 
-  /**
-   * QuizQuestionFeedbackForm constructor.
-   *
-   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
-   *   The entity type manager.
-   * @param \Drupal\quiz\Services\QuizSessionInterface $quizSession
-   *   The quiz session service.
-   */
   public function __construct(
     protected EntityTypeManagerInterface $entityTypeManager,
     protected QuizSessionInterface $quizSession,

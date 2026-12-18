@@ -17,20 +17,6 @@ use Symfony\Component\HttpFoundation\RequestStack;
  */
 class QuizQuestionEntityForm extends ContentEntityForm {
 
-  /**
-   * Constructs a QuizQuestionEntityForm object.
-   *
-   * @param \Drupal\Core\Entity\EntityRepositoryInterface $entity_repository
-   *   The entity repository.
-   * @param \Drupal\Core\Entity\EntityTypeBundleInfoInterface $entity_type_bundle_info
-   *   The entity type bundle service.
-   * @param \Drupal\Component\Datetime\TimeInterface $time
-   *   The time service.
-   * @param \Symfony\Component\HttpFoundation\RequestStack $request_stack
-   *   The request stack.
-   * @param \Drupal\Core\Session\AccountProxyInterface $currentUser
-   *   The current user.
-   */
   public function __construct(
     EntityRepositoryInterface $entity_repository,
     EntityTypeBundleInfoInterface $entity_type_bundle_info,
@@ -63,9 +49,10 @@ class QuizQuestionEntityForm extends ContentEntityForm {
     $entity_manager = $this->entityTypeManager;
     $access_handler = $entity_manager->getAccessControlHandler('quiz');
 
-    if ($qid = $this->request_stack->getCurrentRequest()->get('qid')) {
+    $request = $this->request_stack->getCurrentRequest();
+    if ($qid = $request->query->get('qid')) {
       // Requested addition to an existing quiz.
-      $vid = $this->request_stack->getCurrentRequest()->get('vid');
+      $vid = $request->query->get('vid');
 
       /** @var \Drupal\Core\Entity\RevisionableStorageInterface $storage */
       $storage = $entity_manager->getStorage('quiz');

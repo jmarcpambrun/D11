@@ -35,7 +35,6 @@ third_party_settings:
         open: false
         description: ''
         required_fields: true
-        weight: 0
 id: paragraph.multichoice.default
 targetEntityType: paragraph
 bundle: multichoice

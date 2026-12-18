@@ -17,33 +17,11 @@ use Drupal\Core\Utility\Token;
 use Drupal\quiz\Entity\QuizResultAnswer;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
-use function check_markup;
-
 /**
  * Quiz Result Answer object view builder.
  */
 class QuizResultAnswerViewBuilder extends EntityViewBuilder {
 
-  /**
-   * Constructs a new EntityViewBuilder.
-   *
-   * @param \Drupal\Core\Entity\EntityTypeInterface $entity_type
-   *   The entity type definition.
-   * @param \Drupal\Core\Entity\EntityRepositoryInterface $entity_repository
-   *   The entity repository service.
-   * @param \Drupal\Core\Language\LanguageManagerInterface $language_manager
-   *   The language manager.
-   * @param \Drupal\Core\Theme\Registry $theme_registry
-   *   The theme registry.
-   * @param \Drupal\Core\Entity\EntityDisplayRepositoryInterface $entity_display_repository
-   *   The entity display repository.
-   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
-   *   The entity type manager service.
-   * @param \Drupal\Core\Render\Renderer $renderer
-   *   The renderer service.
-   * @param \Drupal\Core\Utility\Token $token
-   *   The token service.
-   */
   public function __construct(
     EntityTypeInterface $entity_type,
     EntityRepositoryInterface $entity_repository,
@@ -189,7 +167,11 @@ class QuizResultAnswerViewBuilder extends EntityViewBuilder {
         'user' => $account,
       ];
       $feedback = $this->token->replace($entity->getQuizQuestion()->get('feedback')->first()->getValue()['value'], $token_data);
-      $build['question_feedback']['#markup'] = check_markup($feedback, $entity->getQuizQuestion()->get('feedback')->first()->getValue()['format']);
+      $build['question_feedback'] = [
+        '#type' => 'processed_text',
+        '#text' => $feedback,
+        '#format' => $entity->getQuizQuestion()->get('feedback')->first()->getValue()['format'],
+      ];
     }
 
     // Question feedback is dynamic.

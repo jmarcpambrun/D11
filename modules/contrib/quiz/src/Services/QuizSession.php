@@ -11,12 +11,6 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
  */
 class QuizSession implements QuizSessionInterface {
 
-  /**
-   * Constructs a new QuizSession object.
-   *
-   * @param \Symfony\Component\HttpFoundation\Session\SessionInterface $session
-   *   The session.
-   */
   public function __construct(protected SessionInterface $session) {
   }
 

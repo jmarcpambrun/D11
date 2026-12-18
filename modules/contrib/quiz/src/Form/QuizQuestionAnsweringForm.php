@@ -18,16 +18,6 @@ class QuizQuestionAnsweringForm extends FormBase {
 
   use MessengerTrait;
 
-  /**
-   * QuizQuestionAnsweringForm constructor.
-   *
-   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
-   *   The entity type manager.
-   * @param \Drupal\quiz\Services\QuizSessionInterface $quizSession
-   *   The quiz session service.
-   * @param \Drupal\Component\Datetime\TimeInterface $time
-   *   The time service.
-   */
   public function __construct(
     protected EntityTypeManagerInterface $entityTypeManager,
     protected QuizSessionInterface $quizSession,

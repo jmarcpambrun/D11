@@ -15,7 +15,7 @@ dependencies:
   - drupal:options
 configure: quiz.admin
 
-# Information added by Drupal.org packaging script on 2026-07-10
-version: '8.0.0-alpha1'
+# Information added by Drupal.org packaging script on 2026-12-15
+version: '8.0.0-beta1'
 project: 'quiz'
-datestamp: 1783696537
+datestamp: 1797293810

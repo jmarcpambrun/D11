@@ -1,31 +1,39 @@
 services:
-  Drupal\quiz\Services\QuizSessionInterface:
-    alias: quiz.session
-  Drupal\quiz\Plugin\QuizQuestionPluginManager:
-    alias: plugin.manager.quiz.question
-  Drupal\quiz\Services\QuizHelper:
-    alias: quiz.helper
+  _defaults:
+    autowire: true
+    autoconfigure: true
+
+  Drupal\quiz\Services\QuizSessionInterface: '@quiz.session'
+  Drupal\quiz\Services\QuizHelper: '@quiz.helper'
+  Drupal\quiz\Plugin\QuizQuestionPluginManager: '@plugin.manager.quiz.question'
+
   quiz.helper:
     class: Drupal\quiz\Services\QuizHelper
-    autowire: true
-  plugin.manager.quiz.question:
-    class: Drupal\quiz\Plugin\QuizQuestionPluginManager
-    parent: default_plugin_manager
-  quiz_event_subscriber:
-    class: '\Drupal\quiz\EventSubscriber\QuizEventSubscriber'
-    arguments: ["@entity_type.manager"]
-    tags:
-      - { name: 'event_subscriber' }
+
   quiz.session:
     class: Drupal\quiz\Services\QuizSession
-    arguments: ['@session']
+
   quiz.quiz_route_context:
     class: Drupal\quiz\ContextProvider\QuizRouteContext
-    arguments: [ '@current_route_match', '@entity_type.manager' ]
     tags:
       - { name: 'context_provider' }
+
+  quiz_event_subscriber:
+    class: Drupal\quiz\EventSubscriber\QuizEventSubscriber
+
+  # @logger.channel.php is a specific named channel; kept explicit to preserve it.
   quiz.event_subscriber:
     class: Drupal\quiz\EventSubscriber\QuizAccessDeniedSubscriber
-    arguments: ['@http_kernel', '@logger.channel.php', '@redirect.destination', '@router.no_access_checks', '@current_route_match', '@quiz.session', '@config.factory']
-    tags:
-      - { name: event_subscriber }
+    arguments:
+      - '@http_kernel'
+      - '@logger.channel.php'
+      - '@redirect.destination'
+      - '@router.no_access_checks'
+      - '@current_route_match'
+      - '@quiz.session'
+      - '@config.factory'
+
+  plugin.manager.quiz.question:
+    class: Drupal\quiz\Plugin\QuizQuestionPluginManager
+    autowire: false
+    parent: default_plugin_manager

@@ -4,3 +4,4 @@ dependencies: {  }
 id: question
 label: 'After the question'
 description: 'Show feedback after the question'
+component: ''

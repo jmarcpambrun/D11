@@ -2,8 +2,9 @@
 
 namespace Drupal\quiz\Entity;
 
+use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\filter\FilterFormatRepositoryInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
-use function drupal_static;
 
 /**
  * Trait to help facilitate quiz result answer.
@@ -159,7 +160,7 @@ trait QuizResultAnswerEntityTrait {
       '#title' => $this->t('Enter feedback'),
       '#type' => 'text_format',
       '#default_value' => $feedback['value'] ?: '',
-      '#format' => $feedback['format'] ?: filter_default_format(),
+      '#format' => $feedback['format'] ?: DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.4.0', fn() => \Drupal::service(FilterFormatRepositoryInterface::class)->getDefaultFormat()->id(), fn() => filter_default_format()),
       '#attributes' => ['class' => ['quiz-report-score']],
     ];
   }
@@ -168,14 +169,14 @@ trait QuizResultAnswerEntityTrait {
    * {@inheritdoc}
    */
   public function canReview(string $option): bool {
-    $can_review = &drupal_static(__METHOD__, []);
+    static $can_review = [];
+    $key = $this->id() . ':' . $option;
 
-    if (!isset($can_review[$option])) {
-      $quiz_result = $this->getQuizResult();
-      $can_review[$option] = $quiz_result->canReview($option);
+    if (!isset($can_review[$key])) {
+      $can_review[$key] = $this->getQuizResult()->canReview($option);
     }
 
-    return $can_review[$option];
+    return $can_review[$key];
   }
 
   /**

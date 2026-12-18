@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\quiz\Kernel\ContextProvider;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\Routing\RouteMatch;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\Tests\quiz\Traits\QuizTestTrait;
@@ -12,6 +14,8 @@ use Drupal\quiz\ContextProvider\QuizRouteContext;
  *
  * @group quiz
  */
+#[Group('quiz')]
+#[RunTestsInSeparateProcesses]
 class QuizContextTest extends KernelTestBase {
 
   use QuizTestTrait;

@@ -4,7 +4,7 @@ parameters:
 			rawMessage: Function rules_import not found.
 			identifier: function.notFound
 			count: 1
-			path: modules/quiz_feedback_rules/quiz_feedback_rules.rules_defaults.inc
+			path: modules/quiz_feedback_rules/src/Hook/QuizFeedbackRulesRulesDefaultsHooks.php
 
 		-
 			rawMessage: Access to an undefined property Drupal\quiz_feedback_rules\Entity\QuizFeedbackTypeRules::$component.
@@ -17,3 +17,15 @@ parameters:
 			identifier: property.notFound
 			count: 2
 			path: modules/quiz_feedback_rules/src/Entity/QuizFeedbackTypeRules.php
+
+		-
+			rawMessage: 'Method Drupal\Core\Entity\Controller\EntityController::__construct() invoked with 8 parameters, 7 required.'
+			identifier: arguments.count
+			count: 1
+			path: src/Controller/QuizController.php
+
+		-
+			rawMessage: 'Method Drupal\Core\Entity\Controller\EntityController::__construct() invoked with 8 parameters, 7 required.'
+			identifier: arguments.count
+			count: 1
+			path: src/Controller/QuizQuestionController.php

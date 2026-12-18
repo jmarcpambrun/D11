@@ -10,7 +10,6 @@ use Drupal\Core\Url;
 use Drupal\quiz\Attribute\QuizQuestion as QuizQuestionAttribute;
 use Drupal\quiz\Entity\QuizQuestion;
 use Drupal\quiz\Entity\QuizResultAnswer;
-use function check_markup;
 
 /**
  * Multichoice Question.
@@ -134,9 +133,17 @@ class MultichoiceQuestion extends QuizQuestion {
     foreach ($alternatives as $alternative) {
       $vid = $alternative->getRevisionId();
       $multichoice_answer = $alternative->get('multichoice_answer')->getValue()[0];
-      $answer_markup = check_markup($multichoice_answer['value'], $multichoice_answer['format']);
-      $element['user_answer']['#options'][$vid]['title']['data']['#title'] = $answer_markup;
-      $element['user_answer']['#options'][$vid]['answer'] = $answer_markup;
+      $answer_render = [
+        '#type' => 'processed_text',
+        '#text' => $multichoice_answer['value'],
+        '#format' => $multichoice_answer['format'],
+      ];
+      $element['user_answer']['#options'][$vid]['title']['data']['#title'] = \Drupal::service('renderer')->renderInIsolation($answer_render);
+      $element['user_answer']['#options'][$vid]['answer'] = [
+        '#type' => 'processed_text',
+        '#text' => $multichoice_answer['value'],
+        '#format' => $multichoice_answer['format'],
+      ];
     }
 
     if ($this->get('choice_random')->getString()) {

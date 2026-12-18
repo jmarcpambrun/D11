@@ -2,7 +2,10 @@
 
 namespace Drupal\quiz\Form;
 
+use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Entity\ContentEntityForm;
+use Drupal\Core\Entity\EntityRepositoryInterface;
+use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\quiz\Entity\QuizFeedbackType;
 use Drupal\quiz\Services\QuizHelper;
@@ -13,18 +16,25 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class QuizEntityForm extends ContentEntityForm {
 
-  /**
-   * The quiz helper service.
-   */
-  protected QuizHelper $quizHelper;
+  public function __construct(
+    EntityRepositoryInterface $entity_repository,
+    EntityTypeBundleInfoInterface $entity_type_bundle_info,
+    TimeInterface $time,
+    protected QuizHelper $quizHelper,
+  ) {
+    parent::__construct($entity_repository, $entity_type_bundle_info, $time);
+  }
 
   /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): static {
-    $instance = parent::create($container);
-    $instance->quizHelper = $container->get('quiz.helper');
-    return $instance;
+    return new static(
+      $container->get('entity.repository'),
+      $container->get('entity_type.bundle.info'),
+      $container->get('datetime.time'),
+      $container->get('quiz.helper'),
+    );
   }
 
   /**

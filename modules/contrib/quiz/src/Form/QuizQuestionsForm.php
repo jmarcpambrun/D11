@@ -96,7 +96,7 @@ class QuizQuestionsForm extends FormBase {
       $url = Url::fromRoute('entity.quiz_question.add_form', ['quiz_question_type' => $type], $options);
       $form['additional_questions'][$type] = [
         '#markup' => '<div class="add-questions">' .
-        Link::fromTextAndUrl($info['label'], $url)->toString() . '</div>',
+          Link::fromTextAndUrl($info['label'], $url)->toString() . '</div>',
         '#access' => $access,
       ];
     }
@@ -267,6 +267,13 @@ class QuizQuestionsForm extends FormBase {
           $value = NULL;
         }
 
+        // The "Update to latest" checkbox uses the target revision id as its
+        // return value and submits 0 when un-ticked. Skip the write so an
+        // un-ticked checkbox never overwrites a valid revision id with 0.
+        if ($name == 'question_vid' && empty($value)) {
+          continue;
+        }
+
         $qqr->set($name, $value);
       }
       $qqr->save();
@@ -410,7 +417,7 @@ class QuizQuestionsForm extends FormBase {
         '#type' => $quiz_question->isGraded() ? 'checkbox' : 'hidden',
         '#default_value' => $question_relationship->get('auto_update_max_score')
           ->getString() ?
-        $question_relationship->get('auto_update_max_score')->getString() : 0,
+          $question_relationship->get('auto_update_max_score')->getString() : 0,
       ];
 
       // Add checkboxes to mark compulsory questions for randomized quizzes.

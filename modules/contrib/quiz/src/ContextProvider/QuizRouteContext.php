@@ -18,14 +18,6 @@ class QuizRouteContext implements ContextProviderInterface {
 
   use StringTranslationTrait;
 
-  /**
-   * Constructs a new QuizRouteContext.
-   *
-   * @param \Drupal\Core\Routing\RouteMatchInterface $routeMatch
-   *   The route match object.
-   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
-   *   The entity type manager.
-   */
   public function __construct(
     protected RouteMatchInterface $routeMatch,
     protected EntityTypeManagerInterface $entityTypeManager,

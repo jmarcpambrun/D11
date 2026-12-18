@@ -4,3 +4,4 @@ dependencies: {  }
 id: end
 label: 'After the quiz'
 description: 'Show feedback after the quiz'
+component: ''

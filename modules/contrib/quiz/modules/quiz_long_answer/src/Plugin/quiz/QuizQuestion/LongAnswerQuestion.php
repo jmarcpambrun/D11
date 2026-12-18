@@ -2,6 +2,8 @@
 
 namespace Drupal\quiz_long_answer\Plugin\quiz\QuizQuestion;
 
+use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\filter\FilterFormatRepositoryInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
@@ -80,7 +82,7 @@ class LongAnswerQuestion extends QuizQuestion {
       '#title' => $this->t('Rubric'),
       '#description' => $this->t('Specify the criteria for grading the response.'),
       '#default_value' => $this->node->rubric['value'] ?? '',
-      '#format' => $this->node->rubric['format'] ?? filter_default_format(),
+      '#format' => $this->node->rubric['format'] ?? DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.4.0', fn() => \Drupal::service(FilterFormatRepositoryInterface::class)->getDefaultFormat()->id(), fn() => filter_default_format()),
       '#size' => 60,
       '#required' => FALSE,
     ];

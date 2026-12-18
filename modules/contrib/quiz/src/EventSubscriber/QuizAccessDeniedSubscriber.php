@@ -25,24 +25,6 @@ final class QuizAccessDeniedSubscriber extends DefaultExceptionHtmlSubscriber {
 
   use LoggerChannelTrait;
 
-  /**
-   * QuizAccessDeniedSubscriber constructor.
-   *
-   * @param \Symfony\Component\HttpKernel\HttpKernelInterface $http_kernel
-   *   The wrapped HTTP kernel.
-   * @param \Psr\Log\LoggerInterface $logger
-   *   A logger instance.
-   * @param \Drupal\Core\Routing\RedirectDestinationInterface $redirect_destination
-   *   The redirect destination service.
-   * @param \Symfony\Component\Routing\Matcher\UrlMatcherInterface $access_unaware_router
-   *   A router implementation which does not check access.
-   * @param \Drupal\Core\Routing\RouteMatchInterface $routeMatch
-   *   The current route match.
-   * @param \Drupal\quiz\Services\QuizSessionInterface $quizSession
-   *   The quiz session service.
-   * @param \Drupal\Core\Config\ConfigFactoryInterface $configFactory
-   *   An immutable configuration object.
-   */
   public function __construct(
     HttpKernelInterface $http_kernel,
     LoggerInterface $logger,

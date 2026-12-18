@@ -92,6 +92,7 @@ abstract class QuizTestBase extends BrowserTestBase {
     $admin_permissions[] = 'use text format full_html';
 
     $user_permissions[] = 'use text format basic_html';
+    $user_permissions[] = 'use text format full_html';
     $user_permissions[] = 'access quiz';
     $user_permissions[] = 'view any quiz';
     $user_permissions[] = 'view own quiz_result';

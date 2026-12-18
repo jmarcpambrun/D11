@@ -5,6 +5,9 @@
  * Update hooks for quiz module.
  */
 
+use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\user\Entity\Role;
+use Drupal\Core\Extension\Requirement\RequirementSeverity;
 use Drupal\Core\Config\FileStorage;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Session\AccountInterface;
@@ -17,11 +20,15 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
  * and view their own results.
  */
 function quiz_install(): void {
-  user_role_grant_permissions(AccountInterface::AUTHENTICATED_ROLE, [
+  DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.5.0', fn() => Role::loadOverrideFree(AccountInterface::AUTHENTICATED_ROLE)?->grantPermissions([
     'view own quiz_result',
     'view any quiz',
     'access quiz',
-  ]);
+  ])?->save(), fn() => user_role_grant_permissions(AccountInterface::AUTHENTICATED_ROLE, [
+    'view own quiz_result',
+    'view any quiz',
+    'access quiz',
+  ]));
 }
 
 /**
@@ -41,14 +48,14 @@ function quiz_requirements($phase): array {
           ':foldername' => 'jquery-countdown',
           ':packagist' => 'https://asset-packagist.org/',
         ]),
-        'severity' => REQUIREMENT_WARNING,
+        'severity' => RequirementSeverity::Warning,
       ];
     }
     else {
       $requirements['jquery_countdown'] = [
         'title' => t('Quiz: jQuery countdown'),
         'value' => t('Installed'),
-        'severity' => REQUIREMENT_OK,
+        'severity' => RequirementSeverity::OK,
       ];
     }
   }
