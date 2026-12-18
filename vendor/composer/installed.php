@@ -3,7 +3,7 @@
         'name' => 'drupal/legacy-project',
         'pretty_version' => 'dev-D11_JMP_UBU',
         'version' => 'dev-D11_JMP_UBU',
-        'reference' => '0cb3e31fb6d85f2d6787ce78eeb69df46c1b2e23',
+        'reference' => '2979ca38b32aad700d1d4768a82be1245f77ec4a',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -1258,7 +1258,7 @@
         'drupal/legacy-project' => array(
             'pretty_version' => 'dev-D11_JMP_UBU',
             'version' => 'dev-D11_JMP_UBU',
-            'reference' => '0cb3e31fb6d85f2d6787ce78eeb69df46c1b2e23',
+            'reference' => '2979ca38b32aad700d1d4768a82be1245f77ec4a',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
