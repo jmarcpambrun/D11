@@ -3,7 +3,7 @@
         'name' => 'drupal/legacy-project',
         'pretty_version' => 'dev-D11_JMP_UBU',
         'version' => 'dev-D11_JMP_UBU',
-        'reference' => 'ccf0e2dae9bb8b509a449137753c367091c1725d',
+        'reference' => 'd51ea4812861335741a2bd23951df33c6bdad130',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -134,9 +134,9 @@
             'dev_requirement' => false,
         ),
         'composer/semver' => array(
-            'pretty_version' => '3.6.0',
-            'version' => '3.6.0.0',
-            'reference' => 'd92543b7ede9c4ec6b59853cefb061e39866d2cf',
+            'pretty_version' => '3.6.2',
+            'version' => '3.6.2.0',
+            'reference' => 'b3f93f75858c53e9f064d1eacc6a8a00949ea643',
             'type' => 'library',
             'install_path' => __DIR__ . '/./semver',
             'aliases' => array(),
@@ -662,9 +662,9 @@
             'dev_requirement' => false,
         ),
         'drupal/core' => array(
-            'pretty_version' => '11.5.0',
-            'version' => '11.5.0.0',
-            'reference' => '54b61a745705072e3516b66409664591203774b7',
+            'pretty_version' => '11.5.1',
+            'version' => '11.5.1.0',
+            'reference' => 'a4734b8206cc16c1ca8ff368f5e2608f0370c293',
             'type' => 'drupal-core',
             'install_path' => __DIR__ . '/../../core',
             'aliases' => array(),
@@ -673,24 +673,24 @@
         'drupal/core-annotation' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-assertion' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-class-finder' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-composer-scaffold' => array(
-            'pretty_version' => '11.5.0',
-            'version' => '11.5.0.0',
+            'pretty_version' => '11.5.1',
+            'version' => '11.5.1.0',
             'reference' => 'c897b5b00ffabe21b03ddb2339de2523b15fb7ef',
             'type' => 'composer-plugin',
             'install_path' => __DIR__ . '/../drupal/core-composer-scaffold',
@@ -700,90 +700,90 @@
         'drupal/core-datetime' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-dependency-injection' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-diff' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-discovery' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-event-dispatcher' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-file-cache' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-file-security' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-filesystem' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-front-matter' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-gettext' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-graph' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-http-foundation' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-php-storage' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-plugin' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-project-message' => array(
-            'pretty_version' => '11.5.0',
-            'version' => '11.5.0.0',
+            'pretty_version' => '11.5.1',
+            'version' => '11.5.1.0',
             'reference' => 'f921f1c88502d559f77a9c86c87ce9bfd8082d07',
             'type' => 'composer-plugin',
             'install_path' => __DIR__ . '/../drupal/core-project-message',
@@ -793,13 +793,13 @@
         'drupal/core-proxy-builder' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-recommended' => array(
-            'pretty_version' => '11.5.0',
-            'version' => '11.5.0.0',
-            'reference' => '04408f2ae89252ad1af535d49295d492e3057646',
+            'pretty_version' => '11.5.1',
+            'version' => '11.5.1.0',
+            'reference' => '263e3f0203135cdd547a8e44263665ac6fdc5f59',
             'type' => 'metapackage',
             'install_path' => null,
             'aliases' => array(),
@@ -808,31 +808,31 @@
         'drupal/core-render' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-serialization' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-transliteration' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-utility' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-uuid' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-vendor-hardening' => array(
@@ -847,7 +847,7 @@
         'drupal/core-version' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/counter' => array(
@@ -1258,7 +1258,7 @@
         'drupal/legacy-project' => array(
             'pretty_version' => 'dev-D11_JMP_UBU',
             'version' => 'dev-D11_JMP_UBU',
-            'reference' => 'ccf0e2dae9bb8b509a449137753c367091c1725d',
+            'reference' => 'd51ea4812861335741a2bd23951df33c6bdad130',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -1979,9 +1979,9 @@
             'dev_requirement' => false,
         ),
         'guzzlehttp/guzzle' => array(
-            'pretty_version' => '7.18.0',
-            'version' => '7.18.0.0',
-            'reference' => 'fbb22db4a1b4619163a68dc1a7e9ff24efac63f0',
+            'pretty_version' => '7.19.1',
+            'version' => '7.19.1.0',
+            'reference' => 'b63861354193ae6b39c8fba17338076742d3d38e',
             'type' => 'library',
             'install_path' => __DIR__ . '/../guzzlehttp/guzzle',
             'aliases' => array(),
@@ -1997,9 +1997,9 @@
             'dev_requirement' => false,
         ),
         'guzzlehttp/psr7' => array(
-            'pretty_version' => '2.13.7',
-            'version' => '2.13.7.0',
-            'reference' => 'efbd6638fa19e42cefbe89ed4f3467ed473991bb',
+            'pretty_version' => '2.13.8',
+            'version' => '2.13.8.0',
+            'reference' => '18359f9bc85cd6827f5dc59fc820499fc2ddd9f3',
             'type' => 'library',
             'install_path' => __DIR__ . '/../guzzlehttp/psr7',
             'aliases' => array(),
@@ -2258,9 +2258,9 @@
             'dev_requirement' => false,
         ),
         'mck89/peast' => array(
-            'pretty_version' => 'v1.18.3',
-            'version' => '1.18.3.0',
-            'reference' => '53b82702c25d709b4d51d10709412e090f6eb878',
+            'pretty_version' => 'v1.18.4',
+            'version' => '1.18.4.0',
+            'reference' => '2fd11feda82a8ba9af6fb5723f1da1c3f5792eac',
             'type' => 'library',
             'install_path' => __DIR__ . '/../mck89/peast',
             'aliases' => array(),
@@ -2976,9 +2976,9 @@
             ),
         ),
         'symfony/console' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => '5dc42b72c650e55d8f764be7883e45e94f82c6e9',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => 'a5f72697a935ddf0a5ed58ce61f457a8a5c796e6',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/console',
             'aliases' => array(),
@@ -2994,9 +2994,9 @@
             'dev_requirement' => false,
         ),
         'symfony/dependency-injection' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => 'b8303bd938d362446e1d3a8fac57becf145db951',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => 'c80ad85acc23479715f56ddc106a77ebb365ac09',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/dependency-injection',
             'aliases' => array(),
@@ -3012,9 +3012,9 @@
             'dev_requirement' => false,
         ),
         'symfony/error-handler' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => 'da0f5fb85445b2491dca8ab8807b1a32ad09611e',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => '8f4b1a67cce4706fe90e591caaeaf3982697d90b',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/error-handler',
             'aliases' => array(),
@@ -3054,18 +3054,18 @@
             'dev_requirement' => false,
         ),
         'symfony/filesystem' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => '5c100e7e176fe077a8fe614751d86104a3c64da8',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => 'f9a55e92503cecd7d269ad172f504843ea3e754c',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/filesystem',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
         'symfony/finder' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => '5aa544ee6c13535dd24a681dcf2b6f2da67195a7',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => '96a6702a7a52b7c6d90788eb601f3741bbc494f3',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/finder',
             'aliases' => array(),
@@ -3096,18 +3096,18 @@
             ),
         ),
         'symfony/http-foundation' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => 'dc2cb5091f5320c224aa08f84fe09c43bc350c6a',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => 'fd087d43a4f723090e3675bb20bed43bd0e9c702',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/http-foundation',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
         'symfony/http-kernel' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => '134c55a3fca224e5d9478c65c51a37f03d6edab8',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => '1e54aa00c01d804e6ce25be087a71313c75c76f0',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/http-kernel',
             'aliases' => array(),
@@ -3123,18 +3123,18 @@
             'dev_requirement' => false,
         ),
         'symfony/mailer' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => 'dc460c773aee4ab0160d8cf538b48d70f6931061',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => 'e3d9a05f226a1359a1b711f5dd886572b058e5e5',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/mailer',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
         'symfony/mime' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => 'cc64e91dd05703483057b8d7e7d95c209d538065',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => '002f430e3b99a6295979f32ea5b9c735d77ebcb9',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/mime',
             'aliases' => array(),
@@ -3267,27 +3267,27 @@
             'dev_requirement' => false,
         ),
         'symfony/process' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => '1896d3ad5212d058d68fde0b9b135ada6d327d33',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => '78d3d82468c38702c3ab14afdb5429cf24a5f7c4',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/process',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
         'symfony/psr-http-message-bridge' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => 'b0e18ecdcb42943975e28b16b2551c4342652f6d',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => '2f7e2b5c602d3341e031a79738e17aabba2fc5b2',
             'type' => 'symfony-bridge',
             'install_path' => __DIR__ . '/../symfony/psr-http-message-bridge',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
         'symfony/routing' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => '8bbc260df590f31407641b35849bf182e571bf16',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => '5ee3c5828c1ed99e1b2e44b8baff96072d7ac1d1',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/routing',
             'aliases' => array(),
@@ -3303,9 +3303,9 @@
             'dev_requirement' => false,
         ),
         'symfony/serializer' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => '53c6b8c78dd8a229a5b4684e9d52660851e6ed65',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => '3218a8720e83838f9b0343581b775145463ee5de',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/serializer',
             'aliases' => array(),
@@ -3327,9 +3327,9 @@
             ),
         ),
         'symfony/string' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => '49f85cd69891fc6a9ec93d05370648cf508fed52',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => 'd39baf11e1cac9723195f1392a80a6ca19faf82e',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/string',
             'aliases' => array(),
@@ -3345,9 +3345,9 @@
             'dev_requirement' => false,
         ),
         'symfony/validator' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => 'faf6a67fd3351b1a1b148be15b6789a42c263c72',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => 'ea5f30c9777136fe1cee49a2e71b8c657cbff97a',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/validator',
             'aliases' => array(),
@@ -3363,18 +3363,18 @@
             'dev_requirement' => false,
         ),
         'symfony/var-exporter' => array(
-            'pretty_version' => 'v7.4.22',
-            'version' => '7.4.22.0',
-            'reference' => '6c967db30708068f6eaedb6ed37973bd86de2241',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => '67c9ec64f5a4a7afe4fca10c5629b1861ade2407',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/var-exporter',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
         'symfony/yaml' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => 'aff124a9e6e9d8da659334c89de17bc19a783a7c',
+            'pretty_version' => 'v7.4.27',
+            'version' => '7.4.27.0',
+            'reference' => 'bba25f9fe739f3e6977d7a26f222a8afd7b8af4b',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/yaml',
             'aliases' => array(),
