@@ -15,26 +15,6 @@
 
   const EXPLORER = 'text_to_image_generator';
   const VIEW = 't2i-results';
-  const ICONS = {
-    minus: '<path d="M5 12h14"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>',
-    settings: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
-    close: '<path d="M18 6 6 18M6 6l12 12"/>',
-  };
-
-  /**
-   * Returns an inline SVG icon.
-   *
-   * @param {string} name
-   *   A key of ICONS.
-   * @param {number} size
-   *   The size in pixels.
-   *
-   * @return {string}
-   *   The SVG markup.
-   */
-  const icon = (name, size) => `<svg class="aie-icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
-
   /**
    * Returns the explorer root of an element, if it is this explorer.
    *
@@ -170,7 +150,7 @@
           element.className = 'aie-text-to-image__step';
           element.dataset.step = String(step);
           element.setAttribute('aria-label', label);
-          element.innerHTML = icon(step < 0 ? 'minus' : 'plus', 16);
+          element.innerHTML = Drupal.aieIcon(step < 0 ? 'minus' : 'plus', 16);
           element.addEventListener('click', () => {
             const value = (parseInt(input.value, 10) || min()) + step;
             input.value = String(Math.min(max(), Math.max(min(), value)));
@@ -291,7 +271,7 @@
 
         const summary = document.createElement('div');
         summary.className = 'aie-text-to-image__summary';
-        summary.innerHTML = `<span class="aie-text-to-image__chips"></span><button type="button" class="aie-btn aie-btn--sm" aria-haspopup="dialog">${icon('settings', 14)}<span class="aie-btn__label"></span></button>`;
+        summary.innerHTML = `<span class="aie-text-to-image__chips"></span><button type="button" class="aie-btn aie-btn--sm" aria-haspopup="dialog">${Drupal.aieIcon('settings', 14)}<span class="aie-btn__label"></span></button>`;
         summary.querySelector('.aie-btn__label').textContent = Drupal.t('Settings');
         const chips = summary.querySelector('.aie-text-to-image__chips');
         settings.before(summary);
@@ -304,7 +284,7 @@
         const sheet = document.createElement('dialog');
         sheet.className = 'aie-text-to-image__sheet';
         sheet.setAttribute('aria-label', Drupal.t('Image settings'));
-        sheet.innerHTML = `<div class="aie-text-to-image__sheet-head"><span class="aie-text-to-image__grab" aria-hidden="true"></span><div class="aie-text-to-image__sheet-row"><strong></strong><button type="button" class="aie-icon-btn">${icon('close', 18)}</button></div></div>`;
+        sheet.innerHTML = `<div class="aie-text-to-image__sheet-head"><span class="aie-text-to-image__grab" aria-hidden="true"></span><div class="aie-text-to-image__sheet-row"><strong></strong><button type="button" class="aie-icon-btn">${Drupal.aieIcon('close', 18)}</button></div></div>`;
         sheet.querySelector('strong').textContent = Drupal.t('Image settings');
         const close = sheet.querySelector('.aie-icon-btn');
         close.setAttribute('aria-label', Drupal.t('Close settings'));

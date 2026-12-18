@@ -12,7 +12,6 @@
  * - steps: Steps with a title, a text and a link.
  * - alternative: Another explorer to try, with a text and a link.
  * - icon: The icon of the card.
- * - info_icon: The icon of the alternative.
  * - rest: The remaining form elements.
  *
  * @ingroup themeable
@@ -45,7 +44,7 @@
     </ol>
     {% if alternative %}
       <div class="aie-setup__alternative">
-        {{ info_icon }}
+        {{ icon('ai_api_explorer', 'info', {size: 18}) }}
         <p>{{ alternative.text }} {{ alternative.link }}</p>
       </div>
     {% endif %}

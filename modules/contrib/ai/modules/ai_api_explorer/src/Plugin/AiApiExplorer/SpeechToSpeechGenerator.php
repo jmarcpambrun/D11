@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Drupal\ai_api_explorer\Plugin\AiApiExplorer;
 
 use Drupal\Component\Utility\Html;
-use Drupal\Core\Entity\EntityStorageInterface;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Language\LanguageManager;
 use Drupal\Core\Render\Element\Container;
@@ -16,6 +14,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\ai\AiProviderPluginManager;
 use Drupal\ai\OperationType\GenericType\AudioFile;
 use Drupal\ai\OperationType\SpeechToSpeech\SpeechToSpeechInput;
+use Drupal\ai\Utility\ConstraintOptionsUtility;
 use Drupal\ai_api_explorer\AiApiExplorerPluginBase;
 use Drupal\ai_api_explorer\Attribute\AiApiExplorer;
 use Drupal\ai_api_explorer\CodeExample\CodeExample;
@@ -23,7 +22,6 @@ use Drupal\ai_api_explorer\Entity\ExplorerRunInterface;
 use Drupal\ai_api_explorer\Entity\ExplorerRunStatus;
 use Drupal\ai_api_explorer\ExplorerUi;
 use Drupal\file\FileInterface;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Changes the voice of a recording, or translates what is said.
@@ -107,11 +105,11 @@ final class SpeechToSpeechGenerator extends AiApiExplorerPluginBase {
   ];
 
   /**
-   * SVG paths of the task icons, on a 24 px grid.
+   * The icon of each task, from the ai_api_explorer icon pack.
    */
   private const TASK_ICONS = [
-    'voice' => '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
-    'translate' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    'voice' => 'mic',
+    'translate' => 'globe',
   ];
 
   /**
@@ -120,21 +118,6 @@ final class SpeechToSpeechGenerator extends AiApiExplorerPluginBase {
    * @var array
    */
   private static array $modelOptions = [];
-
-  /**
-   * The entity type manager.
-   */
-  protected ?EntityTypeManagerInterface $entityTypeManager = NULL;
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
-    $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
-    // Storages are loaded when used: routes are built without the file module.
-    $instance->entityTypeManager = $container->get('entity_type.manager');
-    return $instance;
-  }
 
   /**
    * {@inheritdoc}
@@ -298,7 +281,7 @@ final class SpeechToSpeechGenerator extends AiApiExplorerPluginBase {
    *   The label.
    */
   protected function taskLabel(string $task, TranslatableMarkup $title, TranslatableMarkup $text): Markup {
-    $icon = '<svg class="aie-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">' . self::TASK_ICONS[$task] . '</svg>';
+    $icon = ExplorerUi::icon(self::TASK_ICONS[$task]);
     return Markup::create('<span class="aie-speech-to-speech__task-icon">' . $icon . '</span>'
       . '<span class="aie-speech-to-speech__task-title">' . Html::escape((string) $title) . '</span>'
       . '<span class="aie-speech-to-speech__task-text">' . Html::escape((string) $text) . '</span>');
@@ -483,7 +466,7 @@ final class SpeechToSpeechGenerator extends AiApiExplorerPluginBase {
         }
       }
       $options[$name . '_key'] = $found;
-      $options[$name . 's'] = $found ? array_map('strval', array_values((array) ($schema[$found]['constraints']['options'] ?? []))) : [];
+      $options[$name . 's'] = $found ? array_map('strval', ConstraintOptionsUtility::getAllowedValues((array) ($schema[$found]['constraints']['options'] ?? []), $schema[$found]['type'] ?? NULL)) : [];
       $options[$name . '_default'] = $found ? (string) ($schema[$found]['default'] ?? '') : '';
     }
     return self::$modelOptions[$key] = $options;
@@ -977,19 +960,6 @@ final class SpeechToSpeechGenerator extends AiApiExplorerPluginBase {
       $attributes['dir'] = $direction;
     }
     return $attributes;
-  }
-
-  /**
-   * Returns the file storage.
-   *
-   * @return \Drupal\Core\Entity\EntityStorageInterface
-   *   The storage.
-   */
-  protected function fileStorage(): EntityStorageInterface {
-    if (!$this->entityTypeManager) {
-      throw new \LogicException('Create explorers with the plugin.manager.ai_api_explorer service.');
-    }
-    return $this->entityTypeManager->getStorage('file');
   }
 
   /**

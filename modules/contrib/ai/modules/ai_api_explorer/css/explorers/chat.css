@@ -1164,6 +1164,7 @@
 }
 
 .aie-chat__tchip-remove {
+  display: grid;
   width: 20px;
   height: 20px;
   padding: 0;
@@ -1172,8 +1173,7 @@
   border: 0;
   border-radius: 50%;
   background: none;
-  font-size: 15px;
-  line-height: 1;
+  place-items: center;
 }
 
 .aie-chat__tchip-remove:hover {

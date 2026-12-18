@@ -462,7 +462,7 @@ final class EmbeddingsGenerator extends AiApiExplorerPluginBase {
           '#' . $this->fullVectorsId($run) . '-code-pre',
         );
       }
-      if ($file = $this->runFile($run, 'application/json')) {
+      if ($file = $this->runFileByMime($run, 'application/json')) {
         $actions['download'] = [
           '#type' => 'html_tag',
           '#tag' => 'a',
@@ -644,9 +644,7 @@ final class EmbeddingsGenerator extends AiApiExplorerPluginBase {
         'tokens' => isset($item['tokens']) ? $this->formatPlural((int) $item['tokens'], '1 token', '@count tokens') : '',
       ];
     }
-    $build['matrix'] = [
-      '#type' => 'inline_template',
-      '#template' => '<div class="aie-embeddings__heat">'
+    $matrix_template = '<div class="aie-embeddings__heat">'
       . '<div class="aie-embeddings__matrix-wrap"><table class="aie-embeddings__matrix" style="--aie-cols: {{ labels|length }}">'
       . '<caption class="aie-sr">{{ caption }}</caption>'
       . '<thead><tr><td></td>{% for label in labels %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>'
@@ -656,7 +654,10 @@ final class EmbeddingsGenerator extends AiApiExplorerPluginBase {
       . '<p class="aie-embeddings__key"><span>0</span><span class="aie-embeddings__ramp"></span><span>1</span><span>{{ key }}</span></p></div>'
       . '<ol class="aie-embeddings__legend" aria-label="{{ legend_label }}">{% for item in legend %}'
       . '<li><span class="aie-embeddings__tn">{{ item.label }}</span><span class="aie-embeddings__tt">{{ item.text }}</span><span class="aie-embeddings__tk">{{ item.tokens }}</span></li>'
-      . '{% endfor %}</ol></div>',
+      . '{% endfor %}</ol></div>';
+    $build['matrix'] = [
+      '#type' => 'inline_template',
+      '#template' => $matrix_template,
       '#context' => [
         'caption' => $this->t('Cosine similarity between the texts'),
         'labels' => array_values($labels),
@@ -679,12 +680,13 @@ final class EmbeddingsGenerator extends AiApiExplorerPluginBase {
         'label' => $label . ' · ' . ExplorerUi::isolate(Unicode::truncate($names[$index], 60, TRUE, TRUE)),
       ];
     }
-    $build['near_head'] = [
-      '#type' => 'inline_template',
-      '#template' => '<div class="aie-embeddings__near-head"><p class="aie-subtitle">{{ title }}</p>'
+    $near_head_template = '<div class="aie-embeddings__near-head"><p class="aie-subtitle">{{ title }}</p>'
       . '<label class="aie-sr" for="{{ id }}">{{ label }}</label>'
       . '<select id="{{ id }}" class="form-element form-element--type-select form-element--extrasmall aie-embeddings__anchor" data-aie-embeddings-anchor>'
-      . '{% for option in options %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}</select></div>',
+      . '{% for option in options %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}</select></div>';
+    $build['near_head'] = [
+      '#type' => 'inline_template',
+      '#template' => $near_head_template,
       '#context' => [
         'title' => $this->t('Nearest to'),
         'label' => $this->t('Compare against'),
@@ -730,14 +732,15 @@ final class EmbeddingsGenerator extends AiApiExplorerPluginBase {
         'time' => isset($item['ms']) ? ExplorerUi::duration((int) $item['ms']) : '',
       ];
     }
-    $build['vectors'] = [
-      '#type' => 'inline_template',
-      '#template' => '<p class="aie-subtitle">{{ title }}</p><div class="aie-embeddings__scroll"><table class="aie-embeddings__vectors">'
+    $vectors_template = '<p class="aie-subtitle">{{ title }}</p><div class="aie-embeddings__scroll"><table class="aie-embeddings__vectors">'
       . '<thead><tr><th scope="col">#</th><th scope="col">{{ first }}</th><th scope="col" class="aie-embeddings__k">{{ tokens }}</th>'
       . '<th scope="col" class="aie-embeddings__k">{{ time }}</th></tr></thead><tbody>{% for item in items %}'
       . '<tr><th scope="row">{{ item.label }}</th><td class="aie-embeddings__v">{{ item.head }}</td>'
       . '<td class="aie-embeddings__k">{{ item.tokens }}</td><td class="aie-embeddings__k">{{ item.time }}</td></tr>'
-      . '{% endfor %}</tbody></table></div>',
+      . '{% endfor %}</tbody></table></div>';
+    $build['vectors'] = [
+      '#type' => 'inline_template',
+      '#template' => $vectors_template,
       '#context' => [
         'title' => $this->t('Vectors'),
         'first' => $this->t('First 4 of @total values', ['@total' => number_format((int) ($output['dimensions'] ?? 0))]),
@@ -977,7 +980,7 @@ final class EmbeddingsGenerator extends AiApiExplorerPluginBase {
   /**
    * Returns the first file of a run with a MIME type that starts with a prefix.
    */
-  protected function runFile(ExplorerRunInterface $run, string $mime_prefix): ?FileInterface {
+  protected function runFileByMime(ExplorerRunInterface $run, string $mime_prefix): ?FileInterface {
     foreach ($run->getFiles() as $file) {
       if (str_starts_with((string) $file->getMimeType(), $mime_prefix)) {
         return $file;

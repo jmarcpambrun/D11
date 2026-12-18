@@ -11,8 +11,55 @@
  * - A running card with Cancel while an explorer request is in flight.
  */
 
-((Drupal, once) => {
+((Drupal, drupalSettings, once) => {
   'use strict';
+
+  /**
+   * Returns an icon of the ai_api_explorer icon pack.
+   *
+   * The icons are rendered on the server, see ExplorerUi::SCRIPT_ICONS.
+   *
+   * @param {string} name
+   *   The icon name.
+   * @param {number} size
+   *   The size in pixels.
+   *
+   * @return {string}
+   *   The SVG markup, or an empty string for an unknown icon.
+   */
+  Drupal.aieIcon = (name, size = 16) => {
+    const template = document.createElement('template');
+    template.innerHTML = drupalSettings.aiApiExplorer?.icons?.[name] || '';
+    const svg = template.content.firstElementChild;
+    if (!svg) {
+      return '';
+    }
+    svg.setAttribute('width', size);
+    svg.setAttribute('height', size);
+    return svg.outerHTML;
+  };
+
+  /**
+   * Formats a length in seconds, such as "0:08" or "1:04".
+   *
+   * Rounded first, so 119.6 is "2:00", not "1:60".
+   *
+   * @param {number} seconds
+   *   The length.
+   *
+   * @return {string}
+   *   The formatted length, or an empty string when it is not known.
+   */
+  Drupal.aieFormatLength = (seconds) => {
+    if (!Number.isFinite(seconds) || seconds <= 0) {
+      return '';
+    }
+    const total = Math.round(seconds);
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const rest = String(total % 60).padStart(2, '0');
+    return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
+  };
 
   /**
    * Shows a short message at the bottom of the screen.
@@ -447,4 +494,4 @@
       cards.forEach((card) => clearInterval(card.aieTimer));
     },
   };
-})(Drupal, once);
+})(Drupal, drupalSettings, once);

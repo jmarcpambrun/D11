@@ -1373,7 +1373,7 @@ final class ChatGenerator extends AiApiExplorerPluginBase {
       '#tag' => 'p',
       '#value' => Markup::create(ExplorerUi::icon('lock', 14) . '<span>' . ($history
         ? $this->t('Only visible to you')
-        : $this->t('History is off: the chat is kept until you leave.')) . '</span>'),
+        : $this->t('History is off: the chat is cleared when you leave this page.')) . '</span>'),
       '#attributes' => ['class' => ['aie-chat__chats-foot']],
     ];
     return $build;
@@ -2818,9 +2818,7 @@ final class ChatGenerator extends AiApiExplorerPluginBase {
    * Returns the markup of an icon button that only JavaScript uses.
    */
   protected function iconButton(string $icon, string|TranslatableMarkup $label, array $classes = [], array $attributes = []): string {
-    $svg = $icon === 'chevron-up'
-      ? '<svg class="aie-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>'
-      : (string) ExplorerUi::icon($icon, 16);
+    $svg = (string) ExplorerUi::icon($icon, $icon === 'chevron-up' ? 15 : 16);
     $extra = '';
     foreach ($attributes as $name => $value) {
       $extra .= ' ' . $name . '="' . Html::escape((string) $value) . '"';

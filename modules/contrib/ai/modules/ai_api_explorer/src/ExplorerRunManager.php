@@ -534,6 +534,16 @@ class ExplorerRunManager {
   }
 
   /**
+   * Returns the file storage, for explorers that load uploaded files.
+   *
+   * @return \Drupal\Core\Entity\EntityStorageInterface
+   *   The storage.
+   */
+  public function fileStorage(): EntityStorageInterface {
+    return $this->entityTypeManager->getStorage('file');
+  }
+
+  /**
    * Returns the run storage.
    */
   protected function storage(): EntityStorageInterface {

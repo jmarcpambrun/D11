@@ -6,14 +6,13 @@ namespace Drupal\ai_api_explorer\Plugin\AiApiExplorer;
 
 use Drupal\Component\Serialization\Json;
 use Drupal\Component\Utility\Html;
-use Drupal\Core\Entity\EntityStorageInterface;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\ByteSizeMarkup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\ai\OperationType\AudioToAudio\AudioToAudioInput;
 use Drupal\ai\OperationType\GenericType\AudioFile;
+use Drupal\ai\Utility\ConstraintOptionsUtility;
 use Drupal\ai_api_explorer\AiApiExplorerPluginBase;
 use Drupal\ai_api_explorer\Attribute\AiApiExplorer;
 use Drupal\ai_api_explorer\CodeExample\CodeExample;
@@ -21,7 +20,6 @@ use Drupal\ai_api_explorer\Entity\ExplorerRunInterface;
 use Drupal\ai_api_explorer\Entity\ExplorerRunStatus;
 use Drupal\ai_api_explorer\ExplorerUi;
 use Drupal\file\FileInterface;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Cleans up, restores or splits audio, next to the original.
@@ -120,28 +118,13 @@ final class AudioToAudioGenerator extends AiApiExplorerPluginBase {
   ];
 
   /**
-   * SVG paths of the task icons, on a 24 px grid.
+   * The icon of each task, from the ai_api_explorer icon pack.
    */
   private const TASK_ICONS = [
-    'denoise' => '<path d="m21.6 3.6-1.3-1.3a1.2 1.2 0 0 0-1.7 0L2.4 18.6a1.2 1.2 0 0 0 0 1.7l1.3 1.3a1.2 1.2 0 0 0 1.7 0L21.6 5.4a1.2 1.2 0 0 0 0-1.8"/><path d="m14 7 3 3M5 6v4M19 14v4M10 2v2M7 8H3M21 16h-4"/>',
-    'enhance' => '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
-    'isolate' => '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+    'denoise' => 'wand-sparkles',
+    'enhance' => 'phone',
+    'isolate' => 'layers-2',
   ];
-
-  /**
-   * The entity type manager.
-   */
-  protected ?EntityTypeManagerInterface $entityTypeManager = NULL;
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
-    $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
-    // Storages are loaded when used: routes are built without the file module.
-    $instance->entityTypeManager = $container->get('entity_type.manager');
-    return $instance;
-  }
 
   /**
    * {@inheritdoc}
@@ -173,7 +156,7 @@ final class AudioToAudioGenerator extends AiApiExplorerPluginBase {
     $labels = [];
     foreach ($tasks as $id => $info) {
       $options[$id] = Markup::create('<span class="aie-audio-to-audio__task-icon">'
-        . '<svg class="aie-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">' . self::TASK_ICONS[$id] . '</svg></span>'
+        . ExplorerUi::icon(self::TASK_ICONS[$id]) . '</span>'
         . '<span class="aie-audio-to-audio__task-title">' . Html::escape((string) $info['label']) . '</span>'
         . '<span class="aie-audio-to-audio__task-text">' . Html::escape((string) $info['text']) . '</span>');
       $labels[$id] = [
@@ -633,7 +616,8 @@ final class AudioToAudioGenerator extends AiApiExplorerPluginBase {
   protected static function fieldTakes(string $option, array $definition): bool {
     $type = strtolower((string) ($definition['type'] ?? 'string'));
     $choices = $definition['constraints']['options'] ?? NULL;
-    $choices = is_array($choices) && $choices ? array_map(fn ($choice) => strtolower((string) $choice), $choices) : NULL;
+    $choices = is_array($choices) && $choices ? ConstraintOptionsUtility::getAllowedValues($choices, $definition['type'] ?? NULL) : NULL;
+    $choices = $choices ? array_map(fn ($choice) => strtolower((string) $choice), $choices) : NULL;
     $numeric = in_array($type, ['integer', 'int', 'float', 'double', 'number'], TRUE);
     return match ($option) {
       'strength' => $choices === NULL && $numeric,
@@ -719,6 +703,7 @@ final class AudioToAudioGenerator extends AiApiExplorerPluginBase {
     $type = strtolower((string) ($definition['type'] ?? 'string'));
     $choices = $definition['constraints']['options'] ?? NULL;
     if (is_array($choices) && $choices) {
+      $choices = ConstraintOptionsUtility::getAllowedValues($choices, $definition['type'] ?? NULL);
       $wanted = match ($option) {
         'keep' => self::KEEP_VALUES[(string) $value] ?? [(string) $value],
         'keep_room' => self::SWITCH_VALUES[$value ? 'on' : 'off'],
@@ -944,19 +929,6 @@ final class AudioToAudioGenerator extends AiApiExplorerPluginBase {
       '#value' => $text,
       '#attributes' => ['class' => $classes],
     ];
-  }
-
-  /**
-   * Returns the file storage.
-   *
-   * @return \Drupal\Core\Entity\EntityStorageInterface
-   *   The storage.
-   */
-  protected function fileStorage(): EntityStorageInterface {
-    if (!$this->entityTypeManager) {
-      throw new \LogicException('Create explorers with the plugin.manager.ai_api_explorer service.');
-    }
-    return $this->entityTypeManager->getStorage('file');
   }
 
   /**

@@ -7,7 +7,8 @@
   background: repeating-conic-gradient(#e2e4e9 0 25%, #fff 0 50%) 0 0 / 18px 18px;
 }
 
-.gin--dark-mode .aie-checker {
+.gin--dark-mode .aie-checker,
+.dark-mode .aie-checker {
   background: repeating-conic-gradient(#3b3b3f 0 25%, #2c2c30 0 50%) 0 0 / 18px 18px;
 }
 
@@ -612,5 +613,47 @@
 
   .aie-lightbox__stage {
     padding: 60px 12px 24px;
+  }
+}
+
+/* The video player both video explorers share: the video, the facts line the
+   script fills in, and the download button under them. */
+.aie-video__player {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.aie-video__video {
+  display: block;
+  width: 320px;
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  background: #000;
+}
+
+/* Sized by its shape, first that of the image: up to 560 px wide and 380 px
+   high. No percentage here, so the grid column can take the video width. */
+.aie-video__video[style] {
+  width: min(560px, calc(var(--aie-video-ratio, 1) * 380px));
+}
+
+.aie-video__facts {
+  margin: 0;
+  color: var(--aie-muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 640px) {
+  .aie-video__player {
+    align-items: stretch;
+  }
+
+  .aie-video__video,
+  .aie-video__video[style] {
+    width: 100%;
   }
 }

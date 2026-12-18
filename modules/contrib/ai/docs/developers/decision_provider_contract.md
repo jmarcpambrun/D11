@@ -16,10 +16,66 @@ Require an AI version that includes the Decision operation. A Decision provider:
   `input` text documents the request. The entry is optional.
 - Maps wire formats inside the provider, in both directions.
 
+A provider that extends `OpenAiBasedProviderClientBase` and talks to an
+OpenAI-compatible Decisions API can reuse the base class implementation
+instead, see the next section.
+
 Callers should go through the AI provider manager's proxy, so events, early
 validation, guardrails and logging run. The test-only `ai_decision_test`
 module (`tests/modules/ai_decision_test`) demonstrates a provider without
 authentication or HTTP calls.
+
+## Using OpenAiBasedProviderClientBase
+
+`Drupal\ai\Base\OpenAiBasedProviderClientBase` implements the Decision
+operation against the OpenAI Decisions API (`POST /v1/decisions`). Providers
+that extend it do not get Decision by default. To opt in, a provider:
+
+- Adds `DecisionInterface` to its class declaration. The base class provides
+  `decision()`, `getDecisionCapabilities()` and `validateDecisionInput()`.
+- Returns `decision` from `getSupportedOperationTypes()`.
+- Lists its Decision models in `getDecisionModelIds()`. The list is empty by
+  default, and models that are not in it do not support Decision.
+- Returns its Decision models from `getConfiguredModels()` and `isUsable()`,
+  filtered by the requested capabilities. The protected `getDecisionModels()`
+  and `isDecisionRequest()` helpers do the filtering.
+
+```php
+#[AiProvider(id: 'example', label: new TranslatableMarkup('Example'))]
+class ExampleProvider extends OpenAiBasedProviderClientBase implements DecisionInterface {
+
+  public function getSupportedOperationTypes(): array {
+    return ['chat', 'embeddings', 'decision'];
+  }
+
+  protected function getDecisionModelIds(): array {
+    return ['example-decision-model'];
+  }
+
+}
+```
+
+The base class sends the request through the provider's HTTP client to the
+provider's endpoint, or to `api.openai.com/v1` when it has none. It sends the
+API key only when `hasAuthentication()` returns `TRUE`. It maps the answers
+back to the normalized shape and puts the token usage in the
+`DecisionResponse`, so AI Logging and AI Observability get it as they do for
+chat.
+
+Override these protected methods for provider differences:
+
+| Method | Default |
+| --- | --- |
+| `getDefaultDecisionCapabilities(string $model_id)` | The capabilities and limits of the OpenAI Decisions API: noul, choice with option descriptions, score, multiple questions and refusals, up to 255 options, 10 score levels and 400 questions. No files. |
+| `getDecisionEndpointPath()` | `/decisions`, relative to the endpoint. |
+| `beforeDecisionRequest(DecisionInput $input, array $tags)` | Does nothing. Override it to, for example, moderate the input first. |
+| `buildDecisionPayload()`, `buildDecisionQuestion()` | The OpenAI wire format: noul questions as predicates, score levels as labels, choice options as values with an optional description. |
+| `normalizeDecisionAnswer()`, `buildDecisionOutput()` | Maps the OpenAI answers, model and usage back. |
+
+Run the contract suite against your provider as described below.
+[OpenAiBasedDecisionContractTest](https://git.drupalcode.org/project/ai/-/blob/1.x/tests/src/Kernel/OperationType/Decision/OpenAiBasedDecisionContractTest.php?ref_type=heads)
+is an adapter for a provider that uses the base class implementation as it
+is.
 
 ## Capability contract
 
@@ -308,6 +364,11 @@ The smallest complete adapter is
 Its five hooks configure the existing test provider using Drupal state. The
 additional fault tests verify that the inherited assertions actually fail when
 validation is skipped or input is changed.
+
+For a provider that extends `OpenAiBasedProviderClientBase`, start from
+[OpenAiBasedDecisionContractTest](https://git.drupalcode.org/project/ai/-/blob/1.x/tests/src/Kernel/OperationType/Decision/OpenAiBasedDecisionContractTest.php?ref_type=heads).
+It replaces the HTTP client factory with a mocked Guzzle handler and
+translates between the normalized shape and the OpenAI wire format.
 
 TypeSafe's `TypeSafeAiDecisionContractTest` demonstrates external adoption with
 mocked Guzzle transport, model discovery, credentials and wire-format mapping.

@@ -15,7 +15,6 @@
  * - actions: Buttons in the header.
  * - content: The output.
  * - error: An array with a title, a message and actions, when it failed.
- * - warning_icon: The icon for errors.
  * - code: The code panel, hidden until the Code button is pressed.
  * - code_id: The ID of the code panel.
  * - code_toggle: The Code button.
@@ -52,7 +51,7 @@
   {% endif %}
   {% if error %}
     <div class="aie-run-error" role="alert">
-      {{ warning_icon }}
+      {{ icon('ai_api_explorer', 'warning', {size: 18}) }}
       <div>
         <strong>{{ error.title }}</strong>
         {% if error.message %}

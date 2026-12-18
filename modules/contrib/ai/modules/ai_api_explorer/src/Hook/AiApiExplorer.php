@@ -2,12 +2,14 @@
 
 namespace Drupal\ai_api_explorer\Hook;
 
+use Drupal\Core\Asset\AttachedAssetsInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Link;
 use Drupal\Core\Render\Element;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\ai_api_explorer\ExplorerRunManager;
+use Drupal\ai_api_explorer\ExplorerUi;
 use Drupal\user\UserInterface;
 
 /**
@@ -20,6 +22,22 @@ class AiApiExplorer {
   public function __construct(
     protected ExplorerRunManager $runManager,
   ) {
+  }
+
+  /**
+   * Implements hook_js_settings_build().
+   *
+   * Renders the icons the scripts use, on pages that load explorer_ui, so the
+   * scripts do not keep their own copies of the SVG markup.
+   */
+  #[Hook('js_settings_build')]
+  public function jsSettingsBuild(array &$settings, AttachedAssetsInterface $assets): void {
+    if (!isset($settings['aiApiExplorer']['icons'])) {
+      return;
+    }
+    foreach (ExplorerUi::SCRIPT_ICONS as $name) {
+      $settings['aiApiExplorer']['icons'][$name] = (string) ExplorerUi::icon($name);
+    }
   }
 
   /**
@@ -80,7 +98,6 @@ class AiApiExplorer {
         'initial preprocess' => 'template_preprocess_ai_api_explorer_chat',
       ],
       'ai_api_explorer_hub' => [
-        'initial preprocess' => 'template_preprocess_ai_api_explorer_hub',
         'variables' => [
           'intro' => '',
           'actions' => [],
@@ -156,6 +173,18 @@ class AiApiExplorer {
           'filename' => '',
           'label' => '',
           'playable' => TRUE,
+        ],
+      ],
+      'ai_api_explorer_video' => [
+        'initial preprocess' => 'template_preprocess_ai_api_explorer_video',
+        'variables' => [
+          'url' => '',
+          'mime' => '',
+          'filename' => '',
+          'label' => '',
+          'width' => 0,
+          'height' => 0,
+          'download' => NULL,
         ],
       ],
       'ai_api_explorer_image' => [

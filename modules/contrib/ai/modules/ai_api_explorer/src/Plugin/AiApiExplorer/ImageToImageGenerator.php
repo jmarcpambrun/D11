@@ -11,6 +11,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\ai\OperationType\GenericType\ImageFile;
 use Drupal\ai\OperationType\ImageToImage\ImageToImageInput;
 use Drupal\ai\Utility\CastUtility;
+use Drupal\ai\Utility\ConstraintOptionsUtility;
 use Drupal\ai_api_explorer\AiApiExplorerPluginBase;
 use Drupal\ai_api_explorer\Attribute\AiApiExplorer;
 use Drupal\ai_api_explorer\CodeExample\CodeExample;
@@ -102,13 +103,13 @@ final class ImageToImageGenerator extends AiApiExplorerPluginBase {
   private const MAX_MASK_BYTES = 20 * 1024 * 1024;
 
   /**
-   * SVG paths of the task icons, on a 24 px grid.
+   * The icon of each task, from the ai_api_explorer icon pack.
    */
   private const TASK_ICONS = [
-    'edit' => '<path d="m21.6 3.6-1.3-1.3a1.2 1.2 0 0 0-1.7 0L2.4 18.6a1.2 1.2 0 0 0 0 1.7l1.3 1.3a1.2 1.2 0 0 0 1.7 0L21.6 5.4a1.2 1.2 0 0 0 0-1.8"/><path d="m14 7 3 3M5 6v4M19 14v4M10 2v2M7 8H3M21 16h-4"/>',
-    'nobg' => '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
-    'fill' => '<path d="m9.1 11.9 8-8.1a2.9 2.9 0 1 1 4 4l-8 8.1"/><path d="M7.1 14.9c-1.7 0-3 1.4-3 3 0 1.3-2.5 1.5-2 2 1.1 1.1 2.5 2 4 2 2.2 0 4-1.8 4-4a3 3 0 0 0-3-3z"/>',
-    'upscale' => '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+    'edit' => 'wand-sparkles',
+    'nobg' => 'scissors',
+    'fill' => 'brush',
+    'upscale' => 'expand',
   ];
 
   /**
@@ -844,7 +845,7 @@ final class ImageToImageGenerator extends AiApiExplorerPluginBase {
     $options = [];
     foreach ($this->taskLabels() as $task => $label) {
       $options[$task] = Markup::create(
-        '<span class="aie-image-to-image__task-icon"><svg class="aie-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">' . self::TASK_ICONS[$task] . '</svg></span>'
+        '<span class="aie-image-to-image__task-icon">' . ExplorerUi::icon(self::TASK_ICONS[$task]) . '</span>'
         . '<span class="aie-image-to-image__task-title">' . Html::escape((string) $label) . '</span>'
         . '<span class="aie-image-to-image__task-desc">' . Html::escape((string) $descriptions[$task]) . '</span>'
       );
@@ -897,7 +898,7 @@ final class ImageToImageGenerator extends AiApiExplorerPluginBase {
    * Builds the mask card: preview, state and the buttons to paint or upload.
    */
   private function maskCard(): array {
-    $paint_icon = '<svg class="aie-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">' . self::TASK_ICONS['fill'] . '</svg>';
+    $paint_icon = ExplorerUi::icon(self::TASK_ICONS['fill'], 14);
     return [
       '#type' => 'container',
       '#attributes' => [
@@ -1028,7 +1029,7 @@ final class ImageToImageGenerator extends AiApiExplorerPluginBase {
       if (isset($constraints['options']) && is_array($constraints['options'])) {
         $match = NULL;
         foreach ($candidates as $candidate) {
-          foreach ($constraints['options'] as $option) {
+          foreach (ConstraintOptionsUtility::getAllowedValues($constraints['options'], $definition['type'] ?? NULL) as $option) {
             if ((string) $option === (string) $candidate) {
               $match = $option;
               break 2;
@@ -1086,18 +1087,6 @@ final class ImageToImageGenerator extends AiApiExplorerPluginBase {
   private function formatLabel(string $mime): string {
     $extension = self::EXTENSIONS[$mime] ?? (string) preg_replace('/^image\//', '', $mime);
     return $extension === 'jpg' ? 'JPEG' : ($extension === 'webp' ? 'WebP' : strtoupper($extension));
-  }
-
-  /**
-   * Returns a file of a run by ID.
-   */
-  private function runFile(ExplorerRunInterface $run, int $fid): ?FileInterface {
-    foreach ($run->getFiles() as $file) {
-      if ((int) $file->id() === $fid) {
-        return $file;
-      }
-    }
-    return NULL;
   }
 
   /**

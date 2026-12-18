@@ -12,14 +12,6 @@
 ((Drupal, once) => {
   'use strict';
 
-  // The close and plus icons of ExplorerUi::icon().
-  const closeIcon =
-    '<svg class="aie-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path d="M18 6 6 18M6 6l12 12"/></svg>';
-  const plusIcon =
-    '<svg class="aie-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path d="M12 5v14M5 12h14"/></svg>';
-
   /**
    * Splits text into documents, like RerankGenerator::parseDocuments().
    *
@@ -116,7 +108,7 @@
         const add = document.createElement('button');
         add.type = 'button';
         add.className = 'aie-btn aie-btn--sm aie-btn--ghost aie-rerank__add';
-        add.innerHTML = `${plusIcon}<span>${Drupal.t('Add a document')}</span>`;
+        add.innerHTML = `${Drupal.aieIcon('plus', 14)}<span>${Drupal.t('Add a document')}</span>`;
         box.append(list, add);
         wrapper.after(box);
 
@@ -173,7 +165,7 @@
           const remove = document.createElement('button');
           remove.type = 'button';
           remove.className = 'aie-icon-btn aie-rerank__remove';
-          remove.innerHTML = closeIcon;
+          remove.innerHTML = Drupal.aieIcon('close', 14);
           row.append(number, field, remove);
           list.insertBefore(row, after ? after.nextSibling : null);
           return field;

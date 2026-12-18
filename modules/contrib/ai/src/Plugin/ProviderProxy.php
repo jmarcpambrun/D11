@@ -242,12 +242,11 @@ class ProviderProxy {
     // And also do the reverse for the providers that might not have updated.
     // @todo Remove in 2.0.0.
     // @phpstan-ignore-next-line
-    if (!empty($this->plugin->getChatSystemRole()) && isset($arguments[0]) && $arguments[0] instanceof ChatInput) {
+    if (!empty($this->plugin->getChatSystemRole()) && isset($arguments[0]) && $arguments[0] instanceof ChatInput && empty($arguments[0]->getSystemPrompt())) {
       // @phpstan-ignore-next-line
       $arguments[0]->setSystemPrompt($this->plugin->getChatSystemRole());
     }
-    // @phpstan-ignore-next-line
-    if (empty($this->plugin->getChatSystemRole()) && isset($arguments[0]) && $arguments[0] instanceof ChatInput && !empty($arguments[0]->getSystemPrompt())) {
+    if (isset($arguments[0]) && $arguments[0] instanceof ChatInput && !empty($arguments[0]->getSystemPrompt())) {
       // @phpstan-ignore-next-line
       $this->plugin->setChatSystemRole($arguments[0]->getSystemPrompt());
     }

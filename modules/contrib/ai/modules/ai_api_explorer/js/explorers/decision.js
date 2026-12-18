@@ -13,27 +13,6 @@
 ((Drupal, once) => {
   'use strict';
 
-  // Icons of ExplorerUi::icon().
-  const paths = {
-    edit: '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>',
-    trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/>',
-  };
-
-  /**
-   * Returns an inline SVG icon.
-   *
-   * @param {string} name
-   *   The icon name.
-   * @param {number} size
-   *   The size in pixels.
-   *
-   * @return {string}
-   *   The SVG markup.
-   */
-  const icon = (name, size) =>
-    `<svg class="aie-icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
-
   /**
    * Creates an element.
    *
@@ -480,7 +459,7 @@
         const add = el('button', {
           type: 'button',
           class: 'aie-decision__link',
-          html: `${icon('plus', 14)}<span></span>`,
+          html: `${Drupal.aieIcon('plus', 14)}<span></span>`,
         });
         add.querySelector('span').textContent = textarea.dataset.aieDecisionAddField || Drupal.t('Add a field');
         box.append(list, add);
@@ -527,7 +506,7 @@
             const remove = el('button', {
               type: 'button',
               class: 'aie-icon-btn',
-              html: icon('trash', 15),
+              html: Drupal.aieIcon('trash', 15),
               'aria-label': Drupal.t('Remove @field', { '@field': row.path || Drupal.t('the new field') }),
               title: Drupal.t('Remove field'),
             });
@@ -689,7 +668,7 @@
           const button = el('button', {
             type: 'button',
             class: 'aie-btn aie-btn--sm',
-            html: `${icon('plus', 13)}<span></span>`,
+            html: `${Drupal.aieIcon('plus', 13)}<span></span>`,
             'data-type': type,
           });
           button.querySelector('span').textContent = label;
@@ -838,7 +817,7 @@
               el('button', {
                 type: 'button',
                 class: 'aie-icon-btn',
-                html: icon('edit', 15),
+                html: Drupal.aieIcon('edit', 15),
                 'data-action': 'edit',
                 'aria-expanded': open ? 'true' : 'false',
                 'aria-label': Drupal.t('Edit @id', { '@id': question.id }),
@@ -847,7 +826,7 @@
               el('button', {
                 type: 'button',
                 class: 'aie-icon-btn',
-                html: icon('trash', 15),
+                html: Drupal.aieIcon('trash', 15),
                 'data-action': 'remove',
                 'aria-label': Drupal.t('Remove @id', { '@id': question.id }),
                 title: Drupal.t('Remove question'),

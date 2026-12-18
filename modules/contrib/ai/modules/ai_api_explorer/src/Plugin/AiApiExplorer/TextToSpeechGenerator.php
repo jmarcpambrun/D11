@@ -19,6 +19,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\ai\AiProviderPluginManager;
 use Drupal\ai\OperationType\GenericType\AudioFile;
+use Drupal\ai\Utility\ConstraintOptionsUtility;
 use Drupal\ai_api_explorer\AiApiExplorerPluginBase;
 use Drupal\ai_api_explorer\Attribute\AiApiExplorer;
 use Drupal\ai_api_explorer\CodeExample\CodeExample;
@@ -643,7 +644,7 @@ final class TextToSpeechGenerator extends AiApiExplorerPluginBase {
     }
     $voice_key = self::schemaKey($schema, self::VOICE_KEYS);
     $format_key = self::schemaKey($schema, self::FORMAT_KEYS);
-    $voices = $voice_key ? array_map('strval', array_values($schema[$voice_key]['constraints']['options'])) : [];
+    $voices = $voice_key ? array_map('strval', ConstraintOptionsUtility::getAllowedValues($schema[$voice_key]['constraints']['options'], $schema[$voice_key]['type'] ?? NULL)) : [];
     $rejected = [];
     foreach (self::MODEL_VOICES as $pattern => $spoken) {
       if (preg_match($pattern, $model_id)) {
@@ -656,7 +657,7 @@ final class TextToSpeechGenerator extends AiApiExplorerPluginBase {
       'rejected' => $rejected,
       'voice_default' => $voice_key ? (string) ($schema[$voice_key]['default'] ?? '') : '',
       'format_key' => $format_key,
-      'formats' => $format_key ? array_map('strval', array_values($schema[$format_key]['constraints']['options'])) : [],
+      'formats' => $format_key ? array_map('strval', ConstraintOptionsUtility::getAllowedValues($schema[$format_key]['constraints']['options'], $schema[$format_key]['type'] ?? NULL)) : [],
       'format_default' => $format_key ? (string) ($schema[$format_key]['default'] ?? '') : '',
     ];
   }

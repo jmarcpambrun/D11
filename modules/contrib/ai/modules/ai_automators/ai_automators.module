@@ -136,7 +136,7 @@ function ai_automators_entity_can_save_toggle($newToggle = NULL) {
   static $toggle;
   // Set default to TRUE.
   // @codingStandardsIgnoreLine
-  $toggle = $toggle === NULL ? TRUE : $toggle;
+  $toggle = $toggle ?? TRUE;
   if (isset($newToggle)) {
     $toggle = $newToggle;
   }
@@ -156,7 +156,7 @@ function ai_automators_can_import_toggle($newToggle = NULL) {
   static $toggle;
   // Set default to TRUE.
   // @codingStandardsIgnoreLine
-  $toggle = $toggle === NULL ? TRUE : $toggle;
+  $toggle = $toggle ?? TRUE;
   if (isset($newToggle)) {
     $toggle = $newToggle;
   }

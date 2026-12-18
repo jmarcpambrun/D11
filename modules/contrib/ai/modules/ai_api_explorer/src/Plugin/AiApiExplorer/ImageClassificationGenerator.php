@@ -50,14 +50,14 @@ final class ImageClassificationGenerator extends AiApiExplorerPluginBase {
   private const MAX_MIN_SCORE = 0.5;
 
   /**
-   * The entity type manager.
-   */
-  protected ?EntityTypeManagerInterface $entityTypeManager = NULL;
-
-  /**
    * The MIME type guesser, for the stored name of a deleted file.
    */
   protected ?MimeTypeGuesserInterface $mimeTypeGuesser = NULL;
+
+  /**
+   * The entity type manager.
+   */
+  protected ?EntityTypeManagerInterface $entityTypeManager = NULL;
 
   /**
    * {@inheritdoc}

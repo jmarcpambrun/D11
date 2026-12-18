@@ -8,6 +8,7 @@ use Drupal\ai\AiProviderInterface;
 use Drupal\ai\AiProviderPluginManager;
 use Drupal\ai\Enum\AiModelCapability;
 use Drupal\ai\Utility\CastUtility;
+use Drupal\ai\Utility\ConstraintOptionsUtility;
 use Drupal\ai\Utility\PseudoOperationTypes;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Ajax\AjaxResponse;
@@ -634,6 +635,9 @@ class AiProviderConfiguration extends FormElementBase {
           '#required' => $definition['required'] ?? FALSE,
           '#value' => $field_value,
         ];
+        if (($definition['type'] ?? '') === 'float') {
+          $container[$key]['#step'] = 'any';
+        }
 
         // Set description and description_display if description exists.
         if (!empty($description)) {
@@ -645,7 +649,7 @@ class AiProviderConfiguration extends FormElementBase {
         if (isset($definition['constraints'])) {
           foreach ($definition['constraints'] as $constraint_key => $value) {
             if ($constraint_key === 'options') {
-              $options = array_combine($value, $value);
+              $options = ConstraintOptionsUtility::normalizeConstraintOptions($value);
               if (empty($definition['required'])) {
                 $container[$key]['#empty_option'] = new TranslatableMarkup('Select an option');
                 $container[$key]['#empty_value'] = '';
@@ -1038,7 +1042,7 @@ class AiProviderConfiguration extends FormElementBase {
 
     return match ($definition['type'] ?? 'string') {
       'boolean' => 'checkbox',
-      'int', 'float' => 'textfield',
+      'int', 'integer', 'float' => 'number',
       'string_long' => 'textarea',
       'string' => 'textfield',
       default => 'textfield',

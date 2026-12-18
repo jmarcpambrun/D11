@@ -5,3 +5,6 @@ package: AI Tools
 core_version_requirement: ^11.4 || ^12
 dependencies:
   - ai:ai_assistant_api
+lifecycle: deprecated
+lifecycle_link: https://www.drupal.org/node/3639424
+hidden: true

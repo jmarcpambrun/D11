@@ -6,6 +6,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Validation\BasicRecursiveValidatorFactory;
 use Drupal\ai\AiProviderInterface;
 use Drupal\ai\Plugin\ProviderProxy;
+use Drupal\ai\Utility\ConstraintOptionsUtility;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationInterface;
@@ -111,7 +112,7 @@ class AiProviderValidator implements AiProviderValidatorInterface {
         // Constraint on allowed string values.
         if (!empty($config['constraints']['options'])) {
           $constraints[] = new Choice(
-            choices: $config['constraints']['options'],
+            choices: ConstraintOptionsUtility::getAllowedValues($config['constraints']['options'], $config['type'] ?? NULL),
           );
         }
       }

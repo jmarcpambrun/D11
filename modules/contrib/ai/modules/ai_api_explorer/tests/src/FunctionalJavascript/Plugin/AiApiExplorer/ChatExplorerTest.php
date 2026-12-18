@@ -14,10 +14,12 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  *
  * @group 3577469
  * @group 3586870
+ * @group 3586930
  */
 #[Group('ai_api_explorer')]
 #[Group('3577469')]
 #[Group('3586870')]
+#[Group('3586930')]
 #[RunTestsInSeparateProcesses]
 class ChatExplorerTest extends BaseClassFunctionalJavascriptTests {
 
@@ -246,6 +248,56 @@ class ChatExplorerTest extends BaseClassFunctionalJavascriptTests {
     $this->assertSession()->pageTextNotContains('Oops, something went wrong');
     $this->assertTrue($page->findField('stream')->isChecked());
     $this->assertSame('show', $this->getSession()->evaluateScript("document.querySelector('input[name=\"tool_mode\"]:checked').value"));
+  }
+
+  /**
+   * Tests that the count on the Tools tab follows the picked tools.
+   */
+  public function testToolsTabCount(): void {
+    $this->drupalLogin($this->drupalCreateUser(['access ai prompt']));
+    $this->drupalGet('/admin/config/ai/explorers/chat_generator');
+    $page = $this->getSession()->getPage();
+    $session = $this->assertSession();
+    $count = '#aie-chat-tab-tools .aie-count';
+    $page->find('css', '[data-aie-chat-tab="tools"]')->click();
+
+    // No tool is picked yet, so the tab has no count.
+    $session->elementNotExists('css', $count);
+    $boxes = $page->findAll('css', 'details[open] [data-aie-chat-tool-row]:not([hidden]) input[type="checkbox"]');
+    $this->assertGreaterThanOrEqual(2, count($boxes));
+    [$first, $second] = $boxes;
+
+    // Checking and unchecking changes the count right away.
+    $first->check();
+    $session->elementTextEquals('css', $count, '1');
+    $second->check();
+    $session->elementTextEquals('css', $count, '2');
+    $first->uncheck();
+    $session->elementTextEquals('css', $count, '1');
+
+    // Removing the last chip removes the count.
+    $page->find('css', '.aie-chat__tchips button')->click();
+    $session->elementNotExists('css', $count);
+
+    // So does Clear.
+    $first->check();
+    $second->check();
+    $session->elementTextEquals('css', $count, '2');
+    $page->find('css', '[data-aie-chat-tools-clear]')->click();
+    $session->elementNotExists('css', $count);
+
+    // After a run the server renders the count, and it still follows the
+    // picked tools.
+    $first->check();
+    $second->check();
+    $page->fillField('message', 'Hello There');
+    $page->pressButton('Send');
+    $session->assertWaitOnAjaxRequest();
+    $this->assertNotEmpty($session->waitForElement('css', '.aie-msg--assistant'));
+    $session->elementTextEquals('css', $count, '2');
+    $page->find('css', '[data-aie-chat-tab="tools"]')->click();
+    $page->find('css', 'details[open] [data-aie-chat-tool-row] input[type="checkbox"]:checked')->uncheck();
+    $session->elementTextEquals('css', $count, '1');
   }
 
   /**

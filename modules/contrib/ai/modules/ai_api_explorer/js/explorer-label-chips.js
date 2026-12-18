@@ -12,11 +12,6 @@
 ((Drupal, once) => {
   'use strict';
 
-  // The close icon of ExplorerUi::icon().
-  const closeIcon =
-    '<svg class="aie-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path d="M18 6 6 18M6 6l12 12"/></svg>';
-
   /**
    * Returns a label in the form used to compare labels.
    *
@@ -158,7 +153,7 @@
             const remove = document.createElement('button');
             remove.type = 'button';
             remove.className = 'aie-icon-btn';
-            remove.innerHTML = closeIcon;
+            remove.innerHTML = Drupal.aieIcon('close', 14);
             remove.dataset.index = index;
             remove.setAttribute('aria-label', Drupal.t('Remove label @label', { '@label': value }));
             remove.title = remove.getAttribute('aria-label');

@@ -20,6 +20,7 @@ use Drupal\ai\OperationType\InputInterface;
 use Drupal\ai\Service\AiProviderFormHelper;
 use Drupal\ai\Service\PromptJsonDecoder\PromptJsonDecoderInterface;
 use Drupal\ai\Utility\CastUtility;
+use Drupal\ai\Utility\ConstraintOptionsUtility;
 use Drupal\ai_automators\Exceptions\AiAutomatorResponseErrorException;
 use Drupal\ai_automators\Exceptions\AiAutomatorTypeNotRunnable;
 use Drupal\ai_automators\PluginInterfaces\AiAutomatorPostCheckIfEmptyInterface;
@@ -432,7 +433,7 @@ abstract class RuleBase implements AiAutomatorTypeInterface, AiAutomatorPostChec
             if (isset($definition['constraints'])) {
               foreach ($definition['constraints'] as $form_key => $value) {
                 if ($form_key == 'options') {
-                  $form['ajax_prefix']['ai_settings'][$set_key]['#options'] = array_combine($value, $value);
+                  $form['ajax_prefix']['ai_settings'][$set_key]['#options'] = ConstraintOptionsUtility::normalizeConstraintOptions($value);
                   continue;
                 }
                 $form['ajax_prefix']['ai_settings'][$set_key]['#' . $form_key] = $value;
@@ -653,7 +654,7 @@ abstract class RuleBase implements AiAutomatorTypeInterface, AiAutomatorPostChec
             if (isset($definition['constraints'])) {
               foreach ($definition['constraints'] as $form_key => $value) {
                 if ($form_key == 'options') {
-                  $form['ajax_prefix' . $suffix]['ai_settings'][$set_key]['#options'] = array_combine($value, $value);
+                  $form['ajax_prefix' . $suffix]['ai_settings'][$set_key]['#options'] = ConstraintOptionsUtility::normalizeConstraintOptions($value);
                   continue;
                 }
                 $form['ajax_prefix' . $suffix]['ai_settings'][$set_key]['#' . $form_key] = $value;

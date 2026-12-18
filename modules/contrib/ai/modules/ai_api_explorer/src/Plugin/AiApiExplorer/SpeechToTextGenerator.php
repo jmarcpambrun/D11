@@ -6,14 +6,13 @@ namespace Drupal\ai_api_explorer\Plugin\AiApiExplorer;
 
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\Unicode;
-use Drupal\Core\Entity\EntityStorageInterface;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Language\LanguageManager;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\ai\OperationType\GenericType\AudioFile;
 use Drupal\ai\OperationType\SpeechToText\SpeechToTextInput;
+use Drupal\ai\Utility\ConstraintOptionsUtility;
 use Drupal\ai_api_explorer\AiApiExplorerPluginBase;
 use Drupal\ai_api_explorer\Attribute\AiApiExplorer;
 use Drupal\ai_api_explorer\CodeExample\CodeExample;
@@ -24,7 +23,6 @@ use Drupal\ai_api_explorer\ExplorerUi;
 use Drupal\file\FileInterface;
 use SebastianBergmann\Diff\Differ;
 use SebastianBergmann\Diff\Output\DiffOnlyOutputBuilder;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Transcribes audio as text, timed lines or subtitles.
@@ -74,21 +72,6 @@ final class SpeechToTextGenerator extends AiApiExplorerPluginBase {
    * Longer texts are not compared word by word, to keep the page fast.
    */
   private const COMPARE_LIMIT = 3000;
-
-  /**
-   * The entity type manager.
-   */
-  protected ?EntityTypeManagerInterface $entityTypeManager = NULL;
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
-    $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
-    // Storages are loaded when used: routes are built without the file module.
-    $instance->entityTypeManager = $container->get('entity_type.manager');
-    return $instance;
-  }
 
   /**
    * {@inheritdoc}
@@ -656,6 +639,9 @@ final class SpeechToTextGenerator extends AiApiExplorerPluginBase {
       return NULL;
     }
     $options = $schema['response_format']['constraints']['options'] ?? NULL;
+    if (is_array($options)) {
+      $options = ConstraintOptionsUtility::getAllowedValues($options, $schema['response_format']['type'] ?? NULL);
+    }
     foreach (self::RESPONSE_FORMATS[$format] ?? [] as $candidate) {
       if (!is_array($options) || in_array($candidate, $options, TRUE)) {
         return $candidate;
@@ -855,19 +841,6 @@ final class SpeechToTextGenerator extends AiApiExplorerPluginBase {
     $hours = intdiv($seconds, 3600);
     $minutes = intdiv($seconds % 3600, 60);
     return $hours ? sprintf('%d:%02d:%02d', $hours, $minutes, $seconds % 60) : sprintf('%d:%02d', $minutes, $seconds % 60);
-  }
-
-  /**
-   * Returns the file storage.
-   *
-   * @return \Drupal\Core\Entity\EntityStorageInterface
-   *   The storage.
-   */
-  protected function fileStorage(): EntityStorageInterface {
-    if (!$this->entityTypeManager) {
-      throw new \LogicException('Create explorers with the plugin.manager.ai_api_explorer service.');
-    }
-    return $this->entityTypeManager->getStorage('file');
   }
 
   /**

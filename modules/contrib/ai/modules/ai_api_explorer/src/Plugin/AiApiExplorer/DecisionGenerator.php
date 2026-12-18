@@ -105,14 +105,14 @@ final class DecisionGenerator extends AiApiExplorerPluginBase {
   private const MAX_BARS = 12;
 
   /**
-   * The entity type manager.
-   */
-  protected ?EntityTypeManagerInterface $entityTypeManager = NULL;
-
-  /**
    * Which providers failed to load.
    */
   protected ?ExplorerAvailability $availability = NULL;
+
+  /**
+   * The entity type manager.
+   */
+  protected ?EntityTypeManagerInterface $entityTypeManager = NULL;
 
   /**
    * {@inheritdoc}

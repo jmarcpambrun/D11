@@ -483,6 +483,8 @@
   /**
    * Adds search, picked chips and "Show more" to the tool picker.
    *
+   * It also keeps the count on the Tools tab in step with the picked tools.
+   *
    * @param {HTMLElement} picker
    *   The tool picker.
    */
@@ -494,6 +496,29 @@
     const rows = Array.from(picker.querySelectorAll('[data-aie-chat-tool-row]'));
     const box = (row) => row.querySelector('input[type="checkbox"]');
     const expanded = new Set();
+
+    // The server renders the count once, so it is set here on every change,
+    // and left out at 0 like the server does.
+    const renderCount = (count) => {
+      const settings = picker.closest('.aie-chat__settings');
+      const tab = settings ? settings.querySelector('[data-aie-chat-tab="tools"]') : null;
+      if (!tab) {
+        return;
+      }
+      let badge = tab.querySelector('.aie-count');
+      if (!count) {
+        if (badge) {
+          badge.remove();
+        }
+        return;
+      }
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'aie-count';
+        tab.append(badge);
+      }
+      badge.textContent = String(count);
+    };
 
     const renderChips = () => {
       chips.textContent = '';
@@ -508,7 +533,7 @@
         remove.type = 'button';
         remove.className = 'aie-chat__tchip-remove';
         remove.setAttribute('aria-label', Drupal.t('Remove @tool', { '@tool': name }));
-        remove.textContent = '×';
+        remove.innerHTML = Drupal.aieIcon('close', 12);
         remove.addEventListener('click', () => {
           box(row).checked = false;
           update();
@@ -523,6 +548,7 @@
         chips.append(none);
       }
       pickedBox.querySelector('[data-aie-chat-tools-clear]').hidden = !checked.length;
+      renderCount(checked.length);
     };
 
     // Filters by the search, and folds long groups unless searched,
@@ -602,7 +628,7 @@
     const label = document.createElement('label');
     label.className = 'aie-chat__attach-btn';
     label.htmlFor = input.id;
-    label.innerHTML = '<svg class="aie-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 11-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg><span></span>';
+    label.innerHTML = `${Drupal.aieIcon('paperclip', 16)}<span></span>`;
     label.querySelector('span').textContent = Drupal.t('Attach file');
     input.after(label);
   };

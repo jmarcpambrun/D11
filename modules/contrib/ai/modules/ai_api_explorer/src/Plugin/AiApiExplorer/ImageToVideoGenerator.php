@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Drupal\ai_api_explorer\Plugin\AiApiExplorer;
 
 use Drupal\Component\Utility\Html;
-use Drupal\Core\Entity\EntityStorageInterface;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\ByteSizeMarkup;
@@ -22,7 +20,6 @@ use Drupal\ai_api_explorer\Entity\ExplorerRunInterface;
 use Drupal\ai_api_explorer\Entity\ExplorerRunStatus;
 use Drupal\ai_api_explorer\ExplorerUi;
 use Drupal\file\FileInterface;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Animates a still image into a short video, with an optional prompt.
@@ -39,32 +36,6 @@ final class ImageToVideoGenerator extends AiApiExplorerPluginBase {
    * The ID of the results region.
    */
   private const RESULTS = 'image-to-video-results';
-
-  /**
-   * File extensions of the video formats providers return, by MIME type.
-   */
-  private const VIDEO_TYPES = [
-    'video/mp4' => 'mp4',
-    'video/webm' => 'webm',
-    'video/quicktime' => 'mov',
-    'video/ogg' => 'ogv',
-    'video/x-matroska' => 'mkv',
-  ];
-
-  /**
-   * The entity type manager.
-   */
-  protected ?EntityTypeManagerInterface $entityTypeManager = NULL;
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
-    $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
-    // Storages are loaded when used: routes are built without the file module.
-    $instance->entityTypeManager = $container->get('entity_type.manager');
-    return $instance;
-  }
 
   /**
    * {@inheritdoc}
@@ -179,8 +150,8 @@ final class ImageToVideoGenerator extends AiApiExplorerPluginBase {
         if (!$video instanceof FileBaseInterface || $video->getBinary() === '') {
           continue;
         }
-        $mime = $this->videoMimeType($video);
-        $file = $this->runManager()->saveFile($video->getBinary(), $this->videoFilename($video, $mime, $image_file->getFilename(), $index), $mime);
+        $mime = ExplorerUi::videoMimeType((string) $video->getMimeType(), $video->getFilename(), fn (): string => (string) $video->getBinary());
+        $file = $this->runManager()->saveFile($video->getBinary(), ExplorerUi::videoFilename($video->getFilename(), $mime, $image_file->getFilename(), $index), $mime);
         $files[] = $file;
         $videos[] = [
           'fid' => (int) $file->id(),
@@ -234,7 +205,7 @@ final class ImageToVideoGenerator extends AiApiExplorerPluginBase {
     $video = $run->getOutput()['videos'][0] ?? NULL;
     if (is_array($video) && !empty($video['mime'])) {
       $meta[] = (string) $this->t('@type · @size', [
-        '@type' => $this->videoTypeLabel((string) $video['mime']),
+        '@type' => ExplorerUi::videoTypeLabel((string) $video['mime']),
         '@size' => ByteSizeMarkup::create((int) ($video['bytes'] ?? 0)),
       ]);
     }
@@ -282,7 +253,7 @@ final class ImageToVideoGenerator extends AiApiExplorerPluginBase {
     foreach ($output['videos'] ?? [] as $delta => $video) {
       $file = $this->runFile($run, (int) ($video['fid'] ?? 0));
       $build['videos'][$delta] = $file
-        ? $this->videoViewer($file, (string) ($video['mime'] ?? $file->getMimeType()), $label, $width, $height)
+        ? ExplorerUi::video($this->runManager()->fileUrl($file), (string) ($video['mime'] ?? $file->getMimeType()), $file->getFilename(), $label, $width, $height)
         : ExplorerUi::notice($this->t('The video is no longer available'), $this->t('Its file was removed. Run it again to get a new one.'), 'info');
     }
     return $build;
@@ -313,72 +284,6 @@ final class ImageToVideoGenerator extends AiApiExplorerPluginBase {
       ->comment('The response exactly as the provider sent it.')
       ->line('$raw = $output->getRawOutput();')
       ->render();
-  }
-
-  /**
-   * Builds the video player of a run.
-   *
-   * There is no shared video component yet, so this is a plain video element
-   * with the size of the image, so the space is kept while it loads.
-   *
-   * @param \Drupal\file\FileInterface $file
-   *   The video file.
-   * @param string $mime
-   *   The MIME type.
-   * @param string $label
-   *   What the video shows, for screen readers.
-   * @param int $width
-   *   The width of the image the video was made from, or 0.
-   * @param int $height
-   *   The height of the image the video was made from, or 0.
-   *
-   * @return array
-   *   The render array.
-   */
-  protected function videoViewer(FileInterface $file, string $mime, string $label, int $width, int $height): array {
-    $url = $this->runManager()->fileUrl($file);
-    $attributes = [
-      'class' => ['aie-image-to-video__video'],
-      'src' => $url,
-      'controls' => TRUE,
-      'playsinline' => TRUE,
-      'preload' => 'metadata',
-      'aria-label' => $label,
-      'data-aie-i2v-video' => '',
-    ];
-    if ($width && $height) {
-      $attributes['width'] = $width;
-      $attributes['height'] = $height;
-      $attributes['style'] = '--aie-i2v-ratio: ' . round($width / $height, 4);
-    }
-    return [
-      '#type' => 'container',
-      '#attributes' => ['class' => ['aie-image-to-video__player']],
-      'video' => [
-        '#type' => 'html_tag',
-        '#tag' => 'video',
-        '#value' => $this->t('This browser cannot play the video. Download it to watch it.'),
-        '#attributes' => $attributes,
-      ],
-      // The script adds the size and length once the browser knows them.
-      'facts' => [
-        '#type' => 'html_tag',
-        '#tag' => 'p',
-        '#value' => '',
-        '#attributes' => [
-          'class' => ['aie-image-to-video__facts'],
-          'data-aie-i2v-facts' => '',
-          'hidden' => 'hidden',
-        ],
-      ],
-      'download' => ExplorerUi::linkButton(
-        $this->t('Download @type', ['@type' => $this->videoTypeLabel($mime)]),
-        $url,
-        'download',
-        ['aie-btn--sm'],
-        ['download' => $file->getFilename()],
-      ),
-    ];
   }
 
   /**
@@ -450,94 +355,6 @@ final class ImageToVideoGenerator extends AiApiExplorerPluginBase {
       '#value' => Markup::create('<span>' . Html::escape((string) $label) . '</span> <b data-aie-i2v-' . $key . '>' . Html::escape((string) $value) . '</b>'),
       '#attributes' => ['class' => ['aie-image-to-video__out-line']],
     ];
-  }
-
-  /**
-   * Returns the MIME type of a video a provider returned.
-   *
-   * Some APIs send video as application/octet-stream, so the file name and
-   * then the contents are checked too.
-   *
-   * @param \Drupal\ai\OperationType\GenericType\FileBaseInterface $video
-   *   The video.
-   *
-   * @return string
-   *   A video MIME type, video/mp4 when nothing tells.
-   */
-  protected function videoMimeType(FileBaseInterface $video): string {
-    $mime = strtolower(trim((string) strtok($video->getMimeType(), ';')));
-    if (str_starts_with($mime, 'video/')) {
-      return $mime;
-    }
-    $extension = strtolower(pathinfo($video->getFilename(), PATHINFO_EXTENSION));
-    if ($extension !== '' && ($by_name = array_search($extension, self::VIDEO_TYPES, TRUE))) {
-      return $by_name;
-    }
-    if (class_exists(\finfo::class)) {
-      $sniffed = (string) (new \finfo(FILEINFO_MIME_TYPE))->buffer($video->getBinary());
-      if (str_starts_with($sniffed, 'video/')) {
-        return $sniffed;
-      }
-    }
-    return 'video/mp4';
-  }
-
-  /**
-   * Returns the file name to save a video under.
-   *
-   * @param \Drupal\ai\OperationType\GenericType\FileBaseInterface $video
-   *   The video.
-   * @param string $mime
-   *   Its MIME type.
-   * @param string $image_name
-   *   The name of the image, for videos without a name.
-   * @param int $index
-   *   The position of the video in the response.
-   *
-   * @return string
-   *   The name, with the extension of the MIME type.
-   */
-  protected function videoFilename(FileBaseInterface $video, string $mime, string $image_name, int $index): string {
-    $name = pathinfo(basename($video->getFilename()), PATHINFO_FILENAME);
-    if ($name === '') {
-      $name = (pathinfo($image_name, PATHINFO_FILENAME) ?: 'video') . ($index ? '-' . ($index + 1) : '');
-    }
-    return $name . '.' . (self::VIDEO_TYPES[$mime] ?? 'mp4');
-  }
-
-  /**
-   * Returns a short name of a video format, such as "MP4".
-   */
-  protected function videoTypeLabel(string $mime): string {
-    return strtoupper(self::VIDEO_TYPES[$mime] ?? (substr(strrchr($mime, '/') ?: '/video', 1)));
-  }
-
-  /**
-   * Returns one of the files of a run by its ID.
-   */
-  protected function runFile(ExplorerRunInterface $run, int $fid): ?FileInterface {
-    if (!$fid) {
-      return NULL;
-    }
-    foreach ($run->getFiles() as $file) {
-      if ((int) $file->id() === $fid) {
-        return $file;
-      }
-    }
-    return NULL;
-  }
-
-  /**
-   * Returns the file storage.
-   *
-   * @return \Drupal\Core\Entity\EntityStorageInterface
-   *   The storage.
-   */
-  protected function fileStorage(): EntityStorageInterface {
-    if (!$this->entityTypeManager) {
-      throw new \LogicException('Create explorers with the plugin.manager.ai_api_explorer service.');
-    }
-    return $this->entityTypeManager->getStorage('file');
   }
 
   /**

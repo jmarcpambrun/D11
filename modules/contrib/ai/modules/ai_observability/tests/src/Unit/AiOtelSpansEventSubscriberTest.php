@@ -42,7 +42,7 @@ class AiOtelSpansEventSubscriberTest extends UnitTestCase {
    */
   public function setUp(): void {
     parent::setUp();
-    $this->skipWithoutTestHelpersSupport();
+    $this->setUpTestHelpers();
     $this->spanStorage = new \ArrayObject();
   }
 

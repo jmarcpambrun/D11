@@ -19,54 +19,28 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 final class ExplorerUi {
 
   /**
-   * SVG paths of the icons the explorers use, on a 24 px grid.
+   * The icons the scripts use, sent to them in drupalSettings.
    *
-   * @todo Move these to an icon pack for the core Icon API once Drupal 10 is
-   *   no longer supported; the API was added in Drupal 11.1.
+   * @see \Drupal\ai_api_explorer\Hook\AiApiExplorer::jsSettingsBuild()
    */
-  private const ICONS = [
-    'audio' => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
-    'chat' => '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',
-    'check' => '<path d="M20 6 9 17l-5-5"/>',
-    'chevron-down' => '<path d="m6 9 6 6 6-6"/>',
-    'chevron-right' => '<path d="m9 6 6 6-6 6"/>',
-    'close' => '<path d="M18 6 6 18M6 6l12 12"/>',
-    'code' => '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
-    'compare' => '<path d="M12 3v18"/><rect x="3" y="5" width="18" height="14" rx="2"/>',
-    'copy' => '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
-    'download' => '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
-    'drag' => '<circle cx="9" cy="6" r=".8"/><circle cx="15" cy="6" r=".8"/><circle cx="9" cy="12" r=".8"/><circle cx="15" cy="12" r=".8"/><circle cx="9" cy="18" r=".8"/><circle cx="15" cy="18" r=".8"/>',
-    'edit' => '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
-    'error' => '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',
-    'expand' => '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
-    'file' => '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
-    'history' => '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
-    'image' => '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
-    'info' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
-    'link' => '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
-    'lock' => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-    'more' => '<circle cx="12" cy="5" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="12" cy="19" r=".9"/>',
-    'pause' => '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
-    'play' => '<path d="M7 4.5v15l12-7.5z"/>',
-    'plus' => '<path d="M12 5v14M5 12h14"/>',
-    'retry' => '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',
-    'search' => '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
-    'send' => '<path d="M12 19V5M5 12l7-7 7 7"/>',
-    'settings' => '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
-    'sparkle' => '<path d="M10 3.5 11.6 8a3 3 0 0 0 1.9 1.9l4.5 1.6-4.5 1.6a3 3 0 0 0-1.9 1.9L10 19.5 8.4 15a3 3 0 0 0-1.9-1.9L2 11.5l4.5-1.6A3 3 0 0 0 8.4 8z"/><path d="M19 2.5v4M17 4.5h4M19 16.5v4M17 18.5h4"/>',
-    'swap' => '<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
-    'tool' => '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
-    'trash' => '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/>',
-    'upload' => '<path d="M12 15V3M7 8l5-5 5 5M4 21h16"/>',
-    'video' => '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-4v12l-6-4"/>',
-    'warning' => '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  public const SCRIPT_ICONS = ['close', 'edit', 'minus', 'paperclip', 'plus', 'settings', 'trash', 'upload'];
+
+  /**
+   * Video MIME types the explorers offer, and the extension each downloads as.
+   */
+  private const VIDEO_TYPES = [
+    'video/mp4' => 'mp4',
+    'video/webm' => 'webm',
+    'video/quicktime' => 'mov',
+    'video/ogg' => 'ogv',
+    'video/x-matroska' => 'mkv',
   ];
 
   /**
-   * Returns an inline SVG icon.
+   * Returns an icon of the ai_api_explorer icon pack.
    *
    * @param string $name
-   *   The icon name, a key of self::ICONS.
+   *   The icon name, a file name in the icons folder without ".svg".
    * @param int $size
    *   The size in pixels.
    *
@@ -74,8 +48,16 @@ final class ExplorerUi {
    *   The SVG, hidden from assistive technology.
    */
   public static function icon(string $name, int $size = 16): Markup {
-    $paths = self::ICONS[$name] ?? self::ICONS['info'];
-    return Markup::create('<svg class="aie-icon" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" aria-hidden="true">' . $paths . '</svg>');
+    if (!\Drupal::service('plugin.manager.icon_pack')->getIcon('ai_api_explorer:' . $name)) {
+      $name = 'info';
+    }
+    $build = [
+      '#type' => 'icon',
+      '#pack_id' => 'ai_api_explorer',
+      '#icon_id' => $name,
+      '#settings' => ['size' => $size],
+    ];
+    return Markup::create((string) \Drupal::service('renderer')->renderInIsolation($build));
   }
 
   /**
@@ -85,7 +67,8 @@ final class ExplorerUi {
    *   The icon names.
    */
   public static function iconNames(): array {
-    return array_keys(self::ICONS);
+    $icons = \Drupal::service('plugin.manager.icon_pack')->getIcons(['ai_api_explorer']);
+    return array_map(fn (string $id) => substr($id, strlen('ai_api_explorer:')), array_keys($icons));
   }
 
   /**
@@ -539,6 +522,118 @@ final class ExplorerUi {
    */
   public static function isPlayableAudio(string $mime_type): bool {
     return !in_array(strtolower(strtok($mime_type, ';') ?: ''), self::UNPLAYABLE_AUDIO, TRUE);
+  }
+
+  /**
+   * Builds a video player with its facts line and a download button.
+   *
+   * The script fills the facts line once the browser knows the size and the
+   * length, so the markup leaves it empty and hidden.
+   *
+   * @param string $url
+   *   The video URL.
+   * @param string $mime_type
+   *   The MIME type.
+   * @param string $filename
+   *   The file name for downloads.
+   * @param string|\Drupal\Core\StringTranslation\TranslatableMarkup $label
+   *   What the video is, for assistive technology.
+   * @param int $width
+   *   The width in pixels, or 0 when it is not known.
+   * @param int $height
+   *   The height in pixels, or 0 when it is not known.
+   *
+   * @return array
+   *   The render array.
+   */
+  public static function video(string $url, string $mime_type, string $filename, string|TranslatableMarkup $label = '', int $width = 0, int $height = 0): array {
+    return [
+      '#theme' => 'ai_api_explorer_video',
+      '#url' => $url,
+      '#mime' => $mime_type,
+      '#filename' => $filename,
+      '#label' => $label ?: $filename,
+      '#width' => $width,
+      '#height' => $height,
+      // Built here so the button is the same one the rest of the explorers
+      // use, down to the icon size and the label wrapper.
+      '#download' => self::linkButton(
+        new TranslatableMarkup('Download @type', ['@type' => self::videoTypeLabel($mime_type)]),
+        $url,
+        'download',
+        ['aie-btn--sm'],
+        ['download' => $filename],
+      ),
+      '#attached' => ['library' => ['ai_api_explorer/media']],
+    ];
+  }
+
+  /**
+   * Returns the MIME type of a video, by header, name or content.
+   *
+   * @param string $mime_type
+   *   The MIME type the file reports.
+   * @param string $filename
+   *   The file name.
+   * @param callable|null $binary
+   *   Returns the file contents, called only when the first two say nothing
+   *   useful, since reading the file is the expensive part.
+   *
+   * @return string
+   *   A video MIME type, falling back to video/mp4.
+   */
+  public static function videoMimeType(string $mime_type, string $filename, ?callable $binary = NULL): string {
+    $mime = strtolower(trim((string) strtok($mime_type, ';')));
+    if (str_starts_with($mime, 'video/')) {
+      return $mime;
+    }
+    $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+    if ($extension !== '' && ($by_name = array_search($extension, self::VIDEO_TYPES, TRUE))) {
+      return $by_name;
+    }
+    if ($binary !== NULL && class_exists(\finfo::class)) {
+      $sniffed = (string) (new \finfo(FILEINFO_MIME_TYPE))->buffer((string) $binary());
+      if (str_starts_with($sniffed, 'video/')) {
+        return $sniffed;
+      }
+    }
+    return 'video/mp4';
+  }
+
+  /**
+   * Returns the download name of a video.
+   *
+   * @param string $filename
+   *   The name the file has, which can be empty.
+   * @param string $mime_type
+   *   The MIME type, which decides the extension.
+   * @param string $source_name
+   *   The name of the image the video was made from.
+   * @param int $index
+   *   The position of the video in its run.
+   *
+   * @return string
+   *   The file name with an extension.
+   */
+  public static function videoFilename(string $filename, string $mime_type, string $source_name = '', int $index = 0): string {
+    $name = pathinfo(basename($filename), PATHINFO_FILENAME);
+    if ($name === '') {
+      $name = (pathinfo($source_name, PATHINFO_FILENAME) ?: 'video') . ($index ? '-' . ($index + 1) : '');
+    }
+    return $name . '.' . (self::VIDEO_TYPES[$mime_type] ?? 'mp4');
+  }
+
+  /**
+   * Returns the short name of a video format, such as MP4.
+   *
+   * @param string $mime_type
+   *   The MIME type.
+   *
+   * @return string
+   *   The label.
+   */
+  public static function videoTypeLabel(string $mime_type): string {
+    return strtoupper(self::VIDEO_TYPES[$mime_type] ?? (substr(strrchr($mime_type, '/') ?: '/video', 1)));
   }
 
   /**

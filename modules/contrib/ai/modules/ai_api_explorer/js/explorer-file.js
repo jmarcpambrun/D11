@@ -24,17 +24,6 @@
   };
 
   /**
-   * Formats a length in seconds, such as "1:05".
-   */
-  const formatLength = (seconds) => {
-    const total = Math.round(seconds);
-    const hours = Math.floor(total / 3600);
-    const minutes = Math.floor((total % 3600) / 60);
-    const rest = String(total % 60).padStart(2, '0');
-    return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
-  };
-
-  /**
    * Returns the type of a file to show, such as "PNG".
    */
   const formatType = (data) => {
@@ -156,7 +145,7 @@
             const player = kind === 'video' ? video : audio;
             player.onloadedmetadata = () => {
               if (Number.isFinite(player.duration)) {
-                parts[1] = formatLength(player.duration);
+                parts[1] = Drupal.aieFormatLength(player.duration);
                 render();
               }
             };
@@ -241,7 +230,7 @@
         const label = document.createElement('label');
         label.className = 'aie-file__choose';
         label.htmlFor = input.id;
-        label.innerHTML = '<svg class="aie-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></svg><span></span>';
+        label.innerHTML = `${Drupal.aieIcon('upload', 16)}<span></span>`;
         label.querySelector('span').textContent = Drupal.t('Choose a file');
         input.after(label);
       });
@@ -257,7 +246,7 @@
         remove.className = 'aie-file__forget';
         remove.setAttribute('aria-label', Drupal.t('Remove from recent files'));
         remove.title = Drupal.t('Remove from recent files');
-        remove.textContent = '×';
+        remove.innerHTML = Drupal.aieIcon('close', 12);
         remove.addEventListener('click', (event) => {
           event.preventDefault();
           event.stopPropagation();

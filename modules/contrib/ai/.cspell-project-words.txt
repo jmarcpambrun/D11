@@ -163,6 +163,7 @@ jurgenhaas
 kenobi
 keycap
 koko
+krea
 laidback
 Lebensstandard
 libx
@@ -218,6 +219,7 @@ Ovidijus
 OvidijusParsiunas
 ovqpo
 ovqpooooqo
+paperclip
 paranthesis
 Parsiunas
 pdjohnson
@@ -289,6 +291,7 @@ tanabata
 TCHA
 testbroken
 testplain
+telos
 testsetestt
 textblocks
 textcolor
@@ -443,6 +446,7 @@ greyscale
 hbars
 inpainter
 logits
+Lucide
 matroska
 nobg
 olleh

@@ -2,51 +2,53 @@
  * @file
  * Shared layout and components for the AI API Explorers.
  *
- * Colors come from Gin's custom properties when Gin is the admin theme, so
- * light and dark mode follow Gin, and Gin's "Auto" setting follows the
- * browser (prefers-color-scheme). Claro has no dark mode, so Claro and other
- * themes get the light fallbacks, which match their own colors.
+ * Colors come from Gin's custom properties when Gin is the admin theme, and
+ * from Default Admin's when Default Admin is, so light and dark mode follow
+ * the admin theme. Default Admin's properties use light-dark(), and the "Auto"
+ * setting of both themes follows the browser (prefers-color-scheme). Claro has
+ * no dark mode, so Claro and other themes get the light fallbacks, which match
+ * their own colors.
  * Form controls keep the admin theme's own styling; this file only adds the
  * layout and the explorer components.
  */
 
 .aie {
-  --aie-bg: var(--gin-bg-app, #f8fafe);
-  --aie-layer: var(--gin-bg-layer, #fff);
-  --aie-layer2: var(--gin-bg-layer2, #edeff5);
-  --aie-layer3: var(--gin-bg-layer3, #fff);
-  --aie-input: var(--gin-bg-input, #fff);
-  --aie-text: var(--gin-color-text, var(--color-text, #222330));
-  --aie-muted: var(--gin-color-text-light, #545560);
+  --aie-bg: var(--gin-bg-app, var(--admin-color-bg, #f8fafe));
+  --aie-layer: var(--gin-bg-layer, var(--admin-color-bg-surface, #fff));
+  --aie-layer2: var(--gin-bg-layer2, var(--admin-color-bg-surface-nested, #edeff5));
+  --aie-layer3: var(--gin-bg-layer3, var(--admin-color-bg-raised, #fff));
+  --aie-input: var(--gin-bg-input, var(--admin-color-bg-input, #fff));
+  --aie-text: var(--gin-color-text, var(--admin-color-text, var(--color-text, #222330)));
+  --aie-muted: var(--gin-color-text-light, var(--admin-color-text-soft, #545560));
   /* Muted text on --aie-layer2, in inputs and on a selected tint, such as
      counts. */
   --aie-muted-strong: var(--aie-muted);
-  --aie-title: var(--gin-color-title, var(--color-text, #222330));
-  --aie-border: var(--gin-border-color, #d4d4d8);
-  --aie-soft: var(--gin-border-color-layer, rgba(0, 0, 0, 0.08));
-  --aie-form: var(--gin-border-color-form-element, #8e929c);
-  --aie-primary: var(--gin-color-primary, var(--color-absolutezero, #0550e6));
-  --aie-primary-hover: var(--gin-color-primary-hover, #0443c2);
-  --aie-on-primary: var(--gin-color-button-text, #fff);
-  --aie-primary-soft: var(--gin-color-primary-light, rgba(5, 80, 230, 0.08));
+  --aie-title: var(--gin-color-title, var(--admin-color-text-loud, var(--color-text, #222330)));
+  --aie-border: var(--gin-border-color, var(--admin-color-border, #d4d4d8));
+  --aie-soft: var(--gin-border-color-layer, var(--admin-color-border-soft, rgba(0, 0, 0, 0.08)));
+  --aie-form: var(--gin-border-color-form-element, var(--admin-color-border-input, #8e929c));
+  --aie-primary: var(--gin-color-primary, var(--admin-color-primary, var(--color-absolutezero, #0550e6)));
+  --aie-primary-hover: var(--gin-color-primary-hover, var(--admin-color-primary-hover, #0443c2));
+  --aie-on-primary: var(--gin-color-button-text, var(--admin-color-text-on-primary, #fff));
+  --aie-primary-soft: var(--gin-color-primary-light, var(--admin-color-primary-soft, rgba(5, 80, 230, 0.08)));
   /* Coloured text is mixed towards the title colour, so it reaches 4.5:1 on
      its own tint in light and dark mode and with Gin's preset accents. */
-  --aie-primary-text: color-mix(in srgb, var(--gin-color-primary, #0446c9) 65%, var(--aie-title));
+  --aie-primary-text: color-mix(in srgb, var(--gin-color-primary, var(--admin-color-primary, #0446c9)) 65%, var(--aie-title));
   --aie-primary-line: color-mix(in srgb, var(--aie-primary) 38%, transparent);
-  --aie-danger: var(--gin-color-danger, #b02a2a);
+  --aie-danger: var(--gin-color-danger, var(--admin-color-error, #b02a2a));
   --aie-danger-text: color-mix(in srgb, var(--aie-danger) 60%, var(--aie-title));
   --aie-danger-soft: color-mix(in srgb, var(--aie-danger) 9%, transparent);
   --aie-danger-line: color-mix(in srgb, var(--aie-danger) 45%, transparent);
-  --aie-green: var(--gin-color-green, #058260);
+  --aie-green: var(--gin-color-green, var(--admin-color-success, #058260));
   --aie-green-text: color-mix(in srgb, var(--aie-green) 70%, var(--aie-title));
   --aie-green-soft: color-mix(in srgb, var(--aie-green) 12%, transparent);
-  --aie-warning: var(--gin-color-warning, #c27c00);
+  --aie-warning: var(--gin-color-warning, var(--admin-color-warning, #c27c00));
   --aie-warning-text: color-mix(in srgb, var(--aie-warning) 45%, var(--aie-title));
   --aie-warning-soft: color-mix(in srgb, var(--aie-warning) 13%, transparent);
   --aie-code: color-mix(in srgb, var(--aie-layer2) 55%, var(--aie-layer));
-  --aie-focus: var(--gin-color-focus, rgba(0, 125, 250, 0.6));
-  --aie-shadow: var(--gin-shadow-l1, 0 1px 2px rgb(20 45 82 / 2%), 0 3px 4px rgb(20 45 82 / 3%), 0 5px 8px rgb(20 45 82 / 4%));
-  --aie-shadow2: var(--gin-shadow-l2, 0 12px 32px rgb(20 45 82 / 18%));
+  --aie-focus: var(--gin-color-focus, var(--admin-color-focus, rgba(0, 125, 250, 0.6)));
+  --aie-shadow: var(--gin-shadow-l1, var(--admin-shadow-1, 0 1px 2px rgb(20 45 82 / 2%), 0 3px 4px rgb(20 45 82 / 3%), 0 5px 8px rgb(20 45 82 / 4%)));
+  --aie-shadow2: var(--gin-shadow-l2, var(--admin-shadow-2, 0 12px 32px rgb(20 45 82 / 18%)));
   --aie-radius: 12px;
   --aie-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* What stays pinned at the top of the window: Gin's toolbar and sticky
@@ -66,9 +68,11 @@
 
 /* Gin's dark muted text is below 4.5:1, on the raised surfaces it mostly sits
    on and again on layer 2 and in inputs. Both are mixed towards the body text.
-   --aie-muted is built from Gin's own token, not from itself, which would loop. */
-.gin--dark-mode .aie {
-  --aie-muted: color-mix(in srgb, var(--gin-color-text-light, #545560) 75%, var(--aie-text));
+   --aie-muted is built from the theme's own token, not from itself, which
+   would loop. Default Admin puts .dark-mode on <html> in dark mode. */
+.gin--dark-mode .aie,
+.dark-mode .aie {
+  --aie-muted: color-mix(in srgb, var(--gin-color-text-light, var(--admin-color-text-soft, #545560)) 75%, var(--aie-text));
   --aie-muted-strong: color-mix(in srgb, var(--aie-muted) 50%, var(--aie-text));
 }
 
@@ -1134,6 +1138,11 @@ fieldset.aie-chips {
 
 .aie-setup__alternative p {
   margin: 0;
+}
+
+/* The theme's link colour can be below 4.5:1 on the tint. */
+.aie-setup__alternative a {
+  color: var(--aie-primary-text);
 }
 
 /* Code panels. */

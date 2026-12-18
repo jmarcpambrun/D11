@@ -13,9 +13,6 @@
  * - ready_count: How many explorers can run.
  * - missing_count: How many explorers need a provider.
  * - total: How many explorers there are.
- * - search_icon: The search icon.
- * - ok_icon: The icon of ready explorers.
- * - warning_icon: The icon of warnings.
  *
  * @ingroup themeable
  */
@@ -31,7 +28,7 @@
   <div class="aie-hub__toolbar">
     <label class="aie-hub__search">
       <span class="aie-sr">{{ 'Search explorers'|t }}</span>
-      {{ search_icon }}
+      {{ icon('ai_api_explorer', 'search', {size: 16}) }}
       <input type="search" placeholder="{{ 'Search explorers or providers'|t }}" data-aie-hub-search>
     </label>
     <div class="aie-hub__filters" role="group" aria-label="{{ 'Filter by type'|t }}">
@@ -76,7 +73,7 @@
                 <span class="aie-hub__providers aie-hub__providers--none">{{ 'No provider yet'|t }} · <span class="aie-hub__link">{{ 'Set up'|t }}</span></span>
               {% endif %}
               {% if item.warning %}
-                <span class="aie-hub__warning">{{ warning_icon }}{{ item.warning }}</span>
+                <span class="aie-hub__warning">{{ icon('ai_api_explorer', 'warning', {size: 14}) }}{{ item.warning }}</span>
               {% endif %}
             </span>
           </{{ card_tag }}>

@@ -12,6 +12,7 @@ use Drupal\Core\Ajax\ReplaceCommand;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\Context\ContextDefinitionInterface;
+use Drupal\Core\Plugin\ContextAwarePluginInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AccountProxyInterface;
@@ -94,6 +95,11 @@ final class ToolsExplorer extends AiApiExplorerPluginBase {
    * The executable tool definitions, keyed by plugin ID.
    */
   private ?array $tools = NULL;
+
+  /**
+   * The argument definitions of the tools, keyed by plugin ID.
+   */
+  private array $arguments = [];
 
   /**
    * Constructs the explorer.
@@ -282,7 +288,7 @@ final class ToolsExplorer extends AiApiExplorerPluginBase {
     $form['results'] = $this->buildRunResults($form['results'], $form_state, $this->t('Tool output shows up here, newest first.'));
     if ($this->runManager()->isEnabled()) {
       $form['results']['note']['#value'] = Markup::create(ExplorerUi::icon('history', 14)
-        . Html::escape((string) $this->t('Runs stay until you clear them. Each one records who it ran as.')));
+        . Html::escape((string) $this->t('History is on: runs are saved until you clear them or they pass the limits in the history settings. Each one records who it ran as.')));
     }
     return $form;
   }
@@ -341,7 +347,7 @@ final class ToolsExplorer extends AiApiExplorerPluginBase {
     }
     $args = [];
     $limits = [];
-    foreach ($tool['context_definitions'] ?? [] as $name => $definition) {
+    foreach (array_keys($this->arguments($tool_id)) as $name) {
       $key = $this->elementKey((string) $name);
       $args[$name] = $form_state->getValue(['args', $key]) ?? '';
       $limit = $form_state->getValue(['limits', $key]);
@@ -700,6 +706,36 @@ final class ToolsExplorer extends AiApiExplorerPluginBase {
   }
 
   /**
+   * Returns the arguments of a tool as context definitions.
+   *
+   * The tool is asked, not its plugin definition: tools from Tool API define
+   * their input with their own definitions, which the tool adapts to context
+   * definitions.
+   *
+   * @param string $tool_id
+   *   The tool plugin ID.
+   *
+   * @return \Drupal\Core\Plugin\Context\ContextDefinitionInterface[]
+   *   The definitions keyed by argument name.
+   */
+  protected function arguments(string $tool_id): array {
+    if (!isset($this->arguments[$tool_id])) {
+      $definitions = $this->tools()[$tool_id]['context_definitions'] ?? [];
+      try {
+        $tool = $this->functionCallPluginManager->createInstance($tool_id);
+        if ($tool instanceof ContextAwarePluginInterface) {
+          $definitions = $tool->getContextDefinitions();
+        }
+      }
+      catch (\Throwable) {
+        // A tool that cannot be created keeps the definitions it declares.
+      }
+      $this->arguments[$tool_id] = array_filter($definitions, fn ($definition): bool => $definition instanceof ContextDefinitionInterface);
+    }
+    return $this->arguments[$tool_id];
+  }
+
+  /**
    * Returns the tool to show: picked, from the edited run or from the URL.
    *
    * @param \Drupal\Core\Form\FormStateInterface $form_state
@@ -871,7 +907,7 @@ final class ToolsExplorer extends AiApiExplorerPluginBase {
    *   Render arrays.
    */
   protected function argumentElements(string $tool_id, array $defaults): array {
-    $definitions = $this->tools()[$tool_id]['context_definitions'] ?? [];
+    $definitions = $this->arguments($tool_id);
     $build = ['title' => ExplorerUi::sectionTitle($this->t('Arguments'))];
     if (!$definitions) {
       $build['none'] = [
@@ -898,9 +934,6 @@ final class ToolsExplorer extends AiApiExplorerPluginBase {
       ],
     ];
     foreach ($definitions as $name => $definition) {
-      if (!$definition instanceof ContextDefinitionInterface) {
-        continue;
-      }
       $key = $this->elementKey((string) $name);
       $build['args'][$key] = $this->argumentElement($definition, $defaults['args'][$name] ?? NULL);
       $limit = $defaults['limits'][$name] ?? [];
@@ -1055,7 +1088,7 @@ final class ToolsExplorer extends AiApiExplorerPluginBase {
    *   Values keyed by argument name, without empty ones.
    */
   protected function callValues(string $tool_id, array $args): array {
-    $definitions = $this->tools()[$tool_id]['context_definitions'] ?? [];
+    $definitions = $this->arguments($tool_id);
     $values = [];
     foreach ($args as $name => $raw) {
       $definition = $definitions[$name] ?? NULL;

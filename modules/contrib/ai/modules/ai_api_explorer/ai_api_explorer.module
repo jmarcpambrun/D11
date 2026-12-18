@@ -166,7 +166,6 @@ function template_preprocess_ai_api_explorer_setup(array &$variables): void {
     $variables[$key] = $form['#aie_' . $key] ?? NULL;
   }
   $variables['icon'] = ExplorerUi::icon('settings', 22);
-  $variables['info_icon'] = ExplorerUi::icon('info', 18);
   $variables['rest'] = [];
   foreach (Element::children($form) as $key) {
     $variables['rest'][$key] = $form[$key];
@@ -180,10 +179,21 @@ function template_preprocess_ai_api_explorer_setup(array &$variables): void {
  */
 function template_preprocess_ai_api_explorer_audio(array &$variables): void {
   $variables['id'] = Html::getUniqueId('aie-audio');
-  $variables['play_icon'] = ExplorerUi::icon('play', 18);
-  $variables['pause_icon'] = ExplorerUi::icon('pause', 18);
-  $variables['download_icon'] = ExplorerUi::icon('download', 15);
-  $variables['audio_icon'] = ExplorerUi::icon('audio', 18);
+}
+
+/**
+ * Prepares variables for a video player.
+ *
+ * Default template: ai-api-explorer-video.html.twig.
+ */
+function template_preprocess_ai_api_explorer_video(array &$variables): void {
+  $width = (int) $variables['width'];
+  $height = (int) $variables['height'];
+  // One custom property carries the ratio, so the stylesheet keeps the box
+  // from jumping before the video has loaded.
+  $variables['ratio'] = $width && $height
+    ? '--aie-video-ratio: ' . round($width / $height, 4)
+    : '';
 }
 
 /**
@@ -193,9 +203,6 @@ function template_preprocess_ai_api_explorer_audio(array &$variables): void {
  */
 function template_preprocess_ai_api_explorer_image(array &$variables): void {
   $variables['id'] = Html::getUniqueId('aie-image');
-  $variables['expand_icon'] = ExplorerUi::icon('expand', 15);
-  $variables['close_icon'] = ExplorerUi::icon('close', 20);
-  $variables['download_icon'] = ExplorerUi::icon('download', 15);
   $width = (int) ($variables['width'] ?? 0);
   $height = (int) ($variables['height'] ?? 0);
   $variables['ratio'] = $width && $height ? $width . ' / ' . $height : NULL;
@@ -237,16 +244,6 @@ function template_preprocess_ai_api_explorer_boxes(array &$variables): void {
 }
 
 /**
- * Prepares variables for the list of explorers.
- *
- * Default template: ai-api-explorer-hub.html.twig.
- */
-function template_preprocess_ai_api_explorer_hub(array &$variables): void {
-  $variables['search_icon'] = ExplorerUi::icon('search', 16);
-  $variables['warning_icon'] = ExplorerUi::icon('warning', 14);
-}
-
-/**
  * Prepares variables for the set up panel.
  *
  * Default template: ai-api-explorer-panel.html.twig.
@@ -275,7 +272,6 @@ function template_preprocess_ai_api_explorer_run(array &$variables): void {
   $id = $variables['id'] ?? Html::getUniqueId('aie-run');
   $variables['attributes']['id'] = $id;
   $variables['attributes']['data-aie-run'] = $id;
-  $variables['warning_icon'] = ExplorerUi::icon('warning', 18);
   if (!empty($variables['code'])) {
     $variables['code_id'] = $id . '-code';
     $variables['code_toggle'] = ExplorerUi::toggleButton(t('Code'), $variables['code_id']);

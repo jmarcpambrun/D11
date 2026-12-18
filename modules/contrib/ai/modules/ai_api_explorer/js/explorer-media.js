@@ -23,6 +23,69 @@
     return `${minutes}:${String(Math.floor(value % 60)).padStart(2, '0')}`;
   };
 
+  /**
+   * Describes the shape of an image or video, such as "2:3 portrait".
+   *
+   * @param {number} width
+   *   The width in pixels.
+   * @param {number} height
+   *   The height in pixels.
+   *
+   * @return {string}
+   *   The shape and the size.
+   */
+  Drupal.aieFormatShape = (width, height) => {
+    const ratio = width / height;
+    const size = `${width} × ${height}`;
+    if (Math.abs(ratio - 1) < 0.02) {
+      return Drupal.t('1:1 square · @size', { '@size': size });
+    }
+    const common = [[2, 3], [3, 4], [4, 5], [9, 16], [1, 2], [3, 2], [4, 3], [5, 4], [16, 9], [2, 1]];
+    const match = common.find(([w, h]) => Math.abs(w / h - ratio) < 0.02);
+    const args = {
+      '@ratio': match ? `${match[0]}:${match[1]}` : `${ratio.toFixed(2)}:1`,
+      '@size': size,
+    };
+    return ratio < 1 ? Drupal.t('@ratio portrait · @size', args) : Drupal.t('@ratio landscape · @size', args);
+  };
+
+  /**
+   * Fills the facts line of a shared video player, and pauses the others.
+   */
+  Drupal.behaviors.aieVideo = {
+    attach(context) {
+      once('aie-video', '[data-aie-video]', context).forEach((video) => {
+        const facts = video.parentElement.querySelector('[data-aie-video-facts]');
+        const show = () => {
+          if (!video.videoWidth) {
+            return;
+          }
+          // The box takes the shape of the video, which may differ a little
+          // from the shape of the image it was made from.
+          video.style.setProperty('--aie-video-ratio', (video.videoWidth / video.videoHeight).toFixed(4));
+          if (!facts) {
+            return;
+          }
+          facts.textContent = [
+            Drupal.aieFormatShape(video.videoWidth, video.videoHeight),
+            Drupal.aieFormatLength(video.duration),
+          ].filter(Boolean).join(' · ');
+          facts.hidden = false;
+        };
+        video.addEventListener('loadedmetadata', show);
+        // One video or audio plays at a time.
+        video.addEventListener('play', () => {
+          (video.closest('.aie') || document).querySelectorAll('video, audio').forEach((other) => {
+            if (other !== video && !other.paused) {
+              other.pause();
+            }
+          });
+        });
+        show();
+      });
+    },
+  };
+
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 
   /**

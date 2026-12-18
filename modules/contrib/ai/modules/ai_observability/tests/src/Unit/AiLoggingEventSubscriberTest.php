@@ -31,7 +31,7 @@ class AiLoggingEventSubscriberTest extends UnitTestCase {
    */
   public function setUp(): void {
     parent::setUp();
-    $this->skipWithoutTestHelpersSupport();
+    $this->setUpTestHelpers();
   }
 
   /**

@@ -8,9 +8,14 @@ explorer_ui:
       css/explorer-ui.css: {}
   js:
     js/explorer-ui.js: {}
+  # Filled in by AiApiExplorer::jsSettingsBuild() with ExplorerUi::SCRIPT_ICONS.
+  drupalSettings:
+    aiApiExplorer:
+      icons: {}
   dependencies:
     - core/drupal
     - core/drupal.ajax
+    - core/drupalSettings
     - core/once
 hub:
   css:

@@ -20,6 +20,7 @@ use Drupal\Core\Url;
 use Drupal\ai\AiProviderPluginManager;
 use Drupal\ai\OperationType\GenericType\ImageFile;
 use Drupal\ai\OperationType\TextToImage\TextToImageInput;
+use Drupal\ai\Utility\ConstraintOptionsUtility;
 use Drupal\ai_api_explorer\AiApiExplorerPluginBase;
 use Drupal\ai_api_explorer\Attribute\AiApiExplorer;
 use Drupal\ai_api_explorer\CodeExample\CodeExample;
@@ -586,7 +587,7 @@ final class TextToImageGenerator extends AiApiExplorerPluginBase {
     foreach (['size' => self::SIZE_KEYS, 'quality' => self::QUALITY_KEYS, 'format' => self::FORMAT_KEYS] as $name => $keys) {
       $schema_key = self::schemaKey($schema, $keys);
       $options[$name . '_key'] = $schema_key;
-      $options[$name . '_options'] = $schema_key ? array_map('strval', array_values($schema[$schema_key]['constraints']['options'])) : [];
+      $options[$name . '_options'] = $schema_key ? array_map('strval', ConstraintOptionsUtility::getAllowedValues($schema[$schema_key]['constraints']['options'], $schema[$schema_key]['type'] ?? NULL)) : [];
       $options[$name . '_default'] = $schema_key ? (string) ($schema[$schema_key]['default'] ?? '') : '';
     }
 
