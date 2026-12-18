@@ -33,14 +33,17 @@ class TitleSlide extends Slide {
     if (!empty($this->background)) {
       $slide['background'] = $this->background->buildArray();
     }
-    if (!$this->autolink) {
-      $slide['autolink'] = FALSE;
-    }
     if (!empty($this->uniqueId)) {
       $slide['unique_id'] = $this->uniqueId;
     }
-    // Filter any empty values before returning.
-    return array_filter($slide);
+    // Filter any empty values.
+    $slide = array_filter($slide);
+
+    // Set the autolink after filtering.
+    if (!$this->autolink) {
+      $slide['autolink'] = FALSE;
+    }
+    return $slide;
   }
 
 }

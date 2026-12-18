@@ -5,6 +5,8 @@ namespace Drupal\views_timelinejs\Plugin\views\style;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\views\Attribute\ViewsStyle;
 use Drupal\views\Plugin\views\style\StylePluginBase;
 use Drupal\views_timelinejs\TimelineJS\Background;
 use Drupal\views_timelinejs\TimelineJS\Date;
@@ -14,22 +16,34 @@ use Drupal\views_timelinejs\TimelineJS\Slide;
 use Drupal\views_timelinejs\TimelineJS\Text;
 use Drupal\views_timelinejs\TimelineJS\Timeline;
 use Drupal\views_timelinejs\TimelineJS\TitleSlide;
+use Drupal\views_timelinejs\TimelineJsOptions;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Style plugin to render items as TimelineJS3 slides.
  *
  * @ingroup views_style_plugins
- *
- * @ViewsStyle(
- *   id = "timelinejs",
- *   title = @Translation("TimelineJS"),
- *   help = @Translation("Display the results in a Timeline."),
- *   theme = "views_timelinejs_view_timelinejs",
- *   display_types = {"normal"}
- * )
  */
+#[ViewsStyle(
+  id: 'timelinejs',
+  title: new TranslatableMarkup('TimelineJS'),
+  help: new TranslatableMarkup('Display the results in a Timeline.'),
+  theme: 'views_timelinejs_view_timelinejs',
+  display_types: ['normal'],
+)]
 class TimelineJS extends StylePluginBase {
+
+  /**
+   * An array of TimelineJS Language codes keyed by Drupal language code.
+   */
+  const LANGUAGE_MAP = [
+    'cs' => 'cz',
+    'nb' => 'no',
+    'nn' => 'no',
+    'pt-pt' => 'pt',
+    'zh-hans' => 'zh-cn',
+    'zh-hant' => 'zh-cn',
+  ];
 
   /**
    * {@inheritdoc}
@@ -59,6 +73,7 @@ class TimelineJS extends StylePluginBase {
     $plugin_definition,
     protected ConfigFactoryInterface $configFactory,
     protected LanguageManagerInterface $languageManager,
+    protected TimelineJsOptions $timelineOptions,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }
@@ -73,6 +88,7 @@ class TimelineJS extends StylePluginBase {
       $plugin_definition,
       $container->get('config.factory'),
       $container->get('language_manager'),
+      $container->get(TimelineJsOptions::class),
     );
   }
 
@@ -147,7 +163,7 @@ class TimelineJS extends StylePluginBase {
       '#type' => 'select',
       '#title' => $this->t('Font set'),
       '#description' => $this->t('TimelineJS3 offers several pre-selected font sets.  If a set is selected its CSS file will be downloaded from the CDN.'),
-      '#options' => array_merge($initial_labels, _views_timelinejs_list_font_sets()),
+      '#options' => array_merge($initial_labels, $this->timelineOptions->fonts()),
       '#default_value' => $this->options['timeline_config']['font'],
       '#required' => TRUE,
     ];
@@ -233,7 +249,7 @@ class TimelineJS extends StylePluginBase {
       '#type' => 'select',
       '#title' => $this->t('Language'),
       '#description' => $this->t("By default, the timeline will be displayed in the site's current language if it is supported by TimelineJS. Selecting a language in this setting will force the timeline to always be displayed in the chosen language."),
-      '#options' => array_merge($initial_labels, _views_timelinejs_list_languages()),
+      '#options' => array_merge($initial_labels, $this->timelineOptions->languages()),
       '#default_value' => $this->options['timeline_config']['language'],
     ];
 
@@ -388,10 +404,7 @@ class TimelineJS extends StylePluginBase {
         case 'title':
         case 'timeline_title_slide':
           $slide = $this->buildTitleSlide();
-          // Ensure the slide was built.
-          if (!empty($slide)) {
-            $timeline->setTitleSlide($slide);
-          }
+          $timeline->setTitleSlide($slide);
           break;
 
         case 'era':
@@ -411,7 +424,6 @@ class TimelineJS extends StylePluginBase {
           }
       }
     }
-    unset($this->view->row_index);
 
     // Skip theming if the view is being edited or previewed.
     if ($this->view->preview) {
@@ -519,21 +531,22 @@ class TimelineJS extends StylePluginBase {
    *   A date object or NULL if the start date could not be parsed.
    */
   protected function buildDate($field) {
+    $date_markup = $this->getField($this->view->row_index, $field);
+    if (empty($date_markup)) {
+      return NULL;
+    }
+    // Store the date string so that it can be used in the error message, if
+    // necessary.  Strip HTML tags from dates so users don't run into problems
+    // like Date fields wrapping their output with metadata.
+    $date_string = strip_tags($date_markup->__toString());
+
     try {
-      $date_markup = $this->getField($this->view->row_index, $field);
-      if (empty($date_markup)) {
-        return NULL;
-      }
-      // Store the date string so that it can be used in the error message, if
-      // necessary.  Strip HTML tags from dates so users don't run into problems
-      // like Date fields wrapping their output with metadata.
-      $date_string = strip_tags($date_markup->__toString());
       $date = new Date(trim($date_string));
     }
     catch (\Exception $e) {
       // Return NULL if the field didn't contain a parseable date string.
       // @todo Implement a logger.
-      $this->messenger()->addMessage($this->t('The date "@date" does not conform to a <a href="@php-manual">PHP supported date and time format</a>.', [
+      $this->messenger()->addWarning($this->t('The date "@date" does not conform to a <a href="@php-manual">PHP supported date and time format</a>.', [
         '@date' => $date_string,
         '@php-manual' => 'http://php.net/manual/en/datetime.formats.php',
       ]));
@@ -810,8 +823,7 @@ class TimelineJS extends StylePluginBase {
    * Sets the timeline language option to the site's current language.
    */
   protected function prepareLanguageOption() {
-    $supported_languages = _views_timelinejs_list_languages();
-    $language_map = _views_timelinejs_language_map();
+    $supported_languages = $this->timelineOptions->languages();
     $current_language = $this->languageManager->getCurrentLanguage()->getId();
 
     // Check for the site's current language in the list of languages that are
@@ -821,8 +833,8 @@ class TimelineJS extends StylePluginBase {
     }
     // Check for the site's current language in the list of language codes
     // that are different in Drupal than they are in TimelineJS.
-    elseif (isset($language_map[$current_language])) {
-      $this->options['timeline_config']['language'] = $language_map[$current_language];
+    elseif (isset(self::LANGUAGE_MAP[$current_language])) {
+      $this->options['timeline_config']['language'] = self::LANGUAGE_MAP[$current_language];
     }
   }
 

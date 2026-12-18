@@ -40,21 +40,10 @@ class SettingsForm extends ConfigFormBase {
         'cdn_3.8.18' => $this->t('NU Knight Lab CDN - version 3.8.18'),
         'local' => $this->t('Local path (libraries/timeline3)'),
       ],
-      '#default_value' => $config->get('library_location') ?? 'cdn_3.9.7',
+      '#config_target' => 'views_timelinejs.settings:library_location',
     ];
 
     return parent::buildForm($form, $form_state);
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function submitForm(array &$form, FormStateInterface $form_state) {
-    $values = $form_state->getValues();
-    $this->config('views_timelinejs.settings')
-      ->set('library_location', $values['library_location'])
-      ->save();
-    parent::submitForm($form, $form_state);
   }
 
 }

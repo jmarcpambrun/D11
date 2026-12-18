@@ -11923,21 +11923,21 @@
         },
         {
             "name": "drupal/views_timelinejs",
-            "version": "4.2.3",
-            "version_normalized": "4.2.3.0",
+            "version": "4.3.0",
+            "version_normalized": "4.3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/views_timelinejs.git",
-                "reference": "4.2.3"
+                "reference": "4.3.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/views_timelinejs-4.2.3.zip",
-                "reference": "4.2.3",
-                "shasum": "4b91e4eea416ce3adacf09e4c83c0f33a84e3a24"
+                "url": "https://ftp.drupal.org/files/projects/views_timelinejs-4.3.0.zip",
+                "reference": "4.3.0",
+                "shasum": "393d253a3d05ed2e04814218e79ffb29f68dd66f"
             },
             "require": {
-                "drupal/core": "^10 || ^11"
+                "drupal/core": "^11.2 || ^12"
             },
             "require-dev": {
                 "drush/drush": "*"
@@ -11945,8 +11945,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "4.2.3",
-                    "datestamp": "1796357666",
+                    "version": "4.3.0",
+                    "datestamp": "1797394294",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"

@@ -2,12 +2,12 @@ name: Views TimelineJS
 type: module
 description: Provides a View style that displays rows in a Timeline.
 package: Views
-core_version_requirement: ^10 || ^11
+core_version_requirement: ^11.2 || ^12
 dependencies:
   - drupal:views
 configure: views_timelinejs.admin
 
-# Information added by Drupal.org packaging script on 2026-12-04
-version: '4.2.3'
+# Information added by Drupal.org packaging script on 2026-12-16
+version: '4.3.0'
 project: 'views_timelinejs'
-datestamp: 1796357668
+datestamp: 1797394296
