@@ -4,6 +4,8 @@ namespace Drupal\Tests\group\Kernel\QueryAlter;
 
 use Drupal\Core\Database\Query\ConditionInterface;
 use Drupal\Core\Database\Query\SelectInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\group\Entity\GroupInterface;
 use Drupal\group\Entity\GroupTypeInterface;
 use Drupal\group\Entity\Storage\GroupRelationshipTypeStorageInterface;
 use Drupal\group\QueryAccess\EntityQueryAlter;
@@ -19,6 +21,35 @@ abstract class EntityQueryAlterTestBase extends QueryAlterTestBase {
    * @var string
    */
   protected static $pluginId;
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function prepareGroupType(GroupTypeInterface $group_type): void {
+    $storage = $this->entityTypeManager->getStorage('group_relationship_type');
+    assert($storage instanceof GroupRelationshipTypeStorageInterface);
+    $storage->save($storage->createFromPlugin($group_type, static::$pluginId));
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function createGroupGovernedEntity(GroupInterface $group): EntityInterface {
+    $entity = $this->createTestEntity(['type' => 'page']);
+    $group->addRelationship($entity, static::$pluginId);
+    return $entity;
+  }
+
+  /**
+   * Creates a test entity.
+   *
+   * @param array $values
+   *   (optional) The values used to create the entity.
+   *
+   * @return \Drupal\Core\Entity\EntityInterface
+   *   The created test entity.
+   */
+  abstract protected function createTestEntity(array $values = []);
 
   /**
    * {@inheritdoc}
@@ -80,9 +111,7 @@ abstract class EntityQueryAlterTestBase extends QueryAlterTestBase {
    * {@inheritdoc}
    */
   protected function setUpContent(GroupTypeInterface $group_type) {
-    $storage = $this->entityTypeManager->getStorage('group_relationship_type');
-    assert($storage instanceof GroupRelationshipTypeStorageInterface);
-    $storage->save($storage->createFromPlugin($group_type, static::$pluginId));
+    $this->prepareGroupType($group_type);
     return $this->createGroup(['type' => $group_type->id()]);
   }
 

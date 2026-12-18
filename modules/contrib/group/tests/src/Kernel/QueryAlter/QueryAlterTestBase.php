@@ -2,10 +2,12 @@
 
 namespace Drupal\Tests\group\Kernel\QueryAlter;
 
+use Drupal\Core\Entity\EntityInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Drupal\Core\Database\Query\ConditionInterface;
 use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\Tests\group\Kernel\GroupKernelTestBase;
+use Drupal\group\Entity\GroupInterface;
 use Drupal\group\Entity\GroupTypeInterface;
 use Drupal\group\PermissionScopeInterface;
 use Drupal\user\RoleInterface;
@@ -47,6 +49,68 @@ abstract class QueryAlterTestBase extends GroupKernelTestBase {
    * @var bool
    */
   protected static $relationshipsAffectAccess = TRUE;
+
+  /**
+   * Regression test to ensure query sorts do not leak information.
+   */
+  public function testQueryAccessSimple(): void {
+    $accessible = $this->setUpContentForSimpleCheck();
+
+    $storage = $this->entityTypeManager()->getStorage($this->entityTypeId);
+    $results = $storage->getQuery()->accessCheck(TRUE)->execute();
+    $this->assertEquals([$accessible->id()], array_values($results), 'A regular query hides the inaccessible content.');
+
+    $label_key = $this->entityTypeManager()->getDefinition($this->entityTypeId)->getKey('label');
+    $results = $storage->getQuery()->accessCheck(TRUE)->sort($label_key)->execute();
+    $this->assertEquals([$accessible->id()], array_values($results), 'A sorted query hides the inaccessible content.');
+  }
+
+  /**
+   * Sets up the content for the simple check.
+   *
+   * Sets up two entities governed by Group, one accessible and one
+   * inaccessible.
+   *
+   * @return \Drupal\Core\Entity\EntityInterface
+   *   The accessible entity, governed by Group.
+   */
+  protected function setUpContentForSimpleCheck(): EntityInterface {
+    $group_type_a = $this->createGroupType();
+    $group_type_b = $this->createGroupType();
+    $this->prepareGroupType($group_type_a);
+    $this->prepareGroupType($group_type_b);
+
+    $this->createGroupRole([
+      'group_type' => $group_type_b->id(),
+      'scope' => PermissionScopeInterface::OUTSIDER_ID,
+      'global_role' => RoleInterface::AUTHENTICATED_ID,
+      'permissions' => [static::getPermission('view', 'any')],
+    ]);
+
+    $this->createGroupGovernedEntity($this->createGroup(['type' => $group_type_a->id()]));
+    return $this->createGroupGovernedEntity($this->createGroup(['type' => $group_type_b->id()]));
+  }
+
+  /**
+   * Prepares a group type for use in testing.
+   *
+   * Subclasses can use this to, for instance, install relation plugins.
+   *
+   * @param \Drupal\group\Entity\GroupTypeInterface $group_type
+   *   The group type to prepare.
+   */
+  protected function prepareGroupType(GroupTypeInterface $group_type): void {}
+
+  /**
+   * Creates an entity whose access is governed by the given group.
+   *
+   * @param \Drupal\group\Entity\GroupInterface $group
+   *   The group to govern access to the entity.
+   *
+   * @return \Drupal\Core\Entity\EntityInterface
+   *   The created entity.
+   */
+  abstract protected function createGroupGovernedEntity(GroupInterface $group): EntityInterface;
 
   /**
    * Tests query access in various scenarios.
@@ -963,12 +1027,14 @@ abstract class QueryAlterTestBase extends GroupKernelTestBase {
     $entity_type = $this->entityTypeManager->getDefinition($this->entityTypeId);
     $base_table = $entity_type->getBaseTable();
     $data_table = $entity_type->getDataTable();
+
     $id_key = $entity_type->getKey('id');
-    $query->join(
-      $data_table,
-      $data_table,
-      "$base_table.$id_key=$data_table.$id_key",
-    );
+    $condition = "$base_table.$id_key=%alias.$id_key";
+    if ($langcode_key = $entity_type->getKey('langcode')) {
+      $condition .= " AND $base_table.$langcode_key=%alias.$langcode_key";
+    }
+
+    $query->join($data_table, $data_table, $condition);
   }
 
   /**

@@ -67,7 +67,6 @@ class GroupRelationshipCreateAccessTest extends GroupKernelTestBase {
 
     $this->installSchema('node', ['node_access']);
     $this->installEntitySchema('node');
-    $this->installEntitySchema('entity_test_with_owner');
     $this->createNodeType(['type' => 'page']);
 
     $this->accessManager = $this->container->get('access_manager');

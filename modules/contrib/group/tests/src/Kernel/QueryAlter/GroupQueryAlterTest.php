@@ -2,10 +2,12 @@
 
 namespace Drupal\Tests\group\Kernel\QueryAlter;
 
+use Drupal\Core\Entity\EntityInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\Database\Query\ConditionInterface;
 use Drupal\Core\Database\Query\SelectInterface;
+use Drupal\group\Entity\GroupInterface;
 use Drupal\group\Entity\GroupTypeInterface;
 use Drupal\group\PermissionScopeInterface;
 use Drupal\group\QueryAccess\GroupQueryAlter;
@@ -41,6 +43,13 @@ class GroupQueryAlterTest extends QueryAlterTestBase {
    * @var bool
    */
   protected $joinedFieldData = FALSE;
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function createGroupGovernedEntity(GroupInterface $group): EntityInterface {
+    return $group;
+  }
 
   /**
    * {@inheritdoc}

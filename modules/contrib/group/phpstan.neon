@@ -5,6 +5,13 @@ parameters:
     - "#^Unsafe usage of new static#"
     # Ignore common errors for now.
     - "#Drupal calls should be avoided in classes, use dependency injection instead#"
+    # Drupal 11 documents KernelTestBase::$container as ContainerInterface,
+    # while it is actually a ContainerBuilder. Drupal 12 fixes this, so this
+    # can be removed once we drop support for Drupal 11.
+    -
+      message: "#^Call to an undefined method Symfony\\\\Component\\\\DependencyInjection\\\\ContainerInterface\\:\\:getDefinition\\(\\)\\.$#"
+      path: tests/src/Kernel/RelationHandlerTest.php
+      reportUnmatched: false
   drupal:
     entityMapping:
       group:

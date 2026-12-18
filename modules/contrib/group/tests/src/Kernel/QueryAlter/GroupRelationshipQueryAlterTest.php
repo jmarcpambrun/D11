@@ -2,10 +2,12 @@
 
 namespace Drupal\Tests\group\Kernel\QueryAlter;
 
+use Drupal\Core\Entity\EntityInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\Database\Query\ConditionInterface;
 use Drupal\Core\Database\Query\SelectInterface;
+use Drupal\group\Entity\GroupInterface;
 use Drupal\group\Entity\GroupTypeInterface;
 use Drupal\group\Entity\Storage\GroupRelationshipTypeStorageInterface;
 use Drupal\group\QueryAccess\GroupRelationshipQueryAlter;
@@ -47,6 +49,22 @@ class GroupRelationshipQueryAlterTest extends QueryAlterTestBase {
   protected function setUp(): void {
     parent::setUp();
     $this->installEntitySchema('node');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function prepareGroupType(GroupTypeInterface $group_type): void {
+    $storage = $this->entityTypeManager->getStorage('group_relationship_type');
+    assert($storage instanceof GroupRelationshipTypeStorageInterface);
+    $storage->save($storage->createFromPlugin($group_type, self::$pluginId));
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function createGroupGovernedEntity(GroupInterface $group): EntityInterface {
+    return $group->addRelationship($this->createUser(), self::$pluginId);
   }
 
   /**
@@ -119,9 +137,7 @@ class GroupRelationshipQueryAlterTest extends QueryAlterTestBase {
    * {@inheritdoc}
    */
   protected function setUpContent(GroupTypeInterface $group_type) {
-    $storage = $this->entityTypeManager->getStorage('group_relationship_type');
-    assert($storage instanceof GroupRelationshipTypeStorageInterface);
-    $storage->save($storage->createFromPlugin($group_type, self::$pluginId));
+    $this->prepareGroupType($group_type);
     return $this->createGroup(['type' => $group_type->id()]);
   }
 

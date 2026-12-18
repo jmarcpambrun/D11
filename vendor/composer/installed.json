@@ -7757,18 +7757,18 @@
         },
         {
             "name": "drupal/group",
-            "version": "4.0.0-beta1",
-            "version_normalized": "4.0.0.0-beta1",
+            "version": "4.0.0",
+            "version_normalized": "4.0.0.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/group.git",
-                "reference": "4.0.0-beta1"
+                "reference": "4.0.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/group-4.0.0-beta1.zip",
-                "reference": "4.0.0-beta1",
-                "shasum": "64d295ba704afe3b75c8d9fffd23375dacfbb2c5"
+                "url": "https://ftp.drupal.org/files/projects/group-4.0.0.zip",
+                "reference": "4.0.0",
+                "shasum": "27188ed71cf963409ec0f3857be6eea9f44b1c74"
             },
             "require": {
                 "drupal/core": "^11.4 || ^12"
@@ -7779,11 +7779,11 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "4.0.0-beta1",
-                    "datestamp": "1795777965",
+                    "version": "4.0.0",
+                    "datestamp": "1797256183",
                     "security-coverage": {
-                        "status": "not-covered",
-                        "message": "Beta releases are not covered by Drupal security advisories."
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
                     }
                 }
             },
