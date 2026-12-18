@@ -6,7 +6,7 @@ use Drupal\drd\Event\DrdActionFinish;
 use Drupal\drd\Event\DrdActionStart;
 use Drupal\drd\Event\DrdBase;
 use Drupal\drd\Event\DrdEvents;
-use Drupal\eca\Attributes\Token;
+use Drupal\eca\Attribute\Token;
 use Drupal\eca\Plugin\ECA\Event\EventBase;
 
 /**

@@ -35,15 +35,15 @@ class CoreUpdateLog extends FormBase {
    * @param \Drupal\Core\Datetime\DateFormatterInterface $date_formatter
    *   The date formatter service.
    */
-  public function __construct(DateFormatterInterface $date_formatter) {
+  final public function __construct(DateFormatterInterface $date_formatter) {
     $this->dateFormatter = $date_formatter;
   }
 
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container): CoreUpdateLog {
-    return new CoreUpdateLog(
+  public static function create(ContainerInterface $container): static {
+    return new static(
       $container->get('date.formatter')
     );
   }

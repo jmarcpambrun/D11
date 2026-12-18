@@ -33,6 +33,48 @@ class StashCommand extends BaseCommand
     public const STASH_COMMAND = 'stash';
 
     /**
+     * Allowlist of safe switch options for `git stash list` (which forwards options to `git log`).
+     * Excludes dangerous flags such as --output, --ext-diff, and --textconv.
+     *
+     * @var string[]
+     */
+    private const ALLOWED_LIST_SWITCH_OPTIONS = [
+        '-p',
+        '--patch',
+        '-s',
+        '--no-patch',
+        '--stat',
+        '--name-only',
+        '--name-status',
+        '--oneline',
+        '--abbrev-commit',
+        '--no-abbrev-commit',
+        '--relative-date',
+        '--reverse',
+        '--merges',
+        '--no-merges',
+    ];
+
+    /**
+     * Allowlist of safe value-taking option prefixes for `git stash list`.
+     *
+     * @var string[]
+     */
+    private const ALLOWED_LIST_VALUE_PREFIXES = [
+        '--date=',
+        '--pretty=',
+        '--format=',
+        '--max-count=',
+        '--skip=',
+        '--grep=',
+        '--author=',
+        '--since=',
+        '--until=',
+        '--after=',
+        '--before=',
+    ];
+
+    /**
      * constructor
      *
      * @param \GitElephant\Repository $repo The repository object this command
@@ -49,8 +91,6 @@ class StashCommand extends BaseCommand
      * @param string|null $message
      * @param boolean $includeUntracked
      * @param boolean $keepIndex
-     *
-     * @return string
      */
     public function save($message = null, $includeUntracked = false, $keepIndex = false): string
     {
@@ -59,6 +99,7 @@ class StashCommand extends BaseCommand
         $this->addCommandName(self::STASH_COMMAND . ' save');
 
         if (!is_null($message)) {
+            $this->assertNotAnOption($message);
             $this->addCommandSubject($message);
         }
 
@@ -76,9 +117,7 @@ class StashCommand extends BaseCommand
     /**
      * Shows stash list
      *
-     * @param array|null $options
      *
-     * @return string
      */
     public function listStashes(?array $options = null): string
     {
@@ -87,6 +126,13 @@ class StashCommand extends BaseCommand
         $this->addCommandName(self::STASH_COMMAND . ' list');
 
         if (null !== $options) {
+            foreach ($options as $option) {
+                if (!is_string($option) || !$this->isAllowedListOption($option)) {
+                    throw new \InvalidArgumentException(
+                        sprintf('Invalid stash list option "%s": option is not allowed.', is_scalar($option) ? (string) $option : gettype($option))
+                    );
+                }
+            }
             $this->addCommandSubject($options);
         }
 
@@ -97,8 +143,6 @@ class StashCommand extends BaseCommand
      * Shows details for a specific stash
      *
      * @param string|int $stash
-     *
-     * @return string
      */
     public function show($stash): string
     {
@@ -114,8 +158,6 @@ class StashCommand extends BaseCommand
      * Drops a stash
      *
      * @param string $stash
-     *
-     * @return string
      */
     public function drop($stash): string
     {
@@ -132,8 +174,6 @@ class StashCommand extends BaseCommand
      *
      * @param string $stash
      * @param boolean $index
-     *
-     * @return string
      */
     public function apply($stash, $index = false): string
     {
@@ -153,8 +193,6 @@ class StashCommand extends BaseCommand
      *
      * @param string $stash
      * @param boolean $index
-     *
-     * @return string
      */
     public function pop($stash, $index = false): string
     {
@@ -174,11 +212,10 @@ class StashCommand extends BaseCommand
      *
      * @param string $branch
      * @param string $stash
-     *
-     * @return string
      */
     public function branch($branch, $stash): string
     {
+        $this->assertNotAnOption($branch);
         $stash = $this->normalizeStashName($stash);
         $this->clearAll();
         $this->addCommandName(self::STASH_COMMAND . ' branch');
@@ -214,14 +251,53 @@ class StashCommand extends BaseCommand
     /**
      * @param int|string $stash
      *
-     * @return string
+     * @throws \InvalidArgumentException
      */
     private function normalizeStashName($stash): string
     {
-        if (0 !== strpos($stash, 'stash@{')) {
-            $stash = 'stash@{' . $stash . '}';
+        if (is_int($stash)) {
+            if ($stash < 0) {
+                throw new \InvalidArgumentException(sprintf('Invalid stash reference "%d".', $stash));
+            }
+
+            return 'stash@{' . $stash . '}';
         }
 
-        return $stash;
+        if (!is_string($stash)) {
+            throw new \InvalidArgumentException('Invalid stash reference: expected non-negative integer or stash@{n}.');
+        }
+
+        if (ctype_digit($stash)) {
+            return 'stash@{' . $stash . '}';
+        }
+
+        if (preg_match('/^stash@\{\d+\}$/', $stash) === 1) {
+            return $stash;
+        }
+
+        throw new \InvalidArgumentException(sprintf('Invalid stash reference "%s".', $stash));
+    }
+
+    private function isAllowedListOption(string $option): bool
+    {
+        if (str_contains($option, "\0") || str_contains($option, "\r") || str_contains($option, "\n")) {
+            return false;
+        }
+
+        if (in_array($option, self::ALLOWED_LIST_SWITCH_OPTIONS, true)) {
+            return true;
+        }
+
+        if (preg_match('/^-n\d+$/', $option) === 1) {
+            return true;
+        }
+
+        foreach (self::ALLOWED_LIST_VALUE_PREFIXES as $prefix) {
+            if (str_starts_with($option, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

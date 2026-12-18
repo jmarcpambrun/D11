@@ -253,6 +253,7 @@ class ComposerStaticInit269e1878f352e84f776ed0fd7c1777ce
             'Google\\ApiCore\\LongRunning\\' => 27,
             'Google\\ApiCore\\' => 15,
             'Gitlab\\' => 7,
+            'GitElephant\\' => 12,
             'GPBMetadata\\Google\\Type\\' => 24,
             'GPBMetadata\\Google\\Rpc\\' => 23,
             'GPBMetadata\\Google\\Protobuf\\' => 28,
@@ -880,6 +881,10 @@ class ComposerStaticInit269e1878f352e84f776ed0fd7c1777ce
         array (
             0 => __DIR__ . '/..' . '/m4tthumphrey/php-gitlab-api/src',
         ),
+        'GitElephant\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/cypresslab/gitelephant/src/GitElephant',
+        ),
         'GPBMetadata\\Google\\Type\\' =>
         array (
             0 => __DIR__ . '/..' . '/google/common-protos/metadata/Type',
@@ -1084,13 +1089,6 @@ class ComposerStaticInit269e1878f352e84f776ed0fd7c1777ce
     );
 
     public static $prefixesPsr0 = array (
-        'G' =>
-        array (
-            'GitElephant' =>
-            array (
-                0 => __DIR__ . '/..' . '/cypresslab/gitelephant/src',
-            ),
-        ),
         'C' =>
         array (
             'Console' =>

@@ -24,6 +24,11 @@ class IPv4 extends FormatterBase {
   public function viewElements(FieldItemListInterface $items, $langcode): array {
     $elements = [];
 
+    /**
+     * @var int $delta
+     * @var \Drupal\Core\Field\Plugin\Field\FieldType\IntegerItem $item
+     * @phpstan-ignore-next-line
+     */
     foreach ($items as $delta => $item) {
       $elements[$delta] = ['#markup' => long2ip($item->value)];
     }

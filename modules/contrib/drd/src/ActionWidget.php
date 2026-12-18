@@ -2,7 +2,6 @@
 
 namespace Drupal\drd;
 
-use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Messenger\MessengerTrait;
@@ -50,13 +49,6 @@ class ActionWidget implements ActionWidgetInterface {
   protected array $actions = [];
 
   /**
-   * The action storage.
-   *
-   * @var \Drupal\Core\Entity\EntityStorageInterface
-   */
-  protected EntityStorageInterface $actionStorage;
-
-  /**
    * List of entities for which actions should be executed.
    *
    * @var \Drupal\drd\Entity\BaseInterface[]
@@ -91,17 +83,19 @@ class ActionWidget implements ActionWidgetInterface {
   public function __construct(EntityTypeManagerInterface $entityTypeManager, QueueManager $queueManager) {
     $this->entityTypeManager = $entityTypeManager;
     $this->queueManager = $queueManager;
-    $this->actionStorage = $this->entityTypeManager->getStorage('action');
     $this->setMode('drd');
   }
 
   /**
    * {@inheritdoc}
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   public function setMode(string $mode): ActionWidgetInterface {
     $this->mode = $mode;
     /** @var \Drupal\system\ActionConfigEntityInterface[] $actions */
-    $actions = $this->actionStorage->loadMultiple();
+    $actions = $this->entityTypeManager->getStorage('action')->loadMultiple();
     $this->actions = array_filter($actions, static function (ActionConfigEntityInterface $action) use ($mode) {
       return $action->getType() === $mode && $action->getPlugin()->access(NULL);
     });

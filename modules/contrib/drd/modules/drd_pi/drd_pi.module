@@ -5,73 +5,17 @@
  * The module file for DRD Platform Integration.
  */
 
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\drd_pi\Hook\DrdPiHooks;
 use Drupal\Core\Entity\EntityTypeInterface;
-use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\drd\Entity\BaseInterface;
 
 /**
  * Implements hook_entity_base_field_info().
  */
+#[LegacyHook]
 function drd_pi_entity_base_field_info(EntityTypeInterface $entity_type): array {
-  $fields = [];
-
-  switch ($entity_type->id()) {
-    /* @noinspection PhpMissingBreakStatementInspection */
-    case 'drd_domain':
-      $fields['pi_id_domain'] = BaseFieldDefinition::create('string')
-        ->setLabel(t('Platform Domain ID'))
-        ->setDescription(t('The ID of the Domain entity on the integrated platform.'))
-        ->setSettings([
-          'max_length' => 255,
-          'text_processing' => 0,
-        ])
-        ->setDefaultValue('')
-        ->setReadOnly(TRUE);
-
-      /* @noinspection PhpMissingBreakStatementInspection */
-    case 'drd_core':
-      $fields['pi_id_core'] = BaseFieldDefinition::create('string')
-        ->setLabel(t('Platform Core ID'))
-        ->setDescription(t('The ID of the Core entity on the integrated platform.'))
-        ->setSettings([
-          'max_length' => 255,
-          'text_processing' => 0,
-        ])
-        ->setDefaultValue('')
-        ->setReadOnly(TRUE);
-
-    case 'drd_host':
-      $fields['pi_type'] = BaseFieldDefinition::create('string')
-        ->setLabel(t('Platform Type'))
-        ->setDescription(t('The type of the integrated platform.'))
-        ->setSettings([
-          'max_length' => 255,
-          'text_processing' => 0,
-        ])
-        ->setDefaultValue('')
-        ->setReadOnly(TRUE);
-      $fields['pi_account'] = BaseFieldDefinition::create('string')
-        ->setLabel(t('Platform Account'))
-        ->setDescription(t('The account on the integrated platform.'))
-        ->setSettings([
-          'max_length' => 255,
-          'text_processing' => 0,
-        ])
-        ->setDefaultValue('')
-        ->setReadOnly(TRUE);
-      $fields['pi_id_host'] = BaseFieldDefinition::create('string')
-        ->setLabel(t('Platform Host ID'))
-        ->setDescription(t('The ID of the Host entity on the integrated platform.'))
-        ->setSettings([
-          'max_length' => 255,
-          'text_processing' => 0,
-        ])
-        ->setDefaultValue('')
-        ->setReadOnly(TRUE);
-
-  }
-
-  return $fields;
+  return \Drupal::service(DrdPiHooks::class)->entityBaseFieldInfo($entity_type);
 }
 
 /**

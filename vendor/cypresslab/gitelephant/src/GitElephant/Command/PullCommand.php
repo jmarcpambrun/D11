@@ -48,7 +48,6 @@ class PullCommand extends BaseCommand
      * @param bool          $rebase
      *
      * @throws \RuntimeException
-     * @return string
      */
     public function pull($remote = null, $branch = null, $rebase = false): string
     {
@@ -58,6 +57,13 @@ class PullCommand extends BaseCommand
         if ($branch instanceof Branch) {
             $branch = $branch->getName();
         }
+
+        if ($remote === null && $branch !== null) {
+            throw new \InvalidArgumentException('Cannot specify a branch without a remote.');
+        }
+
+        $this->assertSafeRemoteUrl($remote);
+        $this->assertNotAnOption($branch);
         $this->clearAll();
         $this->addCommandName(self::GIT_PULL_COMMAND);
         if ($rebase) {

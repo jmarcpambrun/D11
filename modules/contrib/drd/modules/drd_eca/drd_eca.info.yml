@@ -1,13 +1,13 @@
 name: 'ECA for DRD'
 type: module
 description: 'DRD events, conditions and actions.'
-core_version_requirement: ^10 || ^11
+core_version_requirement: ^10 || ^11 || ^12
 package: 'ECA'
 dependencies:
   - drd:drd
   - eca:eca (^2)
 
-# Information added by Drupal.org packaging script on 2025-03-07
-version: '4.1.7'
+# Information added by Drupal.org packaging script on 2026-12-17
+version: '4.1.8'
 project: 'drd'
-datestamp: 1741339424
+datestamp: 1797509626

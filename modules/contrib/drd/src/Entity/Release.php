@@ -56,7 +56,7 @@ class Release extends ContentEntityBase implements ReleaseInterface {
    *
    * @var bool
    */
-  private bool $justCreated = FALSE;
+  protected bool $justCreated = FALSE;
 
   /**
    * {@inheritdoc}

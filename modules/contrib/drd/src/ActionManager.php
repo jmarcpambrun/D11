@@ -17,7 +17,6 @@ use Drupal\drd\Plugin\Action\BaseEntityInterface;
 use Drupal\drd\Plugin\Action\BaseEntityRemote;
 use Drupal\drd\Plugin\Action\BaseGlobalInterface;
 use Drupal\drd\Plugin\Action\BaseInterface;
-use Drupal\system\ActionConfigEntityInterface;
 use Drupal\taxonomy\Plugin\views\wizard\TaxonomyTerm;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -55,7 +54,7 @@ class ActionManager extends CoreActionManager implements ActionManagerInterface 
    */
   public function instance($id): bool|BaseInterface|BaseEntityRemote {
     try {
-      /** @var \Drupal\drd\Plugin\Action\BaseEntityRemote $action */
+      /** @var \Drupal\drd\Plugin\Action\BaseEntityRemote|null $action */
       $action = $this->createInstance($id);
     }
     catch (PluginException) {
@@ -101,11 +100,9 @@ class ActionManager extends CoreActionManager implements ActionManagerInterface 
       try {
         $actionStorage = $this->entityTypeManager->getStorage('action');
         foreach ($actionStorage->loadMultiple() as $action) {
-          if ($action instanceof ActionConfigEntityInterface) {
-            $plugin = $action->getPlugin();
-            if (($plugin instanceof BaseInterface) && $plugin->hasTerm($loadedTerm) && $plugin->access(NULL)) {
-              $actions[] = $plugin;
-            }
+          $plugin = $action->getPlugin();
+          if (($plugin instanceof BaseInterface) && $plugin->hasTerm($loadedTerm) && $plugin->access(NULL)) {
+            $actions[] = $plugin;
           }
         }
       }

@@ -51,7 +51,6 @@ class LsTreeCommand extends BaseCommand
      * @param string|Branch $ref The reference to build the tree from
      *
      * @throws \RuntimeException
-     * @return string
      */
     public function fullTree($ref = 'HEAD'): string
     {
@@ -59,6 +58,7 @@ class LsTreeCommand extends BaseCommand
         if ($ref instanceof TreeishInterface) {
             $what = $ref->getSha();
         }
+        $this->assertNotAnOption($what);
         $this->clearAll();
         $this->addCommandName(self::LS_TREE_COMMAND);
         // recurse
@@ -78,7 +78,6 @@ class LsTreeCommand extends BaseCommand
      * @param string|NodeObject $path path
      *
      * @throws \RuntimeException
-     * @return string
      */
     public function tree($ref = 'HEAD', $path = null): string
     {
@@ -93,6 +92,8 @@ class LsTreeCommand extends BaseCommand
             $what = $ref->getSha();
         }
         $subject = $what;
+
+        $this->assertNotAnOption($subject);
 
         $this->clearAll();
 
@@ -110,13 +111,11 @@ class LsTreeCommand extends BaseCommand
      * @param null|string $ref the reference to build the tree from
      *
      * @throws \RuntimeException
-     * @return string
      */
     public function listAll($ref = null): string
     {
-        if (is_null($ref)) {
-            $ref = 'HEAD';
-        }
+        $ref ??= 'HEAD';
+        $this->assertNotAnOption($ref);
         $this->clearAll();
         $this->addCommandName(self::LS_TREE_COMMAND);
         $this->addCommandSubject($ref);

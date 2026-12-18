@@ -2,6 +2,8 @@
 
 namespace Drupal\drd\Plugin\Action;
 
+use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\Core\Extension\Requirement\RequirementSeverity;
 use Drupal\drd\Entity\BaseInterface as RemoteEntityInterface;
 use Drupal\drd\Entity\DomainInterface;
 use Symfony\Component\Filesystem\Filesystem;
@@ -69,23 +71,23 @@ class Info extends BaseEntityRemote {
   private function analyzeMonitoring(array $values, array &$requirements): void {
     // Load the install file, that also loads install.inc from Drupal core.
     $this->moduleHandler->loadInclude('drd', 'install');
-    $severity = REQUIREMENT_OK;
+    $severity = DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.2.0', fn() => RequirementSeverity::OK->value, fn() => REQUIREMENT_OK);
     foreach ($values as $item) {
       switch ($item['status']) {
         case 'CRITICAL':
-          $severity = REQUIREMENT_ERROR;
+          $severity = DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.2.0', fn() => RequirementSeverity::Error->value, fn() => REQUIREMENT_ERROR);
           break;
 
         case 'WARNING':
-          $severity = max(REQUIREMENT_WARNING, $severity);
+          $severity = max(DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.2.0', fn() => RequirementSeverity::Warning->value, fn() => REQUIREMENT_WARNING), $severity);
           break;
 
       }
     }
 
     $description = match ($severity) {
-      REQUIREMENT_WARNING => $this->t('The monitoring recognized seomthing that you should pay attention for.'),
-      REQUIREMENT_ERROR => $this->t('The monitoring identified warnings for you.'),
+      DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.2.0', fn() => RequirementSeverity::Warning->value, fn() => REQUIREMENT_WARNING) => $this->t('The monitoring recognized seomthing that you should pay attention for.'),
+      DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.2.0', fn() => RequirementSeverity::Error->value, fn() => REQUIREMENT_ERROR) => $this->t('The monitoring identified warnings for you.'),
       default => $this->t('The monitoring does not report any issues.'),
     };
 

@@ -52,7 +52,6 @@ class LogRangeCommand extends BaseCommand
      * @param boolean|false                                $firstParent skip commits brought in to branch by a merge
      *
      * @throws \RuntimeException
-     * @return string
      */
     public function showLog(
         $refStart,
@@ -90,6 +89,9 @@ class LogRangeCommand extends BaseCommand
         if ($refEnd instanceof TreeishInterface) {
             $refEnd = $refEnd->getSha();
         }
+
+        $this->assertNotAnOption($refStart);
+        $this->assertNotAnOption($refEnd);
 
         if (null !== $path && !empty($path)) {
             $this->addPath($path);

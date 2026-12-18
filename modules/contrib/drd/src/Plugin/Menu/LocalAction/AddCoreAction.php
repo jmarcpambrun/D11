@@ -18,7 +18,8 @@ class AddCoreAction extends LocalActionDefault {
     $parameters = parent::getRouteParameters($route_match);
     // @phpstan-ignore-next-line
     $request = \Drupal::request();
-    if (($host = $request->get('drd_host')) && $host instanceof Host) {
+    $host = $request->request->all()['drd_host'] ?? NULL;
+    if ($host instanceof Host) {
       // Attach query param to pre-fill the host widget.
       $parameters['drd_host'] = $host->id();
     }

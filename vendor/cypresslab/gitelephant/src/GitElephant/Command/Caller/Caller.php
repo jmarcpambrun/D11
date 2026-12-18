@@ -46,10 +46,8 @@ class Caller extends AbstractCaller
      */
     public function __construct($gitPath, $repositoryPath)
     {
-        if (is_null($gitPath)) {
-            // unix only!
-            $gitPath = exec('which git');
-        }
+        // unix only!
+        $gitPath ??= exec('which git');
         $this->setBinaryPath($gitPath);
         if (!is_dir($repositoryPath)) {
             throw new InvalidRepositoryPathException($repositoryPath);
@@ -79,7 +77,7 @@ class Caller extends AbstractCaller
         array $acceptedExitCodes = [0]
     ): CallerInterface {
         if ($git) {
-            $cmd = $this->getBinaryPath() . ' ' . $cmd;
+            $cmd = escapeshellarg($this->getBinaryPath()) . ' ' . $cmd;
         }
 
         if (stripos(PHP_OS, 'WIN') !== 0) {
@@ -91,26 +89,21 @@ class Caller extends AbstractCaller
             $cwd = $this->repositoryPath;
         }
 
-        if (method_exists(Process::class, 'fromShellCommandline')) {
-            $process = Process::fromShellCommandline($cmd, $cwd);
-        } else {
-            // compatibility fix required for symfony/process versions prior to v4.2.
-            $process = new Process($cmd, $cwd);
-        }
+        $process = Process::fromShellCommandline($cmd, $cwd);
 
         $process->setTimeout(15000);
         $process->run();
-        if (!in_array($process->getExitCode(), $acceptedExitCodes)) {
+        if (!in_array($process->getExitCode(), $acceptedExitCodes, true)) {
             $text = 'Exit code: ' . $process->getExitCode();
-            $text .= ' while executing: "' . $cmd;
-            $text .= '" with reason: ' . $process->getErrorOutput();
-            $text .= "\n" . $process->getOutput();
+            $text .= ' while executing: "' . $this->redactSensitiveData($cmd);
+            $text .= '" with reason: ' . $this->redactSensitiveData($process->getErrorOutput());
+            $text .= "\n" . $this->redactSensitiveData($process->getOutput());
             throw new \RuntimeException($text);
         }
 
         $this->rawOutput = $process->getOutput();
         // rtrim values
-        $values = array_map('rtrim', explode(PHP_EOL, $process->getOutput()));
+        $values = array_map(rtrim(...), explode(PHP_EOL, $process->getOutput()));
         $this->outputLines = $values;
 
         return $this;
@@ -118,8 +111,6 @@ class Caller extends AbstractCaller
 
     /**
      * returns the output of the last executed command
-     *
-     * @return string
      */
     public function getOutput(): string
     {
@@ -130,8 +121,6 @@ class Caller extends AbstractCaller
      * returns the output of the last executed command as an array of lines
      *
      * @param bool $stripBlankLines remove the blank lines
-     *
-     * @return array
      */
     public function getOutputLines(bool $stripBlankLines = false): array
     {
@@ -151,11 +140,27 @@ class Caller extends AbstractCaller
 
     /**
      * Get RawOutput
-     *
-     * @return string
      */
     public function getRawOutput(): string
     {
         return $this->rawOutput;
+    }
+
+    /**
+     * Redact embedded URL credentials and authorization headers from error output.
+     */
+    private function redactSensitiveData(string $text): string
+    {
+        $redacted = preg_replace('#([a-zA-Z][a-zA-Z0-9+.-]*://)[^/\s@\'"]+@#', '$1***@', $text);
+        if (is_string($redacted)) {
+            $text = $redacted;
+        }
+
+        $redacted = preg_replace('/(Authorization:\s*)\S+(?:\s+\S+)?/i', '$1***', $text);
+        if (is_string($redacted)) {
+            $text = $redacted;
+        }
+
+        return $text;
     }
 }

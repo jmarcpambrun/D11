@@ -56,7 +56,7 @@ class Mcrypt extends BaseMethod {
    * {@inheritdoc}
    */
   public function getLabel(): string {
-    return 'MCrypt';
+    return 'Mcrypt';
   }
 
   /**

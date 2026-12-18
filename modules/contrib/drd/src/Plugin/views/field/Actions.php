@@ -55,9 +55,7 @@ final class Actions extends BulkForm {
     $form['#attached']['library'][] = 'core/drupal.tableselect';
     $use_revision = FALSE;
     $query = $this->view->getQuery();
-    if ($query !== NULL) {
-      $use_revision = array_key_exists('revision', $query->getEntityTableInfo());
-    }
+    $use_revision = array_key_exists('revision', $query->getEntityTableInfo());
 
     // Only add the bulk form options and buttons if there are results.
     if (!empty($this->view->result)) {

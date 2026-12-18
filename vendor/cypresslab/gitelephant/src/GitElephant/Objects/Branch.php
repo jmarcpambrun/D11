@@ -77,7 +77,6 @@ class Branch extends NodeObject implements TreeishInterface
      * @throws \Symfony\Component\Process\Exception\LogicException
      * @throws \Symfony\Component\Process\Exception\InvalidArgumentException
      * @throws \Symfony\Component\Process\Exception\RuntimeException
-     * @return \GitElephant\Objects\Branch
      */
     public static function create(
         Repository $repository,
@@ -101,12 +100,11 @@ class Branch extends NodeObject implements TreeishInterface
      * @param string                  $outputLine output line
      *
      * @throws \InvalidArgumentException
-     * @return Branch
      */
     public static function createFromOutputLine(Repository $repository, string $outputLine): \GitElephant\Objects\Branch
     {
         $matches = static::getMatches($outputLine);
-        $branch = new self($repository, $matches[1]);
+        $branch = new self($repository, $matches[1], false);
         $branch->parseOutputLine($outputLine);
 
         return $branch;
@@ -119,7 +117,6 @@ class Branch extends NodeObject implements TreeishInterface
      *
      * @throws \RuntimeException
      * @throws \Symfony\Component\Process\Exception\RuntimeException
-     * @return Branch
      */
     public static function checkout(Repository $repository, $name, $create = false): \GitElephant\Objects\Branch
     {
@@ -133,20 +130,25 @@ class Branch extends NodeObject implements TreeishInterface
     /**
      * Class constructor
      *
-     * @param \GitElephant\Repository $repository repository instance
-     * @param string                  $name       branch name
+     * @param \GitElephant\Repository $repository        repository instance
+     * @param string                  $name              branch name
+     * @param bool                    $createFromCommand whether to populate branch properties from git command
      *
      * @throws \RuntimeException
      * @throws \InvalidArgumentException
      * @throws \GitElephant\Exception\InvalidBranchNameException
      * @throws \Symfony\Component\Process\Exception\RuntimeException
      */
-    public function __construct(Repository $repository, string $name)
+    public function __construct(Repository $repository, string $name, bool $createFromCommand = true)
     {
         $this->repository = $repository;
         $this->name = trim($name);
-        $this->fullRef = 'refs/heads/' . $name;
-        $this->createFromCommand();
+        $this->fullRef = str_starts_with($this->name, 'remotes/')
+            ? 'refs/' . $this->name
+            : 'refs/heads/' . $this->name;
+        if ($createFromCommand) {
+            $this->createFromCommand();
+        }
     }
 
     /**
@@ -199,25 +201,24 @@ class Branch extends NodeObject implements TreeishInterface
      * @param string $branchString branch line output
      *
      * @throws \InvalidArgumentException
-     * @return array
      */
     public static function getMatches(string $branchString): array
     {
         $branchString = trim($branchString);
         $regexList = [
-            '/^\*?\ *?(\S+)\ +(\S{40})\ +(.+)$/',
-            '/^\*?\ *?\(.*(detached).*\)\ +(\S{40})\ +(.+)$/',
+            '/^\*?\s*(\S+)\s+([0-9a-f]{40})\s+(.+)$/',
+            '/^\*?\s*\([^)]*(detached)[^)]*\)\s+([0-9a-f]{40})\s+(.+)$/',
         ];
 
-        while (empty($matches) and $regex = array_pop($regexList)) {
+        while (empty($matches) && $regex = array_pop($regexList)) {
             preg_match($regex, trim($branchString), $matches);
         }
 
-        if (empty($matches)) {
+        if ($matches === []) {
             throw new \InvalidArgumentException(sprintf('the branch string is not valid: %s', $branchString));
         }
 
-        return array_map('trim', $matches);
+        return array_map(trim(...), $matches);
     }
 
     /**
@@ -242,8 +243,6 @@ class Branch extends NodeObject implements TreeishInterface
 
     /**
      * name setter
-     *
-     * @return string
      */
     public function getName(): string
     {
@@ -262,8 +261,6 @@ class Branch extends NodeObject implements TreeishInterface
 
     /**
      * sha getter
-     *
-     * @return string
      */
     public function getSha(): string
     {
@@ -282,8 +279,6 @@ class Branch extends NodeObject implements TreeishInterface
 
     /**
      * current getter
-     *
-     * @return bool
      */
     public function getCurrent(): bool
     {
@@ -302,8 +297,6 @@ class Branch extends NodeObject implements TreeishInterface
 
     /**
      * comment getter
-     *
-     * @return string
      */
     public function getComment(): string
     {
@@ -322,8 +315,6 @@ class Branch extends NodeObject implements TreeishInterface
 
     /**
      * fullRef getter
-     *
-     * @return string
      */
     public function getFullRef(): string
     {

@@ -2,6 +2,8 @@
 
 namespace Drupal\drd\Entity;
 
+use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\Core\Extension\Requirement\RequirementSeverity;
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Cache\UseCacheBackendTrait;
@@ -86,7 +88,7 @@ class Domain extends ContentEntityBase implements DomainInterface {
    *
    * @var array
    */
-  private array $databases = [];
+  protected array $databases = [];
 
   /**
    * {@inheritdoc}
@@ -1123,7 +1125,11 @@ class Domain extends ContentEntityBase implements DomainInterface {
         }
       }
     }
-    elseif (is_string($text)) {
+    elseif ($text instanceof TranslatableMarkup) {
+      // We extract the text so that we can adjust the links.
+      $result = $this->sanitizeRemoteText($text->render());
+    }
+    else {
       $text = str_replace([
         'href="/',
         'destination=',
@@ -1137,16 +1143,6 @@ class Domain extends ContentEntityBase implements DomainInterface {
       else {
         $result = $text;
       }
-    }
-    elseif ($text instanceof TranslatableMarkup) {
-      // We extract the text so that we can adjust the links.
-      $result = $this->sanitizeRemoteText($text->render());
-    }
-    elseif (is_scalar($text)) {
-      $result = (string) $text;
-    }
-    else {
-      $result = 'unknown';
     }
 
     return $result;
@@ -1241,13 +1237,13 @@ class Domain extends ContentEntityBase implements DomainInterface {
       if ($requirement->isIgnored()) {
         continue;
       }
-      $severity = $value['severity'] ?? REQUIREMENT_INFO;
+      $severity = $value['severity'] ?? DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.2.0', fn() => RequirementSeverity::Info->value, fn() => REQUIREMENT_INFO);
       switch ($severity) {
-        case REQUIREMENT_ERROR:
+        case DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.2.0', fn() => RequirementSeverity::Error->value, fn() => REQUIREMENT_ERROR):
           $errors[] = $requirement;
           break;
 
-        case REQUIREMENT_WARNING:
+        case DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.2.0', fn() => RequirementSeverity::Warning->value, fn() => REQUIREMENT_WARNING):
           $warnings[] = $requirement;
           break;
 

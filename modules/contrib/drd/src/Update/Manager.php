@@ -5,7 +5,8 @@ namespace Drupal\drd\Update;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
-use Drupal\drd\Annotation\Update;
+use Drupal\drd\Annotation\Update as UpdateAnnotation;
+use Drupal\drd\Attribute\Update;
 
 /**
  * Manages discovery and instantiation of DRD Update plugins.
@@ -31,7 +32,7 @@ abstract class Manager extends DefaultPluginManager implements ManagerInterface 
    *   The module handler to invoke the alter hook with.
    */
   public function __construct(\Traversable $namespaces, CacheBackendInterface $cache_backend, ModuleHandlerInterface $module_handler) {
-    parent::__construct($this->getSubDir(), $namespaces, $module_handler, $this->getPluginInterface(), Update::class);
+    parent::__construct($this->getSubDir(), $namespaces, $module_handler, $this->getPluginInterface(), Update::class, UpdateAnnotation::class);
 
     $this->alterInfo('drd_update');
     $this->setCacheBackend($cache_backend, 'drd_update_plugins_' . $this->getType());

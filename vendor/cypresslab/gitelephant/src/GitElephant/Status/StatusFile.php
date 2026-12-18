@@ -38,24 +38,14 @@ class StatusFile
     public const UPDATED_BUT_UNMERGED = 'U';
 
     /**
-     * @var string
+     * @var string|null
      */
     private $x;
 
     /**
-     * @var string
+     * @var string|null
      */
     private $y;
-
-    /**
-     * @var string
-     */
-    private $name;
-
-    /**
-     * @var string
-     */
-    private $renamed;
 
     /**
      * @var string
@@ -73,12 +63,10 @@ class StatusFile
      * @param string $name    file name
      * @param string $renamed new file name (if renamed)
      */
-    private function __construct(string $x, string $y, string $name, ?string $renamed = null)
+    private function __construct(string $x, string $y, private readonly string $name, private readonly ?string $renamed = null)
     {
         $this->x = ' ' === $x ? null : $x;
         $this->y = ' ' === $y ? null : $y;
-        $this->name = $name;
-        $this->renamed = $renamed;
     }
 
     /**
@@ -86,8 +74,6 @@ class StatusFile
      * @param string $y       Y section of the status --porcelain output
      * @param string $name    file name
      * @param string $renamed new file name (if renamed)
-     *
-     * @return StatusFile
      */
     public static function create(
         string $x,
@@ -99,7 +85,7 @@ class StatusFile
     }
 
     /**
-     * @return bool
+     * Check if the file is renamed
      */
     public function isRenamed(): bool
     {
@@ -107,9 +93,28 @@ class StatusFile
     }
 
     /**
+     * Check if the file represents a merge conflict or unmerged state
+     */
+    public function isConflict(): bool
+    {
+        $x = $this->x ?? ' ';
+        $y = $this->y ?? ' ';
+
+        return (bool) preg_match('/^(DD|AU|UD|UA|DU|AA|UU)$/', $x . $y)
+            || $x === self::UPDATED_BUT_UNMERGED
+            || $y === self::UPDATED_BUT_UNMERGED;
+    }
+
+    /**
+     * Alias for isConflict()
+     */
+    public function isUnmerged(): bool
+    {
+        return $this->isConflict();
+    }
+
+    /**
      * Get the file name
-     *
-     * @return string
      */
     public function getName(): string
     {
@@ -118,8 +123,6 @@ class StatusFile
 
     /**
      * Get the renamed
-     *
-     * @return string|null
      */
     public function getRenamed(): ?string
     {
@@ -138,8 +141,6 @@ class StatusFile
 
     /**
      * Get the status of the working tree
-     *
-     * @return string|null
      */
     public function getWorkingTreeStatus(): ?string
     {
@@ -148,8 +149,6 @@ class StatusFile
 
     /**
      * description of the status
-     *
-     * @return void
      */
     public function calculateDescription(): void
     {
@@ -202,7 +201,6 @@ class StatusFile
      *
      * @see #calulcateDescription()
      * @see #setDescription($description)
-     * @return string
      */
     public function getDescription(): string
     {

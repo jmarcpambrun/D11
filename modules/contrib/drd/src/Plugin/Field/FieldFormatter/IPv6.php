@@ -24,8 +24,13 @@ class IPv6 extends FormatterBase {
   public function viewElements(FieldItemListInterface $items, $langcode): array {
     $elements = [];
 
+    /**
+     * @var int $delta
+     * @var \Drupal\Core\Field\Plugin\Field\FieldType\IntegerItem $item
+     * @phpstan-ignore-next-line
+     */
     foreach ($items as $delta => $item) {
-      $elements[$delta] = ['#markup' => $this->long2ip6($item->value)];
+      $elements[$delta] = ['#markup' => $this->long2ip6((string) $item->value)];
     }
 
     return $elements;

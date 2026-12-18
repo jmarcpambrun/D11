@@ -134,3 +134,7 @@ services:
     arguments:
       - '@config.factory'
       - '@logger.factory'
+
+  Drupal\drd\Hook\DrdHooks:
+    class: Drupal\drd\Hook\DrdHooks
+    autowire: true

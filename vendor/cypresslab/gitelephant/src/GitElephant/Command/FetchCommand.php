@@ -46,10 +46,8 @@ class FetchCommand extends BaseCommand
     /**
      * @param Remote|string $remote
      * @param Branch|string $branch
-     * @param array         $options
      *
      * @throws \RuntimeException
-     * @return string
      */
     public function fetch($remote = null, $branch = null, array $options = []): string
     {
@@ -59,6 +57,13 @@ class FetchCommand extends BaseCommand
         if ($branch instanceof Branch) {
             $branch = $branch->getName();
         }
+
+        if ($remote === null && $branch !== null) {
+            throw new \InvalidArgumentException('Cannot specify a branch without a remote.');
+        }
+
+        $this->assertSafeRemoteUrl($remote);
+        $this->assertNotAnOption($branch);
 
         $normalizedOptions = $this->normalizeOptions($options, $this->fetchCmdSwitchOptions());
 

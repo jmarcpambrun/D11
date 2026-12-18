@@ -73,12 +73,12 @@ class ActionPlugin extends BaseGenerator {
     if (!isset($twigfile)) {
       $twigfile = $filename . '.twig';
     }
-    $callback = $append ? 'addServicesFile' : 'addFile';
-    $assets->{$callback}(
-      trim($path . '/' . $filename, '/'),
-      trim($path . '/' . $twigfile, '/'),
-      $vars
-    );
+    if ($append) {
+      $assets->addServicesFile(trim($path . '/' . $filename, '/'));
+    }
+    else {
+      $assets->addFile(trim($path . '/' . $filename, '/'), trim($path . '/' . $twigfile, '/'));
+    }
   }
 
   /**

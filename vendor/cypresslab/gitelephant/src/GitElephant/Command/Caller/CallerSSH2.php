@@ -29,20 +29,14 @@ namespace GitElephant\Command\Caller;
 class CallerSSH2 extends AbstractCaller
 {
     /**
-     * @var resource
-     */
-    private $resource;
-
-    /**
      * @param resource $resource
      * @param string   $gitPath path of the git executable on the remote host
      *
      * @internal param string $host remote host
      * @internal param int $port remote port
      */
-    public function __construct($resource, $gitPath = '/usr/bin/git')
+    public function __construct(private $resource, $gitPath = '/usr/bin/git')
     {
-        $this->resource = $resource;
         $this->binaryPath = $gitPath;
     }
 
@@ -52,8 +46,6 @@ class CallerSSH2 extends AbstractCaller
      * @param string      $cmd the command
      * @param bool        $git prepend git to the command
      * @param null|string $cwd directory where the command should be executed
-     *
-     * @return CallerInterface
      */
     public function execute(
         $cmd,
@@ -61,18 +53,41 @@ class CallerSSH2 extends AbstractCaller
         $cwd = null
     ): \GitElephant\Command\Caller\CallerInterface {
         if ($git) {
-            $cmd = $this->getBinaryPath() . ' ' . $cmd;
+            $gitCmd = $this->escapePosixArg($this->getBinaryPath());
+            if ($cwd !== null && $cwd !== '') {
+                $gitCmd .= ' -C ' . $this->escapePosixArg($cwd);
+            }
+            $cmd = 'LC_ALL=C ' . $gitCmd . ' ' . $cmd;
+        } else {
+            if ($cwd !== null && $cwd !== '') {
+                $cmd = 'cd ' . $this->escapePosixArg($cwd) . ' && LC_ALL=C ' . $cmd;
+            } else {
+                $cmd = 'LC_ALL=C ' . $cmd;
+            }
         }
+
         $stream = ssh2_exec($this->resource, $cmd);
+        if ($stream === false) {
+            throw new \RuntimeException('Failed to execute remote SSH2 command.');
+        }
+
         stream_set_blocking($stream, true);
         $data = stream_get_contents($stream);
         fclose($stream);
-        
+
         $this->rawOutput = $data === false ? '' : $data;
         // rtrim values
-        $values = array_map('rtrim', explode(PHP_EOL, $this->rawOutput));
+        $values = array_map(rtrim(...), explode(PHP_EOL, $this->rawOutput));
         $this->outputLines = $values;
 
         return $this;
+    }
+
+    /**
+     * Escape a single argument using POSIX single-quoting, independent of local OS/locale.
+     */
+    private function escapePosixArg(string $arg): string
+    {
+        return "'" . str_replace("'", "'\\''", $arg) . "'";
     }
 }

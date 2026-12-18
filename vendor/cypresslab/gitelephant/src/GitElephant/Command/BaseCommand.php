@@ -36,7 +36,7 @@ class BaseCommand
      *
      * @var string|null
      */
-    private $commandName = null;
+    private $commandName;
 
     /**
      * config options
@@ -78,21 +78,21 @@ class BaseCommand
      *
      * @var array|string|SubCommandCommand|null
      */
-    private $commandSubject = null;
+    private $commandSubject;
 
     /**
      * the command second subject (i.e. for branch)
      *
      * @var array|string|SubCommandCommand|null
      */
-    private $commandSubject2 = null;
+    private $commandSubject2;
 
     /**
      * the path
      *
      * @var string|null
      */
-    private $path = null;
+    private $path;
 
     /**
      * @var string|null
@@ -119,10 +119,8 @@ class BaseCommand
             $this->addGlobalOptions($repo->getGlobalOptions());
 
             $arguments = $repo->getGlobalCommandArguments();
-            if (!empty($arguments)) {
-                foreach ($arguments as $argument) {
-                    $this->addGlobalCommandArgument($argument);
-                }
+            foreach ($arguments as $argument) {
+                $this->addGlobalCommandArgument($argument);
             }
             $this->repo = $repo;
         }
@@ -160,13 +158,17 @@ class BaseCommand
      */
     protected function addCommandName(string $commandName): void
     {
+        if (preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\s+[a-z0-9]+(?:-[a-z0-9]+)*)*$/', $commandName) !== 1) {
+            throw new \InvalidArgumentException(
+                sprintf('Invalid git command name "%s".', $commandName)
+            );
+        }
+
         $this->commandName = $commandName;
     }
 
     /**
      * Get command name
-     *
-     * @return string
      */
     protected function getCommandName(): string
     {
@@ -215,8 +217,6 @@ class BaseCommand
 
     /**
      * Get Configs
-     *
-     * @return array
      */
     public function getConfigs(): array
     {
@@ -240,19 +240,17 @@ class BaseCommand
      */
     protected function addGlobalCommandArgument($commandArgument): void
     {
-        if (!empty($commandArgument)) {
+        if ($commandArgument !== null && $commandArgument !== '') {
             $this->globalCommandArguments[] = $commandArgument;
         }
     }
 
     /**
      * Get all added command arguments
-     *
-     * @return array
      */
     protected function getCommandArguments(): array
     {
-        return $this->commandArguments !== [] ? $this->commandArguments : [];
+        return $this->commandArguments;
     }
 
     /**
@@ -286,6 +284,84 @@ class BaseCommand
     }
 
     /**
+     * Assert that a positional argument does not start with "-", preventing git
+     * from interpreting it as a command-line option (CWE-88), and does not contain
+     * control characters or invalid UTF-8 sequences that escapeshellarg() could strip.
+     *
+     * @param mixed $value
+     *
+     * @throws \InvalidArgumentException
+     */
+    protected function assertNotAnOption($value): void
+    {
+        if (is_array($value)) {
+            foreach ($value as $item) {
+                $this->assertNotAnOption($item);
+            }
+
+            return;
+        }
+
+        if ($value instanceof \Stringable || is_int($value) || is_float($value)) {
+            $value = (string) $value;
+        }
+
+        if (!is_string($value)) {
+            return;
+        }
+
+        if (str_contains($value, "\0") || str_contains($value, "\r") || str_contains($value, "\n")) {
+            throw new \InvalidArgumentException(
+                'Invalid argument: value cannot contain null bytes or newline characters.'
+            );
+        }
+
+        if (preg_match('//u', $value) !== 1) {
+            throw new \InvalidArgumentException(
+                'Invalid argument: value must be valid UTF-8.'
+            );
+        }
+
+        if (str_starts_with($value, '-')) {
+            throw new \InvalidArgumentException(
+                sprintf('Invalid argument "%s": value cannot start with "-".', $value)
+            );
+        }
+
+        // Guard against escapeshellarg() stripping leading non-ASCII bytes under C/POSIX locales.
+        $escaped = escapeshellarg($value);
+        $unquoted = strlen($escaped) >= 2 ? substr($escaped, 1, -1) : $escaped;
+        if (str_starts_with($unquoted, '-')) {
+            throw new \InvalidArgumentException(
+                sprintf('Invalid argument "%s": escaped value cannot start with "-".', $value)
+            );
+        }
+    }
+
+    /**
+     * Assert that a remote name or repository URL is not an option and does not
+     * use a dangerous git remote-helper transport protocol such as "ext::" or "fd::".
+     *
+     * @param mixed $url
+     *
+     * @throws \InvalidArgumentException
+     */
+    protected function assertSafeRemoteUrl($url): void
+    {
+        $this->assertNotAnOption($url);
+
+        if ($url instanceof \Stringable) {
+            $url = (string) $url;
+        }
+
+        if (is_string($url) && preg_match('/^[a-zA-Z0-9+.-]+::/', $url) === 1) {
+            throw new \InvalidArgumentException(
+                sprintf('Invalid remote URL "%s": remote-helper transport protocols are not allowed.', $url)
+            );
+        }
+    }
+
+    /**
      * Normalize any valid option to its long name
      * an provide a structure that can be more intelligently
      * handled by other routines
@@ -304,15 +380,25 @@ class BaseCommand
         $normalizedOptions = [];
 
         foreach ($options as $option) {
+            if (!is_string($option)) {
+                continue;
+            }
+
             if (array_key_exists($option, $switchOptions)) {
                 $normalizedOptions[$switchOptions[$option]] = $switchOptions[$option];
-            } else {
-                $parts = preg_split('/([\s=])+/', $option, 2, PREG_SPLIT_DELIM_CAPTURE);
-                if (!empty($parts) && is_array($parts)) {
-                    $optionName = $parts[0];
-                    if (in_array($optionName, $valueOptions)) {
-                        $value = $parts[1] === '=' ? $option : [$parts[0], $parts[2]];
-                        $normalizedOptions[$optionName] = $value;
+            } elseif (in_array($option, $valueOptions, true)) {
+                throw new \InvalidArgumentException(
+                    sprintf('Option "%s" requires a value.', $option)
+                );
+            } elseif (preg_match('/^(--?[a-zA-Z0-9-]+)(?:=(.+)|\s+(.+))$/s', $option, $matches) === 1) {
+                $optionName = $matches[1];
+                if (in_array($optionName, $valueOptions, true)) {
+                    if ($matches[2] !== '') {
+                        $normalizedOptions[$optionName] = $option;
+                    } else {
+                        $optValue = $matches[3];
+                        $this->assertNotAnOption($optValue);
+                        $normalizedOptions[$optionName] = [$optionName, $optValue];
                     }
                 }
             }
@@ -324,7 +410,6 @@ class BaseCommand
     /**
      * Get the current command
      *
-     * @return string
      * @throws \RuntimeException
      */
     public function getCommand(): string
@@ -333,17 +418,16 @@ class BaseCommand
             throw new \RuntimeException("You should pass a commandName to execute a command");
         }
 
-        $command = '';
-        $command .= $this->getCLIConfigs();
-        $command .= $this->getCLIGlobalOptions();
-        $command .= $this->getCLICommandName();
-        $command .= $this->getCLICommandArguments();
-        $command .= $this->getCLISubjects();
-        $command .= $this->getCLIPath();
+        $parts = [
+            trim($this->getCLIConfigs()),
+            trim($this->getCLIGlobalOptions()),
+            trim($this->getCLICommandName()),
+            trim($this->getCLICommandArguments()),
+            trim($this->getCLISubjects()),
+            trim($this->getCLIPath()),
+        ];
 
-        $command = preg_replace('/\\s{2,}/', ' ', $command);
-
-        return trim($command);
+        return implode(' ', array_filter($parts, static fn (string $part): bool => $part !== ''));
     }
 
     /**
@@ -356,7 +440,7 @@ class BaseCommand
         $command = '';
         $combinedArguments = array_merge($this->globalCommandArguments, $this->commandArguments);
         if (count($combinedArguments) > 0) {
-            $command .= ' ' . implode(' ', array_map('escapeshellarg', $combinedArguments));
+            $command .= ' ' . implode(' ', array_map(escapeshellarg(...), $combinedArguments));
         }
 
         return $command;
@@ -381,15 +465,13 @@ class BaseCommand
     {
         $command = '';
         $combinedConfigs = array_merge($this->globalConfigs, $this->configs);
-        if (count($combinedConfigs) > 0) {
-            foreach ($combinedConfigs as $config => $value) {
-                $command .= sprintf(
-                    ' %s %s=%s',
-                    escapeshellarg('-c'),
-                    escapeshellarg($config),
-                    escapeshellarg($value)
-                );
-            }
+        foreach ($combinedConfigs as $config => $value) {
+            $command .= sprintf(
+                ' %s %s=%s',
+                escapeshellarg('-c'),
+                escapeshellarg($config),
+                escapeshellarg($value)
+            );
         }
 
         return $command;
@@ -403,10 +485,8 @@ class BaseCommand
     private function getCLIGlobalOptions(): string
     {
         $command = '';
-        if (count($this->globalOptions) > 0) {
-            foreach ($this->globalOptions as $name => $value) {
-                $command .= sprintf(' %s=%s', escapeshellarg($name), escapeshellarg($value));
-            }
+        foreach ($this->globalOptions as $name => $value) {
+            $command .= sprintf(' %s=%s', escapeshellarg($name), escapeshellarg($value));
         }
 
         return $command;
@@ -441,7 +521,7 @@ class BaseCommand
             if ($this->commandSubject instanceof SubCommandCommand) {
                 $command .= $this->commandSubject->getCommand();
             } elseif (is_array($this->commandSubject)) {
-                $command .= implode(' ', array_map('escapeshellarg', $this->commandSubject));
+                $command .= implode(' ', array_map(escapeshellarg(...), $this->commandSubject));
             } else {
                 $command .= escapeshellarg($this->commandSubject);
             }
@@ -451,7 +531,7 @@ class BaseCommand
             if ($this->commandSubject2 instanceof SubCommandCommand) {
                 $command .= $this->commandSubject2->getCommand();
             } elseif (is_array($this->commandSubject2)) {
-                $command .= implode(' ', array_map('escapeshellarg', $this->commandSubject2));
+                $command .= implode(' ', array_map(escapeshellarg(...), $this->commandSubject2));
             } else {
                 $command .= escapeshellarg($this->commandSubject2);
             }
@@ -462,14 +542,10 @@ class BaseCommand
 
     /**
      * Get the version of the git binary
-     *
-     * @return string|null
      */
     public function getBinaryVersion(): ?string
     {
-        if (is_null($this->binaryVersion)) {
-            $this->binaryVersion = $this->repo->getCaller()->getBinaryVersion();
-        }
+        $this->binaryVersion ??= $this->repo->getCaller()->getBinaryVersion();
 
         return $this->binaryVersion;
     }

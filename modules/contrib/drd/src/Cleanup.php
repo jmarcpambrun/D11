@@ -164,21 +164,20 @@ class Cleanup {
     foreach (['release', 'major', 'project'] as $item) {
       $entity_type_id = 'drd_' . $item;
       try {
-        if ($entity_type = $this->entityTypeManager->getDefinition($entity_type_id)) {
-          $storage = $this->entityTypeManager->getStorage($entity_type_id);
+        $entity_type = $this->entityTypeManager->getDefinition($entity_type_id);
+        $storage = $this->entityTypeManager->getStorage($entity_type_id);
 
-          while ($entity_ids = $storage->getQuery()
-            ->sort($entity_type->getKey('id'))
-            ->range(0, 10)
-            ->accessCheck(FALSE)
-            ->execute()) {
-            /** @var int[] $entity_ids */
-            array_walk($entity_ids, static function (&$item) {
-              $item = (int) $item;
-            });
-            if ($entities = $storage->loadMultiple($entity_ids)) {
-              $storage->delete($entities);
-            }
+        while ($entity_ids = $storage->getQuery()
+          ->sort($entity_type->getKey('id'))
+          ->range(0, 10)
+          ->accessCheck(FALSE)
+          ->execute()) {
+          /** @var int[] $entity_ids */
+          array_walk($entity_ids, static function (&$item) {
+            $item = (int) $item;
+          });
+          if ($entities = $storage->loadMultiple($entity_ids)) {
+            $storage->delete($entities);
           }
         }
       }

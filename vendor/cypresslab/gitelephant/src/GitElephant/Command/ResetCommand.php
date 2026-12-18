@@ -22,6 +22,19 @@ class ResetCommand extends BaseCommand
     public const OPTION_SOFT = '--soft';
 
     /**
+     * @var string[]
+     */
+    private const ALLOWED_OPTIONS = [
+        self::OPTION_HARD,
+        self::OPTION_MERGE,
+        self::OPTION_SOFT,
+        '--mixed',
+        '--keep',
+        '-q',
+        '--quiet',
+    ];
+
+    /**
      * constructor
      *
      * @param \GitElephant\Repository $repo The repository object this command
@@ -34,10 +47,8 @@ class ResetCommand extends BaseCommand
 
     /**
      * @param TreeishInterface|Commit|string $arg
-     * @param array $options
      *
      * @throws \RuntimeException
-     * @return string
      */
     public function reset($arg = null, array $options = []): string
     {
@@ -45,10 +56,16 @@ class ResetCommand extends BaseCommand
         $this->addCommandName(self::GIT_RESET_COMMAND);
         // if there are options add them.
         foreach ($options as $option) {
+            if (!is_string($option) || !in_array($option, self::ALLOWED_OPTIONS, true)) {
+                throw new \InvalidArgumentException(
+                    sprintf('Invalid reset option "%s": option is not allowed.', is_scalar($option) ? (string) $option : gettype($option))
+                );
+            }
             $this->addCommandArgument($option);
         }
 
-        if ($arg != null) {
+        if ($arg !== null) {
+            $this->assertNotAnOption($arg);
             $this->addCommandSubject2($arg);
         }
 
@@ -57,10 +74,9 @@ class ResetCommand extends BaseCommand
 
     /**
      * @param Repository $repository
-     * @return ResetCommand
      */
-    public static function getInstance(?Repository $repository = null): \GitElephant\Command\ResetCommand
+    public static function getInstance(?Repository $repository = null): static
     {
-        return new self($repository);
+        return new static($repository);
     }
 }

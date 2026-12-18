@@ -9,7 +9,7 @@ use GuzzleHttp\Cookie\SetCookie;
 use Psr\Http\Message\ResponseInterface;
 
 /**
- * Provides services for http requests..
+ * Provides services for http requests.
  *
  * @package Drupal\drd
  */

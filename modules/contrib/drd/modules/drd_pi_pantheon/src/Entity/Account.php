@@ -61,14 +61,14 @@ class Account extends DrdPiAccount implements AccountInterface {
    *
    * @var bool
    */
-  private bool $authenticated = FALSE;
+  protected bool $authenticated = FALSE;
 
   /**
    * Stores the authentication object.
    *
    * @var object
    */
-  private object $authentication;
+  protected object $authentication;
 
   /**
    * {@inheritdoc}

@@ -88,7 +88,7 @@ body.drd .drd-dashboard .drd-widget code {
   color: #fff;
   border-radius: 5px;
   background: #000;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgb(0, 0, 0, 0.5);
   backface-visibility: hidden;
 }
 .drd-domain-name div.token-widget:hover {
@@ -114,21 +114,9 @@ body.path-drd .drd-domain-form #edit-drd-update-method > .fieldset-wrapper {
   display: flex;
   flex-flow: row wrap;
 }
-body.path-drd
-  .drd-host-form
-  #edit-drd-update-method
-  > .fieldset-wrapper
-  > fieldset,
-body.path-drd
-  .drd-core-form
-  #edit-drd-update-method
-  > .fieldset-wrapper
-  > fieldset,
-body.path-drd
-  .drd-domain-form
-  #edit-drd-update-method
-  > .fieldset-wrapper
-  > fieldset {
+body.path-drd .drd-host-form #edit-drd-update-method > .fieldset-wrapper > fieldset,
+body.path-drd .drd-core-form #edit-drd-update-method > .fieldset-wrapper > fieldset,
+body.path-drd .drd-domain-form #edit-drd-update-method > .fieldset-wrapper > fieldset {
   display: flex;
   width: 25%;
   margin: 0.625rem auto;
@@ -446,10 +434,7 @@ body.drd.drd-main-level ul.tabs.primary li a::before {
   left: 8px;
   content: "";
 }
-body.drd.drd-main-level
-  ul.tabs.primary
-  li
-  a[data-drupal-link-system-path="drd"]::before {
+body.drd.drd-main-level ul.tabs.primary li a[data-drupal-link-system-path="drd"]::before {
   display: inline-block;
   width: 28px;
   height: 28px;
@@ -459,10 +444,7 @@ body.drd.drd-main-level
   background-position: -56px 0;
   background-size: 140px 28px;
 }
-body.drd.drd-main-level
-  ul.tabs.primary
-  li
-  a[data-drupal-link-system-path="drd/hosts"]::before {
+body.drd.drd-main-level ul.tabs.primary li a[data-drupal-link-system-path="drd/hosts"]::before {
   display: inline-block;
   width: 28px;
   height: 28px;
@@ -472,10 +454,7 @@ body.drd.drd-main-level
   background-position: -56px 0;
   background-size: 84px 28px;
 }
-body.drd.drd-main-level
-  ul.tabs.primary
-  li
-  a[data-drupal-link-system-path="drd/cores"]::before {
+body.drd.drd-main-level ul.tabs.primary li a[data-drupal-link-system-path="drd/cores"]::before {
   display: inline-block;
   width: 28px;
   height: 28px;
@@ -485,10 +464,7 @@ body.drd.drd-main-level
   background-position: -56px 0;
   background-size: 84px 28px;
 }
-body.drd.drd-main-level
-  ul.tabs.primary
-  li
-  a[data-drupal-link-system-path="drd/domains"]::before {
+body.drd.drd-main-level ul.tabs.primary li a[data-drupal-link-system-path="drd/domains"]::before {
   display: inline-block;
   width: 28px;
   height: 28px;
@@ -498,10 +474,7 @@ body.drd.drd-main-level
   background-position: -56px 0;
   background-size: 84px 28px;
 }
-body.drd.drd-main-level
-  ul.tabs.primary
-  li
-  a[data-drupal-link-system-path="drd/projects"]::before {
+body.drd.drd-main-level ul.tabs.primary li a[data-drupal-link-system-path="drd/projects"]::before {
   display: inline-block;
   width: 28px;
   height: 28px;
@@ -511,10 +484,7 @@ body.drd.drd-main-level
   background-position: -56px 0;
   background-size: 84px 28px;
 }
-body.drd.drd-main-level
-  ul.tabs.primary
-  li
-  a[data-drupal-link-system-path="drd/settings"]::before {
+body.drd.drd-main-level ul.tabs.primary li a[data-drupal-link-system-path="drd/settings"]::before {
   display: inline-block;
   width: 28px;
   height: 28px;
@@ -657,78 +627,18 @@ body.drd.drd-cores:not(.drd-main-level) .views-form {
   float: left;
   width: auto;
 }
-body.drd.drd-cores:not(.drd-main-level)
-  .views-form
-  table
-  thead
-  tr
-  th:nth-child(5),
-body.drd.drd-cores:not(.drd-main-level)
-  .views-form
-  table
-  thead
-  tr
-  th:nth-child(6),
-body.drd.drd-cores:not(.drd-main-level)
-  .views-form
-  table
-  thead
-  tr
-  th:nth-child(7),
-body.drd.drd-cores:not(.drd-main-level)
-  .views-form
-  table
-  thead
-  tr
-  td:nth-child(5),
-body.drd.drd-cores:not(.drd-main-level)
-  .views-form
-  table
-  thead
-  tr
-  td:nth-child(6),
-body.drd.drd-cores:not(.drd-main-level)
-  .views-form
-  table
-  thead
-  tr
-  td:nth-child(7),
-body.drd.drd-cores:not(.drd-main-level)
-  .views-form
-  table
-  tbody
-  tr
-  th:nth-child(5),
-body.drd.drd-cores:not(.drd-main-level)
-  .views-form
-  table
-  tbody
-  tr
-  th:nth-child(6),
-body.drd.drd-cores:not(.drd-main-level)
-  .views-form
-  table
-  tbody
-  tr
-  th:nth-child(7),
-body.drd.drd-cores:not(.drd-main-level)
-  .views-form
-  table
-  tbody
-  tr
-  td:nth-child(5),
-body.drd.drd-cores:not(.drd-main-level)
-  .views-form
-  table
-  tbody
-  tr
-  td:nth-child(6),
-body.drd.drd-cores:not(.drd-main-level)
-  .views-form
-  table
-  tbody
-  tr
-  td:nth-child(7) {
+body.drd.drd-cores:not(.drd-main-level) .views-form table thead tr th:nth-child(5),
+body.drd.drd-cores:not(.drd-main-level) .views-form table thead tr th:nth-child(6),
+body.drd.drd-cores:not(.drd-main-level) .views-form table thead tr th:nth-child(7),
+body.drd.drd-cores:not(.drd-main-level) .views-form table thead tr td:nth-child(5),
+body.drd.drd-cores:not(.drd-main-level) .views-form table thead tr td:nth-child(6),
+body.drd.drd-cores:not(.drd-main-level) .views-form table thead tr td:nth-child(7),
+body.drd.drd-cores:not(.drd-main-level) .views-form table tbody tr th:nth-child(5),
+body.drd.drd-cores:not(.drd-main-level) .views-form table tbody tr th:nth-child(6),
+body.drd.drd-cores:not(.drd-main-level) .views-form table tbody tr th:nth-child(7),
+body.drd.drd-cores:not(.drd-main-level) .views-form table tbody tr td:nth-child(5),
+body.drd.drd-cores:not(.drd-main-level) .views-form table tbody tr td:nth-child(6),
+body.drd.drd-cores:not(.drd-main-level) .views-form table tbody tr td:nth-child(7) {
   display: none;
 }
 
@@ -779,30 +689,10 @@ body.drd.drd-hosts:not(.drd-main-level) .views-form {
   float: right;
   width: auto;
 }
-body.drd.drd-hosts:not(.drd-main-level)
-  .views-form
-  table
-  thead
-  tr
-  th:nth-child(4),
-body.drd.drd-hosts:not(.drd-main-level)
-  .views-form
-  table
-  thead
-  tr
-  td:nth-child(4),
-body.drd.drd-hosts:not(.drd-main-level)
-  .views-form
-  table
-  tbody
-  tr
-  th:nth-child(4),
-body.drd.drd-hosts:not(.drd-main-level)
-  .views-form
-  table
-  tbody
-  tr
-  td:nth-child(4) {
+body.drd.drd-hosts:not(.drd-main-level) .views-form table thead tr th:nth-child(4),
+body.drd.drd-hosts:not(.drd-main-level) .views-form table thead tr td:nth-child(4),
+body.drd.drd-hosts:not(.drd-main-level) .views-form table tbody tr th:nth-child(4),
+body.drd.drd-hosts:not(.drd-main-level) .views-form table tbody tr td:nth-child(4) {
   display: none;
 }
 

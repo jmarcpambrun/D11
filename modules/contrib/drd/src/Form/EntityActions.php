@@ -18,13 +18,12 @@ class EntityActions extends Actions {
    *
    * @var \Drupal\drd\ContextProvider\RouteContext|null
    */
-  private ?RouteContext $context = NULL;
+  protected ?RouteContext $context = NULL;
 
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container): EntityActions {
-    /** @var \Drupal\drd\Form\EntityActions $instance */
+  public static function create(ContainerInterface $container): static {
     $instance = parent::create($container);
     $instance->context = RouteContext::findDrdContext();
     if ($instance->context !== NULL && $instance->context->getViewMode()) {

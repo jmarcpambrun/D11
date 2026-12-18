@@ -61,7 +61,7 @@ class Core extends ContentEntityForm {
   /**
    * {@inheritdoc}
    */
-  public function __construct(EntityRepositoryInterface $entity_repository, EntityTypeBundleInfoInterface $entity_type_bundle_info, TimeInterface $time, Manager $auth_manager, Request $request, ManagerStorageInterface $manager_storage, ClientFactory $http_client_factory) {
+  final public function __construct(EntityRepositoryInterface $entity_repository, EntityTypeBundleInfoInterface $entity_type_bundle_info, TimeInterface $time, Manager $auth_manager, Request $request, ManagerStorageInterface $manager_storage, ClientFactory $http_client_factory) {
     parent::__construct($entity_repository, $entity_type_bundle_info, $time);
     $this->authManager = $auth_manager;
     $this->request = $request;
@@ -72,8 +72,8 @@ class Core extends ContentEntityForm {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container): Core {
-    return new Core(
+  public static function create(ContainerInterface $container): static {
+    return new static(
       $container->get('entity.repository'),
       $container->get('entity_type.bundle.info'),
       $container->get('datetime.time'),
@@ -94,7 +94,7 @@ class Core extends ContentEntityForm {
 
     if ($core->isNew()) {
       // We are coming from a specific host's Add Core action - pre-select it.
-      $form['host']['widget']['#default_value'] = [$this->request->get('drd_host') ?: 1];
+      $form['host']['widget']['#default_value'] = [$this->request->query->get('drd_host') ?: 1];
 
       // Adding a new core means we need the URL to initially contact that site
       // to grab all the details about that Drupal installation.
@@ -308,14 +308,10 @@ class Core extends ContentEntityForm {
       $command = 'removeClass';
       $message = '';
       foreach (CryptBase::getMethods() as $key => $value) {
-        $remote_key = $this->getRemoteKey($key, $crypt_methods);
-        if ($remote_key !== NULL) {
-          // This method is supported on the remote site.
-          $response->addCommand(new InvokeCommand('#edit-drd-crypt-type option[value="' . $remote_key . '"]', 'prop', [
-            'disabled',
-            !isset($crypt_methods[$remote_key]),
-          ]));
-        }
+        $response->addCommand(new InvokeCommand('#edit-drd-crypt-type option[value="' . $key . '"]', 'prop', [
+          'disabled',
+          !isset($crypt_methods[$key]),
+        ]));
       }
     }
     else {
@@ -381,32 +377,6 @@ class Core extends ContentEntityForm {
     }
     $form_state->setRedirect('entity.drd_core.canonical', ['drd_core' => $core->id()]);
     return $status;
-  }
-
-  /**
-   * Find the correct key from the remote list, case insensitive.
-   *
-   * This is necessary as some encryption methods have different
-   * capitalization on different remote sites.
-   *
-   * @param string $key
-   *   The local key to search for.
-   * @param array $remote_encryption_methods
-   *   The list of remote encryption methods.
-   *
-   * @return string|null
-   *   The found key or NULL if not found.
-   */
-  private function getRemoteKey(string $key, array $remote_encryption_methods): ?string
-  {
-    foreach ($remote_encryption_methods as $remote_key => $method) {
-      // Look for a case-insensitive match.
-      if (strtolower($remote_key) === strtolower($key)) {
-        // Return the exact key as it is on the remote site.
-        return $remote_key;
-      }
-    }
-    return NULL;
   }
 
 }

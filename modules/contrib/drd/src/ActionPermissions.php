@@ -50,7 +50,6 @@ final class ActionPermissions implements ContainerInjectionInterface {
     $actionStorage = $this->entityTypeManager->getStorage('action');
     $actions = array_filter($actionStorage->loadMultiple(),
       static function ($action) {
-        /** @var \Drupal\system\ActionConfigEntityInterface $action */
         return in_array($action->getType(), [
           'drd',
           'drd_host',

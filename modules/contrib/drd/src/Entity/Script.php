@@ -51,7 +51,7 @@ class Script extends ConfigEntityBase implements ScriptInterface {
    *
    * @var array
    */
-  private static array $selectList;
+  protected static array $selectList;
 
   /**
    * Get a list of scripts.

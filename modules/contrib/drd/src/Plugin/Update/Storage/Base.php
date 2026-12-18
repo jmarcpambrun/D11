@@ -37,49 +37,49 @@ abstract class Base extends UpdateBase implements PluginStorageInterface {
    *
    * @var string
    */
-  private string $logText = '';
+  protected string $logText = '';
 
   /**
    * The build plugin.
    *
    * @var \Drupal\drd\Update\PluginBuildInterface
    */
-  private PluginBuildInterface $buildPlugin;
+  protected PluginBuildInterface $buildPlugin;
 
   /**
    * The processing plugin.
    *
    * @var \Drupal\drd\Update\PluginProcessInterface
    */
-  private PluginProcessInterface $processPlugin;
+  protected PluginProcessInterface $processPlugin;
 
   /**
    * The test plugin.
    *
    * @var \Drupal\drd\Update\PluginTestInterface
    */
-  private PluginTestInterface $testPlugin;
+  protected PluginTestInterface $testPlugin;
 
   /**
    * The deploy plugin.
    *
    * @var \Drupal\drd\Update\PluginDeployInterface
    */
-  private PluginDeployInterface $deployPlugin;
+  protected PluginDeployInterface $deployPlugin;
 
   /**
    * The finish plugin.
    *
    * @var \Drupal\drd\Update\PluginFinishInterface
    */
-  private PluginFinishInterface $finishPlugin;
+  protected PluginFinishInterface $finishPlugin;
 
   /**
    * The core entity which will get updated.
    *
    * @var \Drupal\drd\Entity\CoreInterface
    */
-  private CoreInterface $core;
+  protected CoreInterface $core;
 
   /**
    * {@inheritdoc}

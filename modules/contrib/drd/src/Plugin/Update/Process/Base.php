@@ -25,7 +25,7 @@ abstract class Base extends UpdateBase implements PluginProcessInterface {
    *
    * @var bool|string
    */
-  private mixed $originalSites = FALSE;
+  protected mixed $originalSites = FALSE;
 
   /**
    * All domains that need processing.

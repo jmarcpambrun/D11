@@ -147,12 +147,12 @@ final class InstallCore extends WebformHandlerBase {
     ];
     $form['openssl_cipher'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('OpenSSL Cipher'),
+      '#title' => $this->t('OpenSsl Cipher'),
       '#default_value' => $this->configuration['openssl_cipher'],
     ];
     $form['openssl_password'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('OpenSSL Password'),
+      '#title' => $this->t('OpenSsl Password'),
       '#default_value' => $this->configuration['openssl_password'],
     ];
 

@@ -1,0 +1,4 @@
+services:
+  Drupal\drd_pi\Hook\DrdPiHooks:
+    class: Drupal\drd_pi\Hook\DrdPiHooks
+    autowire: true

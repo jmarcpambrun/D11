@@ -90,8 +90,7 @@ function drd_update_8002(): string {
     $data = Yaml::decode(file_get_contents($config_path . $view . '.yml'));
     \Drupal::configFactory()
       ->getEditable('views.view.drd_' . $view)
-      ->setData($data)
-      ->save(TRUE);
+      ->setData($data)->save();
   }
   return 'DRD views have been updated.';
 }
@@ -115,17 +114,15 @@ function drd_update_8003(): FormattableMarkup|TranslatableMarkup {
  * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
  */
 function drd_update_8004(): void {
-  if ($core_entity_type = \Drupal::entityTypeManager()
-    ->getDefinition('drd_core')) {
-    $field_definition = Core::baseFieldDefinitions($core_entity_type);
-    \Drupal::entityDefinitionUpdateManager()->installFieldStorageDefinition(
-      'gitrepo',
-      $core_entity_type->id(),
-      $core_entity_type->getProvider(),
-      // @phpstan-ignore-next-line
-      $field_definition['gitrepo']
-    );
-  }
+  $core_entity_type = \Drupal::entityTypeManager()->getDefinition('drd_core');
+  $field_definition = Core::baseFieldDefinitions($core_entity_type);
+  \Drupal::entityDefinitionUpdateManager()->installFieldStorageDefinition(
+    'gitrepo',
+    $core_entity_type->id(),
+    $core_entity_type->getProvider(),
+    // @phpstan-ignore-next-line
+    $field_definition['gitrepo']
+  );
 }
 
 /**
@@ -175,5 +172,38 @@ function drd_update_8008(): void {
       ->fields(['crypt' => $newValue])
       ->condition('crypt', $oldValue)
       ->execute();
+  }
+}
+
+/**
+ * Update crypt class names stored as keys in the cryptsetting field.
+ */
+function drd_update_8009(): void {
+  $domains = \Drupal::entityTypeManager()->getStorage('drd_domain')->loadMultiple();
+  $encryptService = \Drupal::service('drd.encrypt');
+  $methods = [
+    'MCrypt' => 'Mcrypt',
+    'OpenSSL' => 'OpenSsl',
+    'TLS' => 'Tls',
+  ];
+
+  /** @var \Drupal\drd\Entity\DomainInterface $domain */
+  foreach ($domains as $domain) {
+    foreach ($methods as $old => $new) {
+      $cryptSetting = $domain->getCryptSetting($old);
+
+      if (count($cryptSetting) > 0) {
+        // Values in $cryptSetting were decrypted above.
+        $encryptService->encrypt($cryptSetting);
+
+        // Need to add method "key" before saving the new cryptsetting array.
+        $newCryptSetting = [
+          $new => $cryptSetting,
+        ];
+
+        $domain->set('cryptsetting', $newCryptSetting);
+        $domain->save();
+      }
+    }
   }
 }

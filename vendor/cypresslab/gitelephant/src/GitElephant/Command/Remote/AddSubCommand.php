@@ -69,8 +69,6 @@ class AddSubCommand extends SubCommandCommand
 
     /**
      * switch only options for the add subcommand
-     *
-     * @return array
      */
     public function addCmdSwitchOptions(): array
     {
@@ -87,16 +85,19 @@ class AddSubCommand extends SubCommandCommand
      * @param string $name    remote name
      * @param string $url     URL of remote
      * @param array  $options options for the add subcommand
-     *
-     * @return AddSubCommand
      */
     public function prepare($name, $url, $options = []): self
     {
+        $this->clearAll();
+
         $options = $this->normalizeOptions(
             $options,
             $this->addCmdSwitchOptions(),
             $this->addCmdValueOptions()
         );
+
+        $this->assertNotAnOption($name);
+        $this->assertSafeRemoteUrl($url);
 
         $this->addCommandName(self::GIT_REMOTE_ADD);
         $this->addCommandSubject($name);

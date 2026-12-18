@@ -52,7 +52,6 @@ class DiffTreeCommand extends BaseCommand
      *
      * @throws \RuntimeException
      * @throws \InvalidArgumentException
-     * @return string
      */
     public function rootDiff(Commit $commit): string
     {
@@ -65,6 +64,7 @@ class DiffTreeCommand extends BaseCommand
         $this->addCommandArgument('--root');
         $this->addCommandArgument('--dst-prefix=DST/');
         $this->addCommandArgument('--src-prefix=SRC/');
+        $this->assertNotAnOption($commit);
         $this->addCommandSubject($commit);
 
         return $this->getCommand();

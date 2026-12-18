@@ -6,7 +6,6 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
-    'GitElephant' => array($vendorDir . '/cypresslab/gitelephant/src'),
     'Console' => array($vendorDir . '/pear/console_getopt'),
     'Archive_Tar' => array($vendorDir . '/pear/archive_tar'),
     'AFM' => array($vendorDir . '/albertofem/rsync-lib/src'),

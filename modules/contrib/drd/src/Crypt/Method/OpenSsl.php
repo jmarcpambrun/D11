@@ -8,7 +8,7 @@ use Drupal\drd\Crypt\BaseMethodInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Provides OpenSSL encryption functionality.
+ * Provides OpenSsl encryption functionality.
  *
  * @ingroup drd
  */
@@ -58,7 +58,7 @@ class OpenSsl extends BaseMethod {
    * {@inheritdoc}
    */
   public function getLabel(): string {
-    return 'OpenSSL';
+    return 'OpenSsl';
   }
 
   /**

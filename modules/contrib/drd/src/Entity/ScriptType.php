@@ -53,7 +53,7 @@ class ScriptType extends ConfigEntityBase implements ScriptTypeInterface {
    *
    * @var array
    */
-  private static array $selectList;
+  protected static array $selectList;
 
   /**
    * Get a list of script types for a form API select element.

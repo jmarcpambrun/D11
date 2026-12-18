@@ -48,7 +48,6 @@ class ShowCommand extends BaseCommand
      * @param string|\GitElephant\Objects\Commit $ref the reference for the show command
      *
      * @throws \RuntimeException
-     * @return string
      */
     public function showCommit($ref): string
     {
@@ -58,6 +57,7 @@ class ShowCommand extends BaseCommand
         $this->addCommandArgument('-s');
         $this->addCommandArgument('--pretty=raw');
         $this->addCommandArgument('--no-color');
+        $this->assertNotAnOption($ref);
         $this->addCommandSubject($ref);
 
         return $this->getCommand();

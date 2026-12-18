@@ -5,7 +5,8 @@ namespace Drupal\drd\Plugin\Auth;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
-use Drupal\drd\Annotation\Auth;
+use Drupal\drd\Annotation\Auth as AuthAnnotation;
+use Drupal\drd\Attribute\Auth;
 
 /**
  * Provides the DRD Auth plugin manager.
@@ -24,7 +25,7 @@ class Manager extends DefaultPluginManager {
    *   The module handler to invoke the alter hook with.
    */
   public function __construct(\Traversable $namespaces, CacheBackendInterface $cache_backend, ModuleHandlerInterface $module_handler) {
-    parent::__construct('Plugin/Auth', $namespaces, $module_handler, BaseInterface::class, Auth::class);
+    parent::__construct('Plugin/Auth', $namespaces, $module_handler, BaseInterface::class, Auth::class, AuthAnnotation::class);
 
     $this->alterInfo('drd_drd_auth_info');
     $this->setCacheBackend($cache_backend, 'drd_drd_auth_plugins');

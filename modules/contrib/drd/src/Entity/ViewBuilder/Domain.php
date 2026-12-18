@@ -2,6 +2,7 @@
 
 namespace Drupal\drd\Entity\ViewBuilder;
 
+use Drupal\Core\Extension\Requirement\RequirementSeverity;
 use Drupal\drd\Entity\DomainInterface;
 
 /**
@@ -162,9 +163,20 @@ class Domain extends Base {
    *   Component.
    */
   protected function buildStatusReportComponent(DomainInterface $domain): array {
+    $requirements = $domain->getRemoteRequirements();
+    // Remote sites report severities as integers, the status report element
+    // requires enums since Drupal 11.2.
+    if (class_exists(RequirementSeverity::class)) {
+      foreach ($requirements as &$requirement) {
+        if (isset($requirement['severity']) && !($requirement['severity'] instanceof RequirementSeverity)) {
+          $requirement['severity'] = RequirementSeverity::from((int) $requirement['severity']);
+        }
+      }
+      unset($requirement);
+    }
     return [
       '#type' => 'status_report',
-      '#requirements' => $domain->getRemoteRequirements(),
+      '#requirements' => $requirements,
     ];
   }
 

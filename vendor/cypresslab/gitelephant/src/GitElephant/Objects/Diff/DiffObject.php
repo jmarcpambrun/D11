@@ -27,7 +27,7 @@ use GitElephant\Utilities;
  *
  * @author Matteo Giachino <matteog@gmail.com>
  */
-class DiffObject implements \ArrayAccess, \Countable, \Iterator
+class DiffObject implements \ArrayAccess, \Countable, \Iterator, \Stringable
 {
     public const MODE_INDEX = 'index';
     public const MODE_MODE = 'mode';
@@ -91,32 +91,41 @@ class DiffObject implements \ArrayAccess, \Countable, \Iterator
 
         $this->findPath($lines[0]);
 
-        $sliceIndex = 4;
-
         if ($this->hasPathChanged()) {
-            $this->findSimilarityIndex($lines[1]);
+            if (isset($lines[1])) {
+                $this->findSimilarityIndex($lines[1]);
+            }
             if (isset($lines[4]) && !empty($lines[4])) {
                 $this->findMode($lines[4]);
-                $sliceIndex = 7;
             } else {
                 $this->mode = self::MODE_RENAMED;
             }
         } else {
-            $this->findMode($lines[1]);
+            if (isset($lines[1])) {
+                $this->findMode($lines[1]);
+            }
+            if ($this->mode === null && isset($lines[2])) {
+                $this->findMode($lines[2]);
+            }
         }
 
-        if ($this->mode === self::MODE_INDEX || $this->mode === self::MODE_NEW_FILE) {
-            $lines = array_slice($lines, $sliceIndex);
-            if (!empty($lines)) {
-                $this->findChunks($lines);
+        if (in_array($this->mode, [self::MODE_INDEX, self::MODE_NEW_FILE, self::MODE_MODE], true)) {
+            $chunkStartIndex = null;
+            foreach ($lines as $index => $line) {
+                if (preg_match('/^@@ -(\d+(?:,\d+)?) \+(\d+(?:,\d+)?) @@(.*)$/', $line) === 1) {
+                    $chunkStartIndex = $index;
+                    break;
+                }
+            }
+
+            if ($chunkStartIndex !== null) {
+                $this->findChunks(array_slice($lines, $chunkStartIndex));
             }
         }
     }
 
     /**
      * toString magic method
-     *
-     * @return string
      */
     public function __toString(): string
     {
@@ -134,7 +143,7 @@ class DiffObject implements \ArrayAccess, \Countable, \Iterator
     {
         $arrayChunks = Utilities::pregSplitArray(
             $lines,
-            '/^@@ -(\d+,\d+)|(\d+) \+(\d+,\d+)|(\d+) @@(.*)$/'
+            '/^@@ -(\d+(?:,\d+)?) \+(\d+(?:,\d+)?) @@(.*)$/'
         );
         foreach ($arrayChunks as $chunkLines) {
             $this->chunks[] = new DiffChunk($chunkLines);
@@ -162,19 +171,19 @@ class DiffObject implements \ArrayAccess, \Countable, \Iterator
      */
     private function findMode(string $line): void
     {
-        if (preg_match('/^index (.*)\.\.(.*) (.*)$/', $line)) {
+        if (preg_match('/^index ([0-9a-f]+)\.\.([0-9a-f]+)(?: (\d+))?$/', $line)) {
             $this->mode = self::MODE_INDEX;
         }
 
-        if (preg_match('/^mode (.*)\.\.(.*) (.*)$/', $line)) {
+        if (preg_match('/^old mode (\d+)$/', $line) || preg_match('/^new mode (\d+)$/', $line) || preg_match('/^mode (\d+)\.\.(\d+) (\d+)$/', $line)) {
             $this->mode = self::MODE_MODE;
         }
 
-        if (preg_match('/^new file mode (.*)/', $line)) {
+        if (preg_match('/^new file mode (\d+)/', $line)) {
             $this->mode = self::MODE_NEW_FILE;
         }
 
-        if (preg_match('/^deleted file mode (.*)/', $line)) {
+        if (preg_match('/^deleted file mode (\d+)/', $line)) {
             $this->mode = self::MODE_DELETED_FILE;
         }
     }
@@ -194,8 +203,6 @@ class DiffObject implements \ArrayAccess, \Countable, \Iterator
 
     /**
      * chunks getter
-     *
-     * @return array
      */
     public function getChunks(): array
     {
@@ -204,8 +211,6 @@ class DiffObject implements \ArrayAccess, \Countable, \Iterator
 
     /**
      * destinationPath getter
-     *
-     * @return string
      */
     public function getDestinationPath(): string
     {
@@ -214,18 +219,14 @@ class DiffObject implements \ArrayAccess, \Countable, \Iterator
 
     /**
      * mode getter
-     *
-     * @return string
      */
     public function getMode(): string
     {
-        return $this->mode;
+        return $this->mode ?? '';
     }
 
     /**
      * originalPath getter
-     *
-     * @return string
      */
     public function getOriginalPath(): string
     {
@@ -234,8 +235,6 @@ class DiffObject implements \ArrayAccess, \Countable, \Iterator
 
     /**
      * Check if path has changed (file was renamed)
-     *
-     * @return bool
      */
     public function hasPathChanged(): bool
     {
@@ -245,7 +244,6 @@ class DiffObject implements \ArrayAccess, \Countable, \Iterator
     /**
      * Get similarity index
      *
-     * @return int
      * @throws \RuntimeException if not a rename
      */
     public function getSimilarityIndex(): int
@@ -261,8 +259,6 @@ class DiffObject implements \ArrayAccess, \Countable, \Iterator
      * ArrayAccess interface
      *
      * @param int $offset offset
-     *
-     * @return bool
      */
     public function offsetExists($offset): bool
     {
@@ -273,12 +269,10 @@ class DiffObject implements \ArrayAccess, \Countable, \Iterator
      * ArrayAccess interface
      *
      * @param int $offset offset
-     *
-     * @return DiffChunk|null
      */
     public function offsetGet($offset): ?DiffChunk
     {
-        return isset($this->chunks[$offset]) ? $this->chunks[$offset] : null;
+        return $this->chunks[$offset] ?? null;
     }
 
     /**
@@ -308,8 +302,6 @@ class DiffObject implements \ArrayAccess, \Countable, \Iterator
 
     /**
      * Countable interface
-     *
-     * @return int
      */
     public function count(): int
     {
@@ -318,8 +310,6 @@ class DiffObject implements \ArrayAccess, \Countable, \Iterator
 
     /**
      * Iterator interface
-     *
-     * @return DiffChunk|null
      */
     public function current(): ?DiffChunk
     {
@@ -336,8 +326,6 @@ class DiffObject implements \ArrayAccess, \Countable, \Iterator
 
     /**
      * Iterator interface
-     *
-     * @return int
      */
     public function key(): int
     {
@@ -346,8 +334,6 @@ class DiffObject implements \ArrayAccess, \Countable, \Iterator
 
     /**
      * Iterator interface
-     *
-     * @return bool
      */
     public function valid(): bool
     {

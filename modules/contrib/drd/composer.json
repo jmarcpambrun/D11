@@ -18,19 +18,6 @@
     "issues": "https://www.drupal.org/project/issues/drd",
     "source": "https://git.drupal.org/project/drd"
   },
-  "repositories": {
-    "drupal": {
-      "type": "composer",
-      "url": "https://packages.drupal.org/8",
-      "exclude": [
-        "drupal/key_value_field"
-      ]
-    },
-    "drupal.key_value_field": {
-      "type": "git",
-      "url": "https://git.drupalcode.org/issue/key_value_field-3431515.git"
-    }
-  },
   "require": {
     "php": ">=8.1",
     "albertofem/rsync-lib": "^1.0",
@@ -38,8 +25,8 @@
     "drupal/drd_agent": "^4.1",
     "drupal/encrypt": "^3.1",
     "drupal/eva": "^3.0",
-    "drupal/key_value_field": "^1.3 || dev-3431515-automated-drupal-11",
-    "cypresslab/gitelephant": "^2.0|^4.0",
+    "drupal/key_value_field": "^1.3",
+    "cypresslab/gitelephant": "^5.1.1",
     "mikehaertl/php-shellcommand": "^1.6",
     "phpseclib/phpseclib": "^2.0|^3.0",
     "platformsh/client": "^2.0",

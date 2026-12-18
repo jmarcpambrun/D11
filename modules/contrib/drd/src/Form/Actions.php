@@ -34,7 +34,7 @@ class Actions extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container): Actions {
+  public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('drd.action.widget')
     );

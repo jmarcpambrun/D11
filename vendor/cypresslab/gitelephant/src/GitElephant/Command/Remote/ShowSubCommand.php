@@ -55,8 +55,6 @@ class ShowSubCommand extends SubCommandCommand
      *
      * @param string $name
      * @param bool   $queryRemotes Fetch new information from remotes
-     *
-     * @return ShowSubCommand
      */
     public function prepare($name = null, $queryRemotes = true): self
     {
@@ -67,6 +65,7 @@ class ShowSubCommand extends SubCommandCommand
          *  init'd or mock) will likely trigger warning/error condition
          */
         if ($name) {
+            $this->assertNotAnOption($name);
             $this->addCommandSubject($name);
         }
 
