@@ -141,7 +141,7 @@ class EntityTypeInfo implements ContainerInjectionInterface {
   public function entityOperation(EntityInterface $entity, CacheableMetadata $cacheability): array {
     $operations = $parameters = [];
     $cacheability->addCacheContexts(['user.permissions']);
-    if ($this->currentUser->hasPermission('access devel information')) {
+    if ($this->currentUser->hasPermission('access sensitive devel information')) {
       if ($entity->hasLinkTemplate('canonical')) {
         $parameters = $entity->toUrl('canonical')->getRouteParameters();
       }

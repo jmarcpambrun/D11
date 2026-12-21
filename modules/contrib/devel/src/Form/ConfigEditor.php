@@ -77,15 +77,30 @@ class ConfigEditor extends FormBase {
       return $form;
     }
 
+    $can_edit = $this->currentUser()->hasPermission('edit configuration via devel');
+
     $form['current'] = [
       '#type' => 'details',
       '#title' => $this->t('Current value for %variable', ['%variable' => $config_name]),
       '#attributes' => ['class' => ['container-inline']],
+      // Users who can't edit the config only get this read-only view.
+      '#open' => !$can_edit,
     ];
     $form['current']['value'] = [
       '#type' => 'item',
       '#markup' => $this->dumper->dumpOrExport(input: $output, plugin_id: 'default'),
     ];
+
+    if (!$can_edit) {
+      $form['actions'] = ['#type' => 'actions'];
+      $form['actions']['cancel'] = [
+        '#type' => 'link',
+        '#title' => $this->t('Back'),
+        '#url' => $this->buildCancelLinkUrl(),
+      ];
+
+      return $form;
+    }
 
     $form['name'] = [
       '#type' => 'value',
@@ -125,6 +140,11 @@ class ConfigEditor extends FormBase {
    * {@inheritdoc}
    */
   public function validateForm(array &$form, FormStateInterface $form_state): void {
+    if (!$this->currentUser()->hasPermission('edit configuration via devel')) {
+      $form_state->setErrorByName('new', $this->t('You are not allowed to edit configuration.'));
+      return;
+    }
+
     $value = $form_state->getValue('new');
     // Try to parse the new provided value.
     try {

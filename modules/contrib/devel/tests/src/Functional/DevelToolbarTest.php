@@ -50,8 +50,13 @@ class DevelToolbarTest extends DevelBrowserTestBase {
     $this->drupalPlaceBlock('page_title_block');
 
     $this->develUser = $this->drupalCreateUser([
-      'administer site configuration',
       'access devel information',
+      'access sensitive devel information',
+      'administer devel settings',
+      'administer site configuration',
+      'reinstall modules via devel',
+      'use devel maintenance actions',
+      'view configuration via devel',
       'access toolbar',
       'switch users',
     ]);

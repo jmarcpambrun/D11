@@ -25,7 +25,7 @@ abstract class DevelBrowserTestBase extends BrowserTestBase {
   protected $adminUser;
 
   /**
-   * User with Devel acces but not site admin permission.
+   * User with read-only Devel access, but no Devel admin permissions.
    *
    * @var \Drupal\user\UserInterface
    */
@@ -44,11 +44,19 @@ abstract class DevelBrowserTestBase extends BrowserTestBase {
 
     $this->adminUser = $this->drupalCreateUser([
       'access devel information',
+      'access sensitive devel information',
+      'administer devel settings',
       'administer site configuration',
+      'edit configuration via devel',
+      'edit state via devel',
+      'reinstall modules via devel',
+      'use devel maintenance actions',
+      'view configuration via devel',
     ]);
 
     $this->develUser = $this->drupalCreateUser([
       'access devel information',
+      'access sensitive devel information',
     ]);
   }
 

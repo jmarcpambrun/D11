@@ -419,25 +419,25 @@ class TermDevelGenerate extends DevelGenerateBase implements ContainerFactoryPlu
 
     $bundles = self::csvToarray($options['bundles']);
     if (count($bundles) < 1) {
-      throw new \Exception(dt('Please provide a vocabulary machine name (--bundles).'));
+      throw new \Exception('Please provide a vocabulary machine name (--bundles).');
     }
 
     foreach ($bundles as $bundle) {
       // Verify that each bundle is a valid vocabulary id.
       if (!$this->vocabularyStorage->load($bundle)) {
-        throw new \Exception(dt('Invalid vocabulary machine name: @name', ['@name' => $bundle]));
+        throw new \Exception(sprintf('Invalid vocabulary machine name: %s', $bundle));
       }
     }
 
     $number = $args['num'] ?: $defaultSettings['num'];
     if (!$this->isNumber($number)) {
-      throw new \Exception(dt('Invalid number of terms: @num', ['@num' => $number]));
+      throw new \Exception(sprintf('Invalid number of terms: %s', $number));
     }
 
     $minimum_depth = $options['min-depth'] ?? $defaultSettings['minimum_depth'];
     $maximum_depth = $options['max-depth'] ?? $defaultSettings['maximum_depth'];
     if ($minimum_depth < 1 || $minimum_depth > 20 || $maximum_depth < 1 || $maximum_depth > 20 || $minimum_depth > $maximum_depth) {
-      throw new \Exception(dt('The depth values must be in the range 1 to 20 and min-depth cannot be larger than max-depth (values given: min-depth @min, max-depth @max)', ['@min' => $minimum_depth, '@max' => $maximum_depth]));
+      throw new \Exception(sprintf('The depth values must be in the range 1 to 20 and min-depth cannot be larger than max-depth (values given: min-depth %s, max-depth %s)', $minimum_depth, $maximum_depth));
     }
 
     $values = [

@@ -288,12 +288,10 @@ class ComposerStaticInit269e1878f352e84f776ed0fd7c1777ce
             'DrupalFinder\\' => 13,
             'DrupalCodeGenerator\\' => 20,
             'Dompdf\\' => 7,
-            'Doctrine\\Persistence\\' => 21,
             'Doctrine\\Deprecations\\' => 22,
             'Doctrine\\Common\\Lexer\\' => 22,
             'Doctrine\\Common\\Collections\\' => 28,
             'Doctrine\\Common\\Annotations\\' => 28,
-            'Doctrine\\Common\\' => 16,
             'Dflydev\\DotAccessData\\' => 22,
             'DeviceDetector\\' => 15,
             'Defuse\\Crypto\\' => 14,
@@ -985,10 +983,6 @@ class ComposerStaticInit269e1878f352e84f776ed0fd7c1777ce
         array (
             0 => __DIR__ . '/..' . '/dompdf/dompdf/src',
         ),
-        'Doctrine\\Persistence\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/doctrine/persistence/src',
-        ),
         'Doctrine\\Deprecations\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/deprecations/src',
@@ -1004,11 +998,6 @@ class ComposerStaticInit269e1878f352e84f776ed0fd7c1777ce
         'Doctrine\\Common\\Annotations\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/annotations/lib/Doctrine/Common/Annotations',
-        ),
-        'Doctrine\\Common\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/doctrine/common/src',
-            1 => __DIR__ . '/..' . '/doctrine/event-manager/src',
         ),
         'Dflydev\\DotAccessData\\' =>
         array (

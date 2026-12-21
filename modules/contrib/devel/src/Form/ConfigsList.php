@@ -64,10 +64,11 @@ class ConfigsList extends FormBase {
 
     // List all the variables filtered if any filter was provided.
     $names = $this->configFactory->listAll($filter);
+    $can_edit = $this->currentUser()->hasPermission('edit configuration via devel');
 
     foreach ($names as $config_name) {
       $operations['edit'] = [
-        'title' => $this->t('Edit'),
+        'title' => $can_edit ? $this->t('Edit') : $this->t('View'),
         'url' => Url::fromRoute('devel.config_edit', ['config_name' => $config_name]),
         'query' => $destination,
       ];

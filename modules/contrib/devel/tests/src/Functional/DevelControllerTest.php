@@ -87,6 +87,7 @@ class DevelControllerTest extends DevelBrowserTestBase {
       'view test entity',
       'administer entity_test content',
       'access devel information',
+      'access sensitive devel information',
     ]);
     $this->drupalLogin($web_user);
   }

@@ -111,7 +111,7 @@ class ContentDevelGenerate extends DevelGenerateBase implements ContainerFactory
   protected ?ContentTranslationManagerInterface $contentTranslationManager = NULL;
 
   /**
-   * The Drush batch flag.
+   * Whether the batch is run from the command line.
    */
   protected bool $drushBatch = FALSE;
 
@@ -322,7 +322,7 @@ class ContentDevelGenerate extends DevelGenerateBase implements ContainerFactory
       '#title' => $this->t('Users'),
       '#open' => FALSE,
       '#description' => $this->t('Select users for randomly assigning as authors of the generated content.')
-      . ($num_users > $author_form_limit ? ' ' . $this->t('The site has @num_users users, only the first @$author_form_limit are shown and selectable here.', ['@num_users' => $num_users, '@$author_form_limit' => $author_form_limit]) : ''),
+        . ($num_users > $author_form_limit ? ' ' . $this->t('The site has @num_users users, only the first @$author_form_limit are shown and selectable here.', ['@num_users' => $num_users, '@$author_form_limit' => $author_form_limit]) : ''),
     ];
 
     $form['authors-wrap']['authors'] = [
@@ -406,7 +406,7 @@ class ContentDevelGenerate extends DevelGenerateBase implements ContainerFactory
             '@feedback' => $values['feedback'],
             '@rate' => ($values['feedback'] * 60) / ($now - $start),
           ];
-          $this->messenger->addStatus(dt('Completed @feedback nodes (@rate nodes/min)', $options));
+          $this->messenger->addStatus($this->t('Completed @feedback nodes (@rate nodes/min)', $options));
           $start = $now;
         }
       }
@@ -462,10 +462,8 @@ class ContentDevelGenerate extends DevelGenerateBase implements ContainerFactory
       'file' => $this->extensionPathResolver->getPath('module', 'devel_generate') . '/devel_generate.batch.inc',
     ];
 
+    // On the command line, the command runs the batch.
     batch_set($batch);
-    if ($this->drushBatch) {
-      drush_backend_batch_process();
-    }
   }
 
   /**
@@ -541,19 +539,19 @@ class ContentDevelGenerate extends DevelGenerateBase implements ContainerFactory
     $selected_types = self::csvToArray($options['bundles'] ?: $default_types);
 
     if ($selected_types === []) {
-      throw new \Exception(dt('No content types available'));
+      throw new \Exception('No content types available');
     }
 
     $values['node_types'] = array_combine($selected_types, $selected_types);
     $node_types = array_filter($values['node_types']);
 
     if (!empty($values['kill']) && $node_types === []) {
-      throw new \Exception(dt('To delete content, please provide the content types (--bundles)'));
+      throw new \Exception('To delete content, please provide the content types (--bundles)');
     }
 
     // Checks for any missing content types before generating nodes.
     if (array_diff($node_types, $all_types) !== []) {
-      throw new \Exception(dt('One or more content types have been entered that don\'t exist on this site'));
+      throw new \Exception('One or more content types have been entered that don\'t exist on this site');
     }
 
     if ($this->isBatch((int) $values['num'], (int) $values['max_comments'])) {

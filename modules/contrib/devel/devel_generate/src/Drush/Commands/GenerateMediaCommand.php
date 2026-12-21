@@ -4,51 +4,24 @@ declare(strict_types=1);
 
 namespace Drupal\devel_generate\Drush\Commands;
 
-use Drupal\devel_generate\DevelGeneratePluginManager;
-use Drush\Attributes as CLI;
+use Drupal\devel_generate\Command\GenerateMediaCommand as BaseGenerateMediaCommand;
 use Drush\Commands\AutowireTrait;
 use Symfony\Component\Console\Attribute\AsCommand;
-use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputArgument;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\OutputInterface;
 
+/**
+ * Makes devel-generate:media available to Drush 13 and 14.
+ *
+ * Drupal's dr discovers the parent class on its own. Attributes are not
+ * inherited, so #[AsCommand] is repeated here.
+ */
 #[AsCommand(
-  name: 'devel-generate:media',
+  name: self::NAME,
   description: 'Create media items.',
-  aliases: ['genmd', 'devel-generate-media']
+  aliases: ['genmd', 'devel-generate-media'],
+  usages: ['devel-generate:media 20 --media-types=image --kill'],
 )]
-#[CLI\ValidateModulesEnabled(modules: ['media'])]
-final class GenerateMediaCommand extends Command {
+final class GenerateMediaCommand extends BaseGenerateMediaCommand {
 
   use AutowireTrait;
-
-  const string PLUGIN_ID = 'media';
-
-  public function __construct(
-    protected DevelGeneratePluginManager $manager,
-  ) {
-    parent::__construct();
-  }
-
-  protected function configure(): void {
-    $this
-      ->addArgument('num', InputArgument::OPTIONAL, 'Number of media to generate.', '50')
-      ->addOption('kill', NULL, InputOption::VALUE_NONE, 'Delete all media items before generating new.')
-      ->addOption('media-types', NULL, InputOption::VALUE_REQUIRED, 'A comma-delimited list of media types to create.')
-      ->addOption('feedback', NULL, InputOption::VALUE_REQUIRED, 'An integer representing interval for insertion rate logging.', '1000')
-      ->addOption('skip-fields', NULL, InputOption::VALUE_REQUIRED, 'A comma delimited list of fields to omit when generating random values')
-      ->addOption('base-fields', NULL, InputOption::VALUE_REQUIRED, 'A comma delimited list of base field names to populate')
-      ->addOption('languages', NULL, InputOption::VALUE_REQUIRED, 'A comma-separated list of language codes');
-  }
-
-  public function execute(InputInterface $input, OutputInterface $output): int {
-    /** @var \Drupal\devel_generate\DevelGenerateBaseInterface $instance */
-    $instance = $this->manager->createInstance(self::PLUGIN_ID, []);
-    $parameters = $instance->validateDrushParams($input->getArguments(), $input->getOptions());
-    $instance->generate($parameters);
-    return Command::SUCCESS;
-  }
 
 }

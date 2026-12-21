@@ -150,7 +150,7 @@ class VocabularyDevelGenerate extends DevelGenerateBase implements ContainerFact
     ];
 
     if ($this->isNumber($values['num']) == FALSE) {
-      throw new \Exception(dt('Invalid number of vocabularies: @num.', ['@num' => $values['num']]));
+      throw new \Exception(sprintf('Invalid number of vocabularies: %s.', $values['num']));
     }
 
     return $values;

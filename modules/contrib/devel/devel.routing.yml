@@ -4,7 +4,7 @@ devel.admin_settings:
     _form: '\Drupal\devel\Form\SettingsForm'
     _title: 'Devel settings'
   requirements:
-    _permission: 'administer site configuration'
+    _permission: 'administer devel settings'
 
 devel.toolbar.settings_form:
   path: '/admin/config/development/devel/toolbar'
@@ -12,7 +12,7 @@ devel.toolbar.settings_form:
     _form: '\Drupal\devel\Form\ToolbarSettingsForm'
     _title: 'Devel Toolbar Settings'
   requirements:
-    _permission: 'administer site configuration'
+    _permission: 'administer devel settings'
     _module_dependencies: 'toolbar, navigation'
 
 devel.reinstall:
@@ -23,7 +23,7 @@ devel.reinstall:
   options:
     _admin_route: TRUE
   requirements:
-    _permission: 'administer site configuration'
+    _permission: 'reinstall modules via devel'
 
 devel.menu_rebuild:
   path: '/devel/menu/reset'
@@ -33,7 +33,7 @@ devel.menu_rebuild:
   options:
     _admin_route: TRUE
   requirements:
-    _permission: 'administer site configuration'
+    _permission: 'use devel maintenance actions'
 
 devel.configs_list:
   path: '/devel/config/{filter}'
@@ -44,7 +44,7 @@ devel.configs_list:
     _title: 'Config editor'
     filter: ''
   requirements:
-    _permission: 'administer site configuration'
+    _permission: 'view configuration via devel+edit configuration via devel'
 
 devel.config_edit:
   path: '/devel/config/edit/{config_name}'
@@ -54,7 +54,7 @@ devel.config_edit:
   options:
     _admin_route: TRUE
   requirements:
-    _permission: 'administer site configuration'
+    _permission: 'view configuration via devel+edit configuration via devel'
 
 devel.config_delete:
   path: '/devel/config/delete/{config_name}'
@@ -64,7 +64,7 @@ devel.config_delete:
   options:
     _admin_route: TRUE
   requirements:
-    _permission: 'administer site configuration'
+    _permission: 'edit configuration via devel'
 
 devel.state_system_page:
   path: '/devel/state'
@@ -74,7 +74,7 @@ devel.state_system_page:
   options:
     _admin_route: TRUE
   requirements:
-    _permission: 'access devel information'
+    _permission: 'access sensitive devel information+edit state via devel'
 
 devel.system_state_edit:
   path: '/devel/state/edit/{state_name}'
@@ -84,7 +84,7 @@ devel.system_state_edit:
   options:
     _admin_route: TRUE
   requirements:
-    _permission: 'administer site configuration'
+    _permission: 'edit state via devel'
 
 devel.theme_registry:
   path: '/devel/theme/registry'
@@ -114,7 +114,7 @@ devel.session:
   options:
     _admin_route: TRUE
   requirements:
-    _permission: 'access devel information'
+    _permission: 'access sensitive devel information'
 
 devel.switch:
   path: '/devel/switch/{name}'
@@ -146,7 +146,7 @@ devel.cache_clear:
   options:
     _admin_route: TRUE
   requirements:
-    _permission: 'access devel information'
+    _permission: 'use devel maintenance actions'
     _csrf_token: 'TRUE'
 
 devel.run_cron:
@@ -157,7 +157,7 @@ devel.run_cron:
   options:
     _admin_route: TRUE
   requirements:
-    _permission: 'administer site configuration'
+    _permission: 'use devel maintenance actions'
     _csrf_token: 'TRUE'
 
 # Container info
@@ -189,7 +189,7 @@ devel.container_info.parameter:
   options:
     _admin_route: TRUE
   requirements:
-    _permission: 'access devel information'
+    _permission: 'access sensitive devel information'
 
 devel.container_info.parameter.detail:
   path: '/devel/container/parameter/{parameter_name}'
@@ -199,7 +199,7 @@ devel.container_info.parameter.detail:
   options:
     _admin_route: TRUE
   requirements:
-    _permission: 'access devel information'
+    _permission: 'access sensitive devel information'
 
 # Route info
 devel.route_info:

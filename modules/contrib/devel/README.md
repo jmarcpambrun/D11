@@ -1,10 +1,5 @@
 [[_TOC_]]
 
-#### Updates
-
-- July 2025: Use Kint module if you prefer Kint to the built-in Symfony Var-Dumper. Kint
-support has moved to that module.
-
 #### Introduction
 
 Devel module contains helper functions and pages for Drupal developers and
@@ -17,19 +12,42 @@ inquisitive admins:
  - Debug a SQL query `dpq($query` or print a backtrace `ddebug_backtrace()`
  - A block for masquerading as other users (useful for testing)
  - A mail-system class which redirects outbound email to files
- - Drush commands such as `fn-hook`, `fn-event`, `token`, `uuid`, and `devel-services`
+ - `dr` commands such as `fn-hook`, `fn-event`, `token`, `uuid`, and `devel-services`. They work in Drush 13 and 14 too.
  - *Devel Generate*. Bulk creates nodes, users, comment, taxonomy, media, menus, block content for development. Has
- Drush integration.
+ `dr` commands such as `genc` and `genu`.
 
-This module is safe to use on a production site. Just be sure to only grant
-_access development information_ permission to developers.
+#### Permissions and production sites
+
+Devel is a development tool. The recommended setup is to install it as a dev
+dependency (`composer require --dev drupal/devel`), deploy with
+`composer install --no-dev`, and exclude it from config export with
+`$settings['config_exclude_modules'] = ['devel', 'devel_generate'];`.
+
+Each Devel feature has its own permission, so you can grant only what is
+needed:
+
+| Permission | Allows |
+|------------|--------|
+| _Access developer information_ | Debug output (`dpm()`, `dpq()`, backtraces) and the read-only info pages (routes, services, events, elements, layouts, fields, entity types, theme registry) |
+| _Access sensitive developer information_ | State values, session, container parameters and the Devel tabs of entities (shown regardless of entity access) |
+| _Administer Devel settings_ | Devel settings and Devel toolbar settings |
+| _View configuration via Devel_ | Read-only config editor (configuration can contain secrets) |
+| _Edit configuration via Devel_ | Edit and delete any configuration. Equivalent to full administrative access |
+| _Edit state via Devel_ | State editor |
+| _Reinstall modules via Devel_ | Uninstall and reinstall modules. Deletes their data |
+| _Use Devel maintenance actions_ | Clear caches, rebuild the router, run cron |
+| _Switch users_ | Become any user |
+
+If you do enable Devel on a production site, grant its permissions only to
+trusted developers, and never grant _Edit configuration via Devel_,
+_Edit state via Devel_ or _Reinstall modules via Devel_ there.
+
+When upgrading to 5.6.0, a post update grants the new permissions to roles
+that had the permissions which protected these features before. It changes
+active config, so export your configuration after running updates; otherwise
+the next config import removes the new permissions and those pages return 403.
 
 #### Collaboration
-- https://gitlab.com/drupalspoons/devel is our workplace for code, MRs, and CI.
-- Create a personal fork in order to make an MR.
-- We plan to move bck to drupal.org once it uses Gitlab for issues.
-- We auto-push back to git.drupalcode.org in order to keep
-[Security Team](https://www.drupal.org/security) coverage and packages.drupal.org integration.
 - Chat with us at [#devel](https://drupal.slack.com/archives/C012WAW1MH6) on Drupal Slack.
 
 #### Local Development
@@ -45,7 +63,3 @@ local development, test running, etc.
 | 5.0, 5.1      | 9,10        | 8.1+ | 11+   |
 | 4.x           | 8.9+,9      | 7.2+ | 9+    |
 | 8.x-2.x       | 8.x         | 7.0+ | 8+    |
-
-#### Maintainers
-
-See https://gitlab.com/groups/drupaladmins/devel/-/group_members.

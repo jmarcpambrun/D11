@@ -2,23 +2,17 @@
   "name": "drupal/devel",
   "description": "Various blocks, pages, and functions for developers.",
   "type": "drupal-module",
-  "support": {
-    "issues": "https://gitlab.com/drupalspoons/devel/-/issues",
-    "slack": "https://drupal.slack.com/archives/C012WAW1MH6",
-    "source": "https://gitlab.com/drupalspoons/devel"
-  },
   "license": "GPL-2.0-or-later",
   "prefer-stable": true,
   "require": {
     "php": ">=8.4",
-    "symfony/var-dumper": "^7 || ^8",
-    "doctrine/common": "^2.7 || ^3.4"
+    "symfony/var-dumper": "^7 || ^8"
   },
   "require-dev": {
     "drush/drush": "^13 || ^14",
     "firephp/firephp-core": "^0.5.3",
     "drupal/navigation_extra_tools": "^1.3.2",
-    "drupal/toolbar": "*"
+    "drupal/toolbar": "^2"
   },
   "conflict": {
     "drush/drush": "<13.7.0",

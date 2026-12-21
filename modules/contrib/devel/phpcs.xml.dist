@@ -48,8 +48,6 @@
   <rule ref="Drupal.NamingConventions.ValidFunctionName.InvalidPrefix"><severity>0</severity></rule>
   <!-- Fixing this makes the code look worse. Constants already start with DEVEL_ -->
   <rule ref="DrupalPractice.Constants.GlobalDefine.GlobalConstant"><severity>0</severity></rule>
-  <!-- This module is allowed to use debug code -->
-  <rule ref="MySource.Debug.DebugCode.Found"><severity>0</severity></rule>
   <!-- Commented out code triggers this. Long lived, commented out code is useful. https://gitlab.com/drupalspoons/devel/-/jobs/3439809881 -->
   <rule ref="Drupal.WhiteSpace.ScopeIndent.Incorrect"><severity>0</severity></rule>
   <!-- Some classes have self-explanatory names -->

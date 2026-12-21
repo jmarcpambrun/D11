@@ -3,7 +3,7 @@ type: module
 description: 'Test pluggable dumpers.'
 package: Testing
 
-# Information added by Drupal.org packaging script on 2026-11-10
-version: '5.6.0-rc1'
+# Information added by Drupal.org packaging script on 2026-12-20
+version: '5.6.0-rc2'
 project: 'devel'
-datestamp: 1794316492
+datestamp: 1797738040

@@ -4,25 +4,23 @@ declare(strict_types=1);
 
 namespace Drupal\devel\Drush\Commands;
 
-use Drupal\Component\Uuid\Php;
+use Drupal\devel\Command\DevelUuidCommand as BaseDevelUuidCommand;
+use Drush\Commands\AutowireTrait;
 use Symfony\Component\Console\Attribute\AsCommand;
-use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
 
+/**
+ * Makes devel:uuid available to Drush 13 and 14.
+ *
+ * Drupal's dr discovers the parent class on its own. Attributes are not
+ * inherited, so #[AsCommand] is repeated here.
+ */
 #[AsCommand(
   name: self::NAME,
   description: 'Generate a Universally Unique Identifier (UUID).',
-  aliases: ['uuid', 'devel-uuid']
+  aliases: ['uuid', 'devel-uuid'],
 )]
-final class DevelUuidCommand extends Command {
+final class DevelUuidCommand extends BaseDevelUuidCommand {
 
-  public const NAME = 'devel:uuid';
-
-  protected function execute(InputInterface $input, OutputInterface $output): int {
-    $uuid = new Php();
-    $output->writeln($uuid->generate());
-    return Command::SUCCESS;
-  }
+  use AutowireTrait;
 
 }

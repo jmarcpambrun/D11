@@ -204,19 +204,19 @@ class MenuDevelGenerate extends DevelGenerateBase implements ContainerFactoryPlu
     $values['existing_menus']['__new-menu__'] = TRUE;
 
     if ($this->isNumber($values['num_menus']) == FALSE) {
-      throw new \Exception(dt('Invalid number of menus'));
+      throw new \Exception('Invalid number of menus');
     }
 
     if ($this->isNumber($values['num_links']) == FALSE) {
-      throw new \Exception(dt('Invalid number of links'));
+      throw new \Exception('Invalid number of links');
     }
 
     if ($this->isNumber($values['max_depth']) == FALSE || $values['max_depth'] > 9 || $values['max_depth'] < 1) {
-      throw new \Exception(dt('Invalid maximum link depth. Use a value between 1 and 9'));
+      throw new \Exception('Invalid maximum link depth. Use a value between 1 and 9');
     }
 
     if ($this->isNumber($values['max_width']) == FALSE || $values['max_width'] < 1) {
-      throw new \Exception(dt('Invalid maximum menu width. Use a positive numeric value.'));
+      throw new \Exception('Invalid maximum menu width. Use a positive numeric value.');
     }
 
     return $values;
@@ -361,7 +361,7 @@ class MenuDevelGenerate extends DevelGenerateBase implements ContainerFactoryPlu
             $menuLinkContent->set('title', $node['title']);
             break;
           }
-
+          // Fall through to an external link if no node was found.
         case 'external':
           $link->setValue(['uri' => 'https://www.example.com/']);
           break;

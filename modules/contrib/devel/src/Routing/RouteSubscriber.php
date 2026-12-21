@@ -81,7 +81,7 @@ class RouteSubscriber extends RouteSubscriberBase {
           '_title' => 'Devel Load',
         ])
         ->addRequirements([
-          '_permission' => 'access devel information',
+          '_permission' => 'access sensitive devel information',
         ])
         ->setOption('_admin_route', TRUE)
         ->setOption('_devel_entity_type_id', $entity_type->id());
@@ -123,7 +123,7 @@ class RouteSubscriber extends RouteSubscriberBase {
         '_title' => 'Devel Load (with references)',
       ])
       ->addRequirements([
-        '_permission' => 'access devel information',
+        '_permission' => 'access sensitive devel information',
       ])
       ->setOption('_admin_route', TRUE)
       ->setOption('_devel_entity_type_id', $entity_type_id)
@@ -151,7 +151,7 @@ class RouteSubscriber extends RouteSubscriberBase {
           '_title' => 'Devel Render',
         ])
         ->addRequirements([
-          '_permission' => 'access devel information',
+          '_permission' => 'access sensitive devel information',
         ])
         ->setOption('_admin_route', TRUE)
         ->setOption('_devel_entity_type_id', $entity_type->id());
@@ -183,7 +183,7 @@ class RouteSubscriber extends RouteSubscriberBase {
           '_title' => 'Entity type definition',
         ])
         ->addRequirements([
-          '_permission' => 'access devel information',
+          '_permission' => 'access sensitive devel information',
         ])
         ->setOption('_admin_route', TRUE)
         ->setOption('_devel_entity_type_id', $entity_type->id());
@@ -221,7 +221,7 @@ class RouteSubscriber extends RouteSubscriberBase {
         '_title' => 'Path aliases',
       ])
       ->addRequirements([
-        '_permission' => 'access devel information',
+        '_permission' => 'access sensitive devel information',
       ])
       ->setOption('_admin_route', TRUE)
       ->setOption('_devel_entity_type_id', $entity_type->id());

@@ -1,16 +1,16 @@
 include:
-  # Use CI from drupal.org https://git.drupalcode.org/project/gitlab_templates/
-  # This include centralizes our CI "golden path" https://docs.gitlab.com/ee/ci/yaml/#includefile
-  - remote: https://git.drupalcode.org/project/gitlab_templates/-/raw/default-ref/includes/include.drupalci.main.yml
-  - remote: https://git.drupalcode.org/project/gitlab_templates/-/raw/default-ref/includes/include.drupalci.variables.yml
-  - remote: https://git.drupalcode.org/project/gitlab_templates/-/raw/default-ref/includes/include.drupalci.hidden-variables.yml
-  - remote: https://git.drupalcode.org/project/gitlab_templates/-/raw/default-ref/includes/include.drupalci.workflows.yml
+  - project: $_GITLAB_TEMPLATES_REPO
+    ref: $_GITLAB_TEMPLATES_REF
+    file:
+      - '/includes/include.drupalci.main.yml'
+      - '/includes/include.drupalci.variables.yml'
+      - '/includes/include.drupalci.workflows.yml'
 
 # Start custom overrides.
 
 variables:
   # The default image for the current core major is older than our PHP floor.
-  _TARGET_PHP: "8.4"
+  _TARGET_PHP: "8.5"
   OPT_IN_TEST_NEXT_MAJOR: 1
   SKIP_CSPELL: 1
   # Show more log output.
@@ -18,9 +18,10 @@ variables:
   # Convenient, and we have no secrets.
   _SHOW_ENVIRONMENT_VARIABLES: 1
 
-composer:
-  before_script:
-    - composer config --global --auth github-oauth.github.com $GITHUB_TOKEN
+phpunit:
+  variables:
+    DRUPAL_DEPRECATION_FILTER_CONFIG: '{"projectIgnoreFile":"$CI_PROJECT_DIR/.deprecation-ignore.txt"}'
+
 phpunit (next major):
   variables:
     DRUPAL_DEPRECATION_FILTER_CONFIG: '{"projectIgnoreFile":"$CI_PROJECT_DIR/.deprecation-ignore.txt"}'

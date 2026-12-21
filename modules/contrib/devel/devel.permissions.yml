@@ -3,6 +3,41 @@ access devel information:
   title: 'Access developer information'
   restrict access: TRUE
 
+access sensitive devel information:
+  title: 'Access sensitive developer information'
+  description: 'View the state values, the session, the container parameters and the Devel tabs of entities. These pages can show secrets and entity data regardless of entity access.'
+  restrict access: TRUE
+
+administer devel settings:
+  title: 'Administer Devel settings'
+  description: 'Change the Devel settings and the Devel toolbar settings.'
+  restrict access: TRUE
+
+view configuration via devel:
+  title: 'View configuration via Devel'
+  description: 'View any configuration object in the Devel config editor. Configuration can contain secrets.'
+  restrict access: TRUE
+
+edit configuration via devel:
+  title: 'Edit configuration via Devel'
+  description: 'Edit and delete any configuration object in the Devel config editor. Warning: This is equivalent to full administrative access, e.g. to grant any permission to any role.'
+  restrict access: TRUE
+
+edit state via devel:
+  title: 'Edit state via Devel'
+  description: 'Change any state value in the Devel state editor.'
+  restrict access: TRUE
+
+reinstall modules via devel:
+  title: 'Reinstall modules via Devel'
+  description: 'Uninstall and reinstall modules. Warning: This deletes the data of the reinstalled modules.'
+  restrict access: TRUE
+
+use devel maintenance actions:
+  title: 'Use Devel maintenance actions'
+  description: 'Clear all caches, rebuild the router and run cron via Devel.'
+  restrict access: TRUE
+
 switch users:
   title: 'Switch users'
   description: 'Become any user on the site with just a click.'

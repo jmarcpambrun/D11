@@ -7,3 +7,7 @@
 
 # Contrib Toolbar, which is installed for tests on Drupal 12.
 %Code in toolbar\.module is deprecated in drupal:11\.5\.0%
+
+# Core's Toolbar module is deprecated in Drupal 11.5, but Devel still integrates
+# with it and tests that integration.
+%The module 'toolbar' is deprecated%

@@ -164,13 +164,6 @@ abstract class DevelGenerateBase extends PluginBase implements DevelGenerateBase
   }
 
   /**
-   * {@inheritdoc}
-   */
-  public function handleDrushParams($args) {
-
-  }
-
-  /**
    * Set a message for either drush or the web interface.
    *
    * @param string|\Drupal\Component\Render\MarkupInterface $msg

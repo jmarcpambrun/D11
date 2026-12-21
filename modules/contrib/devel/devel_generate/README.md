@@ -4,8 +4,8 @@ This module may be used to create entities that contain sample content. This is
 useful when showing off your site to a client, for example. Even if the content
 is not yet available, the site can show its look and feel and behavior.
 
-The sample entities may be created via the Web or via the included Drush commands
-like `drush genc`.
+The sample entities may be created via the Web or via the included `dr` commands
+like `dr genc`. The commands work in Drush 13 and 14 too.
 
 #### Recommended Modules
 
@@ -39,7 +39,7 @@ is to create your class extending `DevelGenerateBase` and following these steps:
     ````
 1. Implement the `settingsForm` method to create a form using the properties
 from the annotations.
-1. Implement the `handleDrushParams` method. It should return an array of
+1. Implement the `validateDrushParams` method. It should return an array of
 values.
 1. Implement the `generateElements` method. You can write here your business
 logic using the array of values.

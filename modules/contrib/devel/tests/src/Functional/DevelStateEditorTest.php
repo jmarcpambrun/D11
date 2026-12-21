@@ -75,14 +75,14 @@ class DevelStateEditorTest extends DevelBrowserTestBase {
     $this->assertSession()->elementExists('css', sprintf('tbody td:contains("%s")', 'devel.simple'), $table);
 
     // Ensure that the operations column and the actions buttons are not
-    // available for user without 'administer site configuration' permission.
+    // available for user without 'edit state via devel' permission.
     $headers = $table->findAll('css', 'thead th');
     $this->assertEquals(count($headers), 2, 'Correct number of table header cells found.');
     $this->assertElementsTextEquals($headers, ['Name', 'Value']);
     $this->assertSession()->elementNotExists('css', 'ul.dropbutton li a', $table);
 
     // Ensure that the operations column and the actions buttons are
-    // available for user with 'administer site configuration' permission.
+    // available for user with 'edit state via devel' permission.
     $this->drupalLogin($this->adminUser);
     $this->drupalGet('devel/state');
 

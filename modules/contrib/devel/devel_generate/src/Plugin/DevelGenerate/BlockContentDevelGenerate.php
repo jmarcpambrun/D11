@@ -60,7 +60,7 @@ class BlockContentDevelGenerate extends DevelGenerateBase implements ContainerFa
   protected ?ContentTranslationManagerInterface $contentTranslationManager = NULL;
 
   /**
-   * The Drush batch flag.
+   * Whether the batch is run from the command line.
    */
   protected bool $drushBatch = FALSE;
 
@@ -206,19 +206,19 @@ class BlockContentDevelGenerate extends DevelGenerateBase implements ContainerFa
     $selected_types = self::csvToArray($options['block_types']);
 
     if ($selected_types === []) {
-      throw new \Exception(dt('No Block content types available'));
+      throw new \Exception('No Block content types available');
     }
 
     $values['block_types'] = array_combine($selected_types, $selected_types);
     $block_types = array_filter($values['block_types']);
 
     if (!empty($values['kill']) && $block_types === []) {
-      throw new \Exception(dt('To delete content, please provide the Block content types (--bundles)'));
+      throw new \Exception('To delete content, please provide the Block content types (--bundles)');
     }
 
     // Checks for any missing block content types before generating blocks.
     if (array_diff($block_types, $all_types) !== []) {
-      throw new \Exception(dt('One or more block content types have been entered that don\'t exist on this site'));
+      throw new \Exception('One or more block content types have been entered that don\'t exist on this site');
     }
 
     if ($this->isBatch($values['num'])) {
@@ -276,10 +276,8 @@ class BlockContentDevelGenerate extends DevelGenerateBase implements ContainerFa
       'file' => $this->extensionPathResolver->getPath('module', 'devel_generate') . '/devel_generate.batch.inc',
     ];
 
+    // On the command line, the command runs the batch.
     batch_set($batch);
-    if ($this->drushBatch) {
-      drush_backend_batch_process();
-    }
   }
 
   /**
@@ -339,7 +337,7 @@ class BlockContentDevelGenerate extends DevelGenerateBase implements ContainerFa
             '@feedback' => $values['feedback'],
             '@rate' => ($values['feedback'] * 60) / ($now - $start),
           ];
-          $this->messenger->addStatus(dt('Completed @feedback blocks (@rate blocks/min)', $options));
+          $this->messenger->addStatus($this->t('Completed @feedback blocks (@rate blocks/min)', $options));
           $start = $now;
         }
       }

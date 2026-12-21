@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[RunTestsInSeparateProcesses]
 class DevelContainerInfoTest extends DevelBrowserTestBase {
 
-  use DevelWebAssertHelper;
+  use DevelWebAssertHelperTrait;
 
   /**
    * {@inheritdoc}

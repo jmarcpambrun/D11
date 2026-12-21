@@ -132,7 +132,7 @@ class DevelController extends ControllerBase {
    *   Array of page elements to render.
    */
   public function stateSystemPage(): array {
-    $can_edit = $this->currentUser->hasPermission('administer site configuration');
+    $can_edit = $this->currentUser->hasPermission('edit state via devel');
 
     $header = [
       'name' => $this->t('Name'),

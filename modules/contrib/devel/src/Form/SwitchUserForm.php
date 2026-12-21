@@ -57,6 +57,7 @@ class SwitchUserForm extends FormBase {
       '#type' => 'entity_autocomplete',
       '#title' => $this->t('Username'),
       '#placeholder' => $this->t('Enter username'),
+      '#attributes' => ['autocomplete' => 'off'],
       '#target_type' => 'user',
       '#selection_settings' => [
         'include_anonymous' => FALSE,

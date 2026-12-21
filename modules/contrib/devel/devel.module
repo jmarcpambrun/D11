@@ -74,90 +74,123 @@ function devel_set_handler($handlers) {
  *   error occurred.
  */
 function backtrace_error_handler($error_level, $message, ?string $filename = NULL, $line = NULL, ?array $context = NULL) {
-  // Hide stack trace and parameters from unqualified users.
-  if (!Drupal::currentUser()->hasPermission('access devel information')) {
-    // Do what core does in bootstrap.inc and errors.inc.
-    // (We need to duplicate the core code here rather than calling it
-    // to avoid having the backtrace_error_handler() on top of the call stack.)
+  // Deprecations are frequently raised while the container is constructing a
+  // service (e.g. when requesting a deprecated service). Checking permissions
+  // at that point can instantiate arbitrary services and cause circular
+  // references, so let core handle them.
+  if ($error_level & (E_DEPRECATED | E_USER_DEPRECATED)) {
+    _drupal_error_handler($error_level, $message, $filename, $line);
+    return;
+  }
+
+  // Prevent recursion if handling this error raises another one.
+  static $handling = FALSE;
+  if ($handling) {
+    _drupal_error_handler($error_level, $message, $filename, $line);
+    return;
+  }
+  $handling = TRUE;
+
+  try {
+    try {
+      $hasAccess = Drupal::currentUser()->hasPermission('access devel information');
+    }
+    catch (\Throwable) {
+      // The container or user storage is not usable right now; behave as for
+      // an unprivileged user.
+      $hasAccess = FALSE;
+    }
+
+    // Hide stack trace and parameters from unqualified users.
+    if (!$hasAccess) {
+      // Do what core does in bootstrap.inc and errors.inc.
+      // (We need to duplicate the core code here rather than calling it
+      // to avoid having the backtrace_error_handler() on top of the call stack.)
+      if ($error_level & error_reporting()) {
+        $types = drupal_error_levels();
+        [$severity_msg, $severity_level] = $types[$error_level];
+        $backtrace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
+        $caller = Error::getLastCaller($backtrace);
+
+        // We treat recoverable errors as fatal.
+        _drupal_log_error([
+          '%type' => isset($types[$error_level]) ? $severity_msg : 'Unknown error',
+          '@message' => $message,
+          '%function' => $caller['function'],
+          '%file' => $caller['file'],
+          '%line' => $caller['line'],
+          'severity_level' => $severity_level,
+          'backtrace' => $backtrace,
+          '@backtrace_string' => Error::formatBacktrace($backtrace),
+          'exception' => NULL,
+        ], $error_level == E_RECOVERABLE_ERROR);
+      }
+
+      return;
+    }
+
+    // Don't respond to the error if it was suppressed with a '@'.
+    if (error_reporting() == 0) {
+      return;
+    }
+
+    // Don't respond to warning caused by ourselves.
+    if (preg_match('#Cannot modify header information - headers already sent by \\([^\\)]*[/\\\\]devel[/\\\\]#', $message)) {
+      return;
+    }
+
     if ($error_level & error_reporting()) {
+      // Only write each distinct NOTICE message once, as repeats do not give any
+      // further information and can choke the page output.
+      if ($error_level == E_NOTICE) {
+        static $written = [];
+        if (!empty($written[$line][$filename][$message])) {
+          return;
+        }
+        $written[$line][$filename][$message] = TRUE;
+      }
+
       $types = drupal_error_levels();
       [$severity_msg, $severity_level] = $types[$error_level];
+
       $backtrace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
       $caller = Error::getLastCaller($backtrace);
-
-      // We treat recoverable errors as fatal.
-      _drupal_log_error([
+      $variables = [
         '%type' => isset($types[$error_level]) ? $severity_msg : 'Unknown error',
         '@message' => $message,
         '%function' => $caller['function'],
         '%file' => $caller['file'],
         '%line' => $caller['line'],
-        'severity_level' => $severity_level,
-        'backtrace' => $backtrace,
-      ], $error_level == E_RECOVERABLE_ERROR);
+      ];
+      $msg = t('%type: @message in %function (line %line of %file).', $variables);
+
+      // Show message if error_level is ERROR_REPORTING_DISPLAY_SOME or higher.
+      // (This is Drupal's error_level, which is different from $error_level,
+      // and we purposely ignore the difference between _SOME and _ALL,
+      // see #970688!)
+      if (Drupal::config('system.logging')->get('error_level') != 'hide') {
+        $error_handlers = devel_get_handlers();
+        if (!empty($error_handlers[DEVEL_ERROR_HANDLER_STANDARD])) {
+          Drupal::messenger()
+            ->addMessage($msg, ($severity_level <= RfcLogLevel::NOTICE ? MessengerInterface::TYPE_ERROR : MessengerInterface::TYPE_WARNING), TRUE);
+        }
+        if (!empty($error_handlers[DEVEL_ERROR_HANDLER_BACKTRACE_KINT])) {
+          $input = ddebug_backtrace(return: TRUE, pop: 1);
+          print Drupal::service('devel.dumper')
+            ->dumpOrExport(input: $input, name: $msg);
+        }
+        if (!empty($error_handlers[DEVEL_ERROR_HANDLER_BACKTRACE_DPM])) {
+          $input = ddebug_backtrace(return: TRUE, pop: 1);
+          Drupal::service('devel.dumper')
+            ->message(input: $input, name: $msg, type: MessengerInterface::TYPE_WARNING);
+        }
+      }
+
+      Drupal::logger('php')->log($severity_level, $msg);
     }
-
-    return;
   }
-
-  // Don't respond to the error if it was suppressed with a '@'.
-  if (error_reporting() == 0) {
-    return;
-  }
-
-  // Don't respond to warning caused by ourselves.
-  if (preg_match('#Cannot modify header information - headers already sent by \\([^\\)]*[/\\\\]devel[/\\\\]#', $message)) {
-    return;
-  }
-
-  if ($error_level & error_reporting()) {
-    // Only write each distinct NOTICE message once, as repeats do not give any
-    // further information and can choke the page output.
-    if ($error_level == E_NOTICE) {
-      static $written = [];
-      if (!empty($written[$line][$filename][$message])) {
-        return;
-      }
-      $written[$line][$filename][$message] = TRUE;
-    }
-
-    $types = drupal_error_levels();
-    [$severity_msg, $severity_level] = $types[$error_level];
-
-    $backtrace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
-    $caller = Error::getLastCaller($backtrace);
-    $variables = [
-      '%type' => isset($types[$error_level]) ? $severity_msg : 'Unknown error',
-      '@message' => $message,
-      '%function' => $caller['function'],
-      '%file' => $caller['file'],
-      '%line' => $caller['line'],
-    ];
-    $msg = t('%type: @message in %function (line %line of %file).', $variables);
-
-    // Show message if error_level is ERROR_REPORTING_DISPLAY_SOME or higher.
-    // (This is Drupal's error_level, which is different from $error_level,
-    // and we purposely ignore the difference between _SOME and _ALL,
-    // see #970688!)
-    if (Drupal::config('system.logging')->get('error_level') != 'hide') {
-      $error_handlers = devel_get_handlers();
-      if (!empty($error_handlers[DEVEL_ERROR_HANDLER_STANDARD])) {
-        Drupal::messenger()
-          ->addMessage($msg, ($severity_level <= RfcLogLevel::NOTICE ? MessengerInterface::TYPE_ERROR : MessengerInterface::TYPE_WARNING), TRUE);
-      }
-      if (!empty($error_handlers[DEVEL_ERROR_HANDLER_BACKTRACE_KINT])) {
-        $input = ddebug_backtrace(return: TRUE, pop: 1);
-        print Drupal::service('devel.dumper')
-          ->dumpOrExport(input: $input, name: $msg);
-      }
-      if (!empty($error_handlers[DEVEL_ERROR_HANDLER_BACKTRACE_DPM])) {
-        $input = ddebug_backtrace(return: TRUE, pop: 1);
-        Drupal::service('devel.dumper')
-          ->message(input: $input, name: $msg, type: MessengerInterface::TYPE_WARNING);
-      }
-    }
-
-    Drupal::logger('php')->log($severity_level, $msg);
+  finally {
+    $handling = FALSE;
   }
 }
 

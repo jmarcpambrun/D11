@@ -74,7 +74,7 @@ class MediaDevelGenerate extends DevelGenerateBase implements ContainerFactoryPl
   protected ExtensionPathResolver $extensionPathResolver;
 
   /**
-   * The Drush batch flag.
+   * Whether the batch is run from the command line.
    */
   protected bool $drushBatch = FALSE;
 
@@ -248,9 +248,9 @@ class MediaDevelGenerate extends DevelGenerateBase implements ContainerFactoryPl
         $this->createMediaItem($values);
         if (isset($values['feedback']) && $i % $values['feedback'] == 0) {
           $now = time();
-          $this->messenger->addStatus(dt('Completed !feedback media items (!rate media/min)', [
-            '!feedback' => $values['feedback'],
-            '!rate' => ($values['feedback'] * 60) / ($now - $start),
+          $this->messenger->addStatus($this->t('Completed @feedback media items (@rate media/min)', [
+            '@feedback' => $values['feedback'],
+            '@rate' => ($values['feedback'] * 60) / ($now - $start),
           ]));
           $start = $now;
         }
@@ -298,11 +298,8 @@ class MediaDevelGenerate extends DevelGenerateBase implements ContainerFactoryPl
       'finished' => 'devel_generate_batch_finished',
       'file' => $this->extensionPathResolver->getPath('module', 'devel_generate') . '/devel_generate.batch.inc',
     ];
+    // On the command line, the command runs the batch.
     batch_set($batch);
-
-    if ($this->drushBatch) {
-      drush_backend_batch_process();
-    }
   }
 
   /**
@@ -396,7 +393,7 @@ class MediaDevelGenerate extends DevelGenerateBase implements ContainerFactoryPl
     $requested_media_types = self::csvToArray($options['media-types'] ?: $all_media_types);
 
     if ($requested_media_types === []) {
-      throw new \Exception(dt('No media types available'));
+      throw new \Exception('No media types available');
     }
 
     // Check for any missing media type.
