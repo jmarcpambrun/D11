@@ -56,6 +56,18 @@ class ChatInputTest extends TestCase {
   }
 
   /**
+   * Test that forceSynchronous defaults to FALSE and can be toggled.
+   */
+  public function testForceSynchronous(): void {
+    $input = $this->getInput();
+    $this->assertFalse($input->isForceSynchronous());
+    $input->setForceSynchronous(TRUE);
+    $this->assertTrue($input->isForceSynchronous());
+    $input->setForceSynchronous(FALSE);
+    $this->assertFalse($input->isForceSynchronous());
+  }
+
+  /**
    * Helper function to get the events.
    *
    * @return \PHPUnit\Framework\MockObject\MockObject|\Drupal\ai\OperationType\Chat\ChatInput

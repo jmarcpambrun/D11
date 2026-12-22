@@ -107,3 +107,24 @@ function ai_post_update_15002(&$sandbox): void {
 
   $config_entity_updater->update($sandbox, 'ai_guardrail', $callback);
 }
+
+/**
+ * Add log_flagged_topics to existing Restrict to Topic guardrails.
+ */
+function ai_post_update_16001(&$sandbox): void {
+  $config_entity_updater = \Drupal::classResolver(ConfigEntityUpdater::class);
+  $callback = function (AiGuardrailEntityInterface $guardrail) {
+    if ($guardrail->get('guardrail') !== 'restrict_to_topic') {
+      return FALSE;
+    }
+    $settings = $guardrail->get('guardrail_settings') ?? [];
+    if (array_key_exists('log_flagged_topics', $settings)) {
+      return FALSE;
+    }
+    $settings['log_flagged_topics'] = FALSE;
+    $guardrail->set('guardrail_settings', $settings);
+    return TRUE;
+  };
+
+  $config_entity_updater->update($sandbox, 'ai_guardrail', $callback);
+}

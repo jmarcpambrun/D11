@@ -216,10 +216,15 @@ class AiAssistantApiRunner {
   /**
    * Sets an assistant message. Because of streaming this is post render.
    *
+   * Empty (tool-only) turns are skipped so they don't drop real messages.
+   *
    * @param string $message
    *   The message to set.
    */
   public function setAssistantMessage($message) {
+    if (trim((string) $message) === '') {
+      return;
+    }
     // If session is set, we store the assistant message.
     if ($this->shouldStoreSession()) {
       $this->addMessageToSession('assistant', $message);

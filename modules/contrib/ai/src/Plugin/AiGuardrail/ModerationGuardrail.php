@@ -97,7 +97,7 @@ final class ModerationGuardrail extends AiGuardrailPluginBase implements Configu
       '#type' => 'select',
       '#title' => $this->t('Moderation provider and model'),
       '#description' => $this->t('The moderation provider and model used to evaluate the input. Leave as "- None -" to use the default moderation provider configured for the site.'),
-      '#options' => $this->getAiPluginManager()->getSimpleProviderModelOptions('moderation'),
+      '#options' => $this->getAiPluginManager()->getGroupedProviderModelOptions('moderation'),
       '#default_value' => $this->configuration['moderation_model'] ?? '',
     ];
 

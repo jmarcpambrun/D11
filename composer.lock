@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ab79d73179a33641adc3ae13c3eb89ce",
+    "content-hash": "c8639d4aaf31d5a5ab7bab0f10ca7188",
     "packages": [
         {
             "name": "albertofem/rsync-lib",
@@ -2448,17 +2448,17 @@
         },
         {
             "name": "drupal/ai",
-            "version": "1.6.0-rc1",
+            "version": "1.6.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/ai.git",
-                "reference": "1.6.0-rc1"
+                "reference": "1.6.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/ai-1.6.0-rc1.zip",
-                "reference": "1.6.0-rc1",
-                "shasum": "ffc092a470221c812df6d1f038aceefd4ed8efc8"
+                "url": "https://ftp.drupal.org/files/projects/ai-1.6.0.zip",
+                "reference": "1.6.0",
+                "shasum": "30c311878ebfb75e6781bb34b34abd4d7028d33e"
             },
             "require": {
                 "drupal/ai_ckeditor": "^1.4",
@@ -2503,11 +2503,11 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.6.0-rc1",
-                    "datestamp": "1797253493",
+                    "version": "1.6.0",
+                    "datestamp": "1797870984",
                     "security-coverage": {
-                        "status": "not-covered",
-                        "message": "RC releases are not covered by Drupal security advisories."
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
                     }
                 }
             },
@@ -2602,7 +2602,7 @@
                 }
             ],
             "description": "AI module for Drupal",
-            "homepage": "https://www.drupal.org/project/ai",
+            "homepage": "https://classic.drupal.org/project/ai",
             "keywords": [
                 "Actively maintained",
                 "Automation"
@@ -22725,7 +22725,6 @@
     "aliases": [],
     "minimum-stability": "RC",
     "stability-flags": {
-        "drupal/ai": 5,
         "drupal/ai_agents": 5,
         "drupal/ai_ckeditor": 10,
         "drupal/ai_media_image": 15,

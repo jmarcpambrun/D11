@@ -35,6 +35,10 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
  * included), keeps a current selection that no longer qualifies visible and
  * marked, and validates the selection, including a resolved Default.
  *
+ * Set #group_by_provider to TRUE to render the provider/model select with one
+ * optgroup per provider once two or more providers are listed. It is off by
+ * default, so the select's #options stay a flat list for existing callers.
+ *
  * @see \Drupal\Core\Render\Element\FormElementBase
  */
 #[FormElement('ai_provider_configuration')]
@@ -61,6 +65,7 @@ class AiProviderConfiguration extends FormElementBase {
       '#capabilities' => [],
       '#show_capabilities' => FALSE,
       '#capability_details_callback' => NULL,
+      '#group_by_provider' => FALSE,
     ];
   }
 
@@ -302,6 +307,13 @@ class AiProviderConfiguration extends FormElementBase {
     $config_wrapper_id = static::getConfigWrapperId($element['#parents']);
     $config_parents = array_merge($element['#parents'], ['config']);
 
+    // Grouping is opt-in so the flat #options structure stays backwards
+    // compatible. Group after flat-list lookups so extra options can be
+    // appended first. See https://www.drupal.org/i/3586725.
+    $select_options = !empty($element['#group_by_provider'])
+      ? $provider_manager->groupProviderModelOptions($options)
+      : $options;
+
     // Build the provider/model select dropdown.
     // Use nested parents so the element value can be an array structure.
     $select_element = [
@@ -310,7 +322,7 @@ class AiProviderConfiguration extends FormElementBase {
       // control, so the select gets its own for screen readers.
       '#title' => !empty($element['#title']) ? $element['#title'] : new TranslatableMarkup('Provider and model'),
       '#title_display' => 'invisible',
-      '#options' => $options,
+      '#options' => $select_options,
       '#default_value' => $selected_value,
       '#required' => $element['#required'] ?? FALSE,
       '#ajax' => [

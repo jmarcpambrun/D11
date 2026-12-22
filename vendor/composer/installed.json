@@ -2551,18 +2551,18 @@
         },
         {
             "name": "drupal/ai",
-            "version": "1.6.0-rc1",
-            "version_normalized": "1.6.0.0-RC1",
+            "version": "1.6.0",
+            "version_normalized": "1.6.0.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/ai.git",
-                "reference": "1.6.0-rc1"
+                "reference": "1.6.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/ai-1.6.0-rc1.zip",
-                "reference": "1.6.0-rc1",
-                "shasum": "ffc092a470221c812df6d1f038aceefd4ed8efc8"
+                "url": "https://ftp.drupal.org/files/projects/ai-1.6.0.zip",
+                "reference": "1.6.0",
+                "shasum": "30c311878ebfb75e6781bb34b34abd4d7028d33e"
             },
             "require": {
                 "drupal/ai_ckeditor": "^1.4",
@@ -2607,11 +2607,11 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.6.0-rc1",
-                    "datestamp": "1797253493",
+                    "version": "1.6.0",
+                    "datestamp": "1797870984",
                     "security-coverage": {
-                        "status": "not-covered",
-                        "message": "RC releases are not covered by Drupal security advisories."
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
                     }
                 }
             },
@@ -2707,7 +2707,7 @@
                 }
             ],
             "description": "AI module for Drupal",
-            "homepage": "https://www.drupal.org/project/ai",
+            "homepage": "https://classic.drupal.org/project/ai",
             "keywords": [
                 "Actively maintained",
                 "Automation"

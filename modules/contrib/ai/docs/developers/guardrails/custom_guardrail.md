@@ -247,6 +247,24 @@ class MaxWordCount extends AiGuardrailPluginBase implements OperationAwareGuardr
 }
 ```
 
+### GuardrailEntityIdAwareInterface
+
+Several guardrail entities can use the same plugin, and a plugin only receives its settings. Implement this interface when your plugin must report which guardrail acted, for example in a log message. `AiGuardrail::getGuardrail()` calls `setGuardrailEntityId()` with the entity ID. The ID is `NULL` while the entity has no ID yet, and the method isn't called when the plugin is created without an entity.
+
+```php
+use Drupal\ai\Guardrail\GuardrailEntityIdAwareInterface;
+
+class MaxWordCount extends AiGuardrailPluginBase implements GuardrailEntityIdAwareInterface {
+
+  protected ?string $guardrailEntityId = NULL;
+
+  public function setGuardrailEntityId(?string $guardrail_entity_id): void {
+    $this->guardrailEntityId = $guardrail_entity_id;
+  }
+
+}
+```
+
 ### DecisionGuardrailInterface
 
 To run on [Decision](../call_decision.md#decision-guardrails) requests, implement `DecisionGuardrailInterface`. It extends `OperationAwareGuardrailInterface` with typed `processDecisionInput()` and `processDecisionOutput()` methods. Declare the phases you check with `supportsOperation('decision', $phase)`, return only `PassResult` or `StopResult`, and don't modify the input or output. The Decision handler rejects any other plugin with `AiSetupFailureException`.

@@ -243,6 +243,77 @@ final class AiProviderPluginManager extends DefaultPluginManager {
   }
 
   /**
+   * Same as getSimpleProviderModelOptions(), grouped into optgroups.
+   *
+   * The flat list repeats the provider name in every label and runs to dozens
+   * of entries once more than one provider is configured, which makes the
+   * select hard to scan. This returns the same option keys, nested one level
+   * under the provider label so Form API renders an optgroup per provider,
+   * with the redundant provider prefix dropped from the model labels.
+   *
+   * Callers that iterate the options rather than handing them to a select
+   * should keep using getSimpleProviderModelOptions().
+   *
+   * @param string $operation_type
+   *   The operation type.
+   * @param bool $empty
+   *   If empty choices should be included.
+   * @param bool $setup
+   *   If the provider should be required to be setup.
+   * @param array $capabilities
+   *   The capabilities the provider should have.
+   * @param bool $strict_capabilities
+   *   Whether manually configured models must declare every capability too.
+   *   See getModelsWithCapabilities().
+   *
+   * @return array
+   *   Options grouped by provider label. Keys that are not in
+   *   "provider__model" form, such as the empty choice, stay ungrouped at the
+   *   top. A single provider is left flat, where an optgroup header would add
+   *   a line without adding information.
+   */
+  public function getGroupedProviderModelOptions(string $operation_type, bool $empty = TRUE, bool $setup = TRUE, array $capabilities = [], bool $strict_capabilities = FALSE): array {
+    $options = $this->getSimpleProviderModelOptions($operation_type, $empty, $setup, $capabilities, $strict_capabilities);
+    return $this->groupProviderModelOptions($options);
+  }
+
+  /**
+   * Groups flat provider/model options into optgroups.
+   *
+   * @param array<string, string|\Stringable> $options
+   *   A flat provider/model options list.
+   *
+   * @return array<string, string|\Stringable|array<string, string|\Stringable>>
+   *   Options grouped by provider label when multiple providers are present.
+   */
+  public function groupProviderModelOptions(array $options): array {
+    $definitions = $this->getDefinitions();
+    $ungrouped = [];
+    $grouped = [];
+
+    foreach ($options as $key => $label) {
+      $parts = explode('__', (string) $key, 2);
+      if (count($parts) !== 2 || !isset($definitions[$parts[0]])) {
+        $ungrouped[$key] = $label;
+        continue;
+      }
+      $provider_label = (string) $definitions[$parts[0]]['label'];
+      $model_label = (string) $label;
+      $prefix = $provider_label . ' - ';
+      if (str_starts_with($model_label, $prefix)) {
+        $model_label = substr($model_label, strlen($prefix));
+      }
+      $grouped[$provider_label][$key] = $model_label;
+    }
+
+    if (count($grouped) < 2) {
+      return $options;
+    }
+
+    return $ungrouped + $grouped;
+  }
+
+  /**
    * Loads the actual provider from a simple option.
    *
    * @param string $option

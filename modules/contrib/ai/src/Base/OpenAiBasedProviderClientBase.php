@@ -60,6 +60,7 @@ use Drupal\ai\Traits\OperationType\EmbeddingsTrait;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Stream;
 use OpenAI\Client;
+use OpenAI\Exceptions\RateLimitException;
 use OpenAI\Responses\Meta\MetaInformation;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
@@ -384,8 +385,12 @@ abstract class OpenAiBasedProviderClientBase extends AiProviderClientBase implem
         $chat_output = new ChatOutput($message, $response, []);
       }
       // If we are in a fibre, we will use a streamed response as the SDK
-      // doesn't support direct async.
-      elseif (\Fiber::getCurrent() && in_array(AiProviderCapability::StreamChatOutput, $this->getSupportedCapabilities())) {
+      // doesn't support direct async. The stream is consumed here and a
+      // normal message is returned, so this is transport only, not streamed
+      // output. Skip this branch if the caller explicitly requested
+      // synchronous transport, or if the provider does not declare
+      // ChatFiberSupport.
+      elseif (\Fiber::getCurrent() && !($input instanceof ChatInput && $input->isForceSynchronous()) && in_array(AiProviderCapability::ChatFiberSupport, $this->getSupportedCapabilities())) {
         $payload['stream_options'] = [
           'include_usage' => TRUE,
         ];
@@ -1151,6 +1156,18 @@ abstract class OpenAiBasedProviderClientBase extends AiProviderClientBase implem
    * @throws \Exception
    */
   protected function handleApiException(\Exception $e): void {
+    // From openai-php/client 0.16, every HTTP 429 response is thrown as a
+    // RateLimitException with a fixed message, before the error body is read,
+    // so the message checks below never match it. OpenAI also answers with a
+    // 429 when the quota is used up, so look at the body to tell them apart.
+    if ($e instanceof RateLimitException) {
+      $body = (string) $e->response->getBody();
+      if (str_contains($body, 'insufficient_quota') || str_contains($body, 'You exceeded your current quota')) {
+        $error = json_decode($body, TRUE);
+        throw new AiQuotaException($error['error']['message'] ?? $e->getMessage(), $e->getCode(), $e);
+      }
+      throw new AiRateLimitException($e->getMessage(), $e->getCode(), $e);
+    }
     if (strpos($e->getMessage(), 'Request too large') !== FALSE || strpos($e->getMessage(), 'Too Many Requests') !== FALSE) {
       throw new AiRateLimitException($e->getMessage());
     }

@@ -159,7 +159,7 @@ class ModerationConfigurations extends ConfigFormBase {
     ];
 
     // Get all moderation models.
-    $moderation_models = $this->providerManager->getSimpleProviderModelOptions('moderation');
+    $moderation_models = $this->providerManager->getGroupedProviderModelOptions('moderation');
     // Get all providers for chat.
     $providers = $this->providerManager->getProvidersForOperationType('chat');
     $options = [];

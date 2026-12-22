@@ -300,7 +300,7 @@ final class AiAssistantForm extends EntityForm {
         }
 
         // Remove own agent if it exists.
-        if (isset($agent_options[$entity->id()])) {
+        if (!$entity->isNew() && isset($agent_options[$entity->id()])) {
           unset($agent_options[$entity->id()]);
         }
 
