@@ -67,7 +67,7 @@
         "drupal/eca_ui": "3.1.0",
         "drupal/eca_webform": "2.0.2",
         "drupal/encrypt": "^3.4",
-        "drupal/entity": "^1.8",
+        "drupal/entity": "^1.9",
         "drupal/entity_browser": "^2.18",
         "drupal/entity_print": "^2.21",
         "drupal/entity_reference_revisions": "^1.15",
