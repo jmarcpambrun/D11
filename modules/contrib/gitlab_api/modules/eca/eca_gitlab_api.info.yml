@@ -7,7 +7,7 @@ dependencies:
   - eca:eca (>=3.1)
   - gitlab_api:gitlab_api
 
-# Information added by Drupal.org packaging script on 2026-12-12
-version: '3.0.0-alpha2'
+# Information added by Drupal.org packaging script on 2026-12-21
+version: '3.0.0-rc1'
 project: 'gitlab_api'
-datestamp: 1797077843
+datestamp: 1797867289
