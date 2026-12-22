@@ -8,7 +8,7 @@
  * - book_test.debug_book_navigation_cache_context: Used in NodeQueryAlterTest
  *   to enable the node_access_all grant realm.
  *
- * @see \Drupal\Tests\book\Functional\BookTest::testBookNavigationCacheContext()
+ * @see \Drupal\Tests\book\Functional\BookGeneralTest::testBookNavigationCacheContext()
  */
 
 use Drupal\Core\Hook\Attribute\LegacyHook;
@@ -25,7 +25,7 @@ function book_test_page_attachments(array &$page): void {
 /**
  * Implements hook_entity_type_build().
  *
- * @see \Drupal\Tests\book\Functional\BookTest::testBookWithFieldViolations()
+ * @see \Drupal\Tests\book\Functional\BookGeneralTest::testBookWithFieldViolations()
  */
 #[LegacyHook]
 function book_test_entity_type_build(array &$entity_types): void {

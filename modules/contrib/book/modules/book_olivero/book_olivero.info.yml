@@ -1,12 +1,12 @@
 name: Book Olivero
 type: module
 description: 'Provides styling and templates for Olivero theme.'
-core_version_requirement: ^11.2
+core_version_requirement: ^11.2 || ^12
 package: Book
 dependencies:
   - book:book
 
-# Information added by Drupal.org packaging script on 2026-10-09
-version: '3.0.8'
+# Information added by Drupal.org packaging script on 2026-12-20
+version: '3.0.9'
 project: 'book'
-datestamp: 1791557391
+datestamp: 1797790468

@@ -2,10 +2,6 @@
 
 namespace Drupal\book\Hook;
 
-use Drupal\book\Access\BookNodeOutlineAccessCheck;
-use Drupal\book\BookHelperTrait;
-use Drupal\book\BookManagerInterface;
-use Drupal\book\BookInterface;
 use Drupal\Core\Access\AccessResultAllowed;
 use Drupal\Core\Access\AccessResultForbidden;
 use Drupal\Core\Config\ConfigFactoryInterface;
@@ -13,11 +9,18 @@ use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\Hook\Order\Order;
+use Drupal\Core\Logger\LoggerChannelTrait;
+use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
-use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\book\Access\BookNodeOutlineAccessCheck;
+use Drupal\book\BookHelperTrait;
+use Drupal\book\BookInterface;
+use Drupal\book\BookManagerInterface;
+use Drupal\book\Entity\Node\Book;
 use Drupal\node\Entity\Node;
 use Drupal\node\NodeInterface;
 use Drupal\node\NodeTypeInterface;
@@ -30,6 +33,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 class BookHooks {
 
   use BookHelperTrait;
+  use LoggerChannelTrait;
   use StringTranslationTrait;
 
   public function __construct(
@@ -136,14 +140,23 @@ class BookHooks {
    * custom bundle class defined. This approach allows other modules to define
    * their own bundle classes extending Node without conflicts.
    */
-  #[Hook('entity_bundle_info_alter')]
+  #[Hook('entity_bundle_info_alter', order: Order::Last)]
   public function entityBundleInfoAlter(array &$bundles): void {
     $allowed_types = $this->configFactory->get('book.settings')->get('allowed_types') ?? [];
     foreach ($allowed_types as $type_config) {
       $type = $type_config['content_type'] ?? NULL;
-      // Only set the Book class if no custom bundle class is defined.
-      if ($type && isset($bundles['node'][$type]) && !isset($bundles['node'][$type]['class'])) {
-        $bundles['node'][$type]['class'] = 'Drupal\book\Entity\Node\Book';
+      if (!$type || !isset($bundles['node'][$type])) {
+        continue;
+      }
+      if (!isset($bundles['node'][$type]['class'])) {
+        $bundles['node'][$type]['class'] = Book::class;
+      }
+      elseif (!is_a($bundles['node'][$type]['class'], BookInterface::class, TRUE)) {
+        $this->getLogger('book')
+          ->warning('The bundle class %class for node type %type does not implement \Drupal\book\BookInterface.', [
+            '%class' => $bundles['node'][$type]['class'],
+            '%type' => $type,
+          ]);
       }
     }
   }

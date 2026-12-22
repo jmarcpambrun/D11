@@ -33,6 +33,7 @@ class BookSettingsFormTest extends KernelTestBase {
     'field',
     'node',
     'system',
+    'filter',
     'text',
     'user',
   ];
@@ -42,7 +43,10 @@ class BookSettingsFormTest extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
-    $this->installConfig(['book', 'book_content_type', 'node']);
+    $this->installEntitySchema('user');
+    $this->installEntitySchema('node');
+    $this->installSchema('node', ['node_access']);
+    $this->installConfig(['book', 'book_content_type', 'node', 'filter']);
     $this->createContentType(['type' => 'chapter']);
     $this->createContentType(['type' => 'page']);
 

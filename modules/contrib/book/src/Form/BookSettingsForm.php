@@ -142,6 +142,27 @@ class BookSettingsForm extends ConfigFormBase {
       '#config_target' => 'book.settings:use_alternative_form',
     ];
 
+    $form['limit_top_level_book'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Limit top level book pages to specific content types'),
+      '#description' => $this->t('Only the selected content types may be used to create a new book.'),
+      '#default_value' => $config->get('limit_top_level_book'),
+      '#config_target' => 'book.settings:limit_top_level_book',
+    ];
+
+    $form['top_level_types'] = [
+      '#type' => 'checkboxes',
+      '#title' => $this->t('Content types allowed as top level book pages'),
+      '#options' => $types,
+      '#default_value' => $config->get('top_level_types') ?? [],
+      '#config_target' => 'book.settings:top_level_types',
+      '#states' => [
+        'visible' => [
+          ':input[name="limit_top_level_book"]' => ['checked' => TRUE],
+        ],
+      ],
+    ];
+
     if ($this->moduleHandler->moduleExists('pathauto')) {
       $form['update_child_aliases'] = [
         '#type' => 'checkbox',
@@ -172,6 +193,10 @@ class BookSettingsForm extends ConfigFormBase {
       static fn (array $type_data) => !empty($type_data['content_type']) && $type_data['child_type'] !== NULL
     ));
     $form_state->setValue('allowed_types', $allowed_types);
+
+    // Checkboxes return a keyed array; keep only the checked values.
+    $top_level_types = array_values(array_filter($form_state->getValue('top_level_types')));
+    $form_state->setValue('top_level_types', $top_level_types);
 
     parent::validateForm($form, $form_state);
   }

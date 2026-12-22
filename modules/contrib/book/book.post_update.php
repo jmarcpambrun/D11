@@ -208,3 +208,16 @@ function book_post_update_fix_book_navigation_book_select_setting(&$sandbox): vo
     return TRUE;
   });
 }
+
+/**
+ * Add default values for limit_top_level_book and top_level_types settings.
+ */
+function book_post_update_add_limit_top_level_book_setting(): void {
+  $config = \Drupal::configFactory()->getEditable('book.settings');
+  if ($config->get('limit_top_level_book') === NULL) {
+    $config
+      ->set('limit_top_level_book', FALSE)
+      ->set('top_level_types', [])
+      ->save();
+  }
+}

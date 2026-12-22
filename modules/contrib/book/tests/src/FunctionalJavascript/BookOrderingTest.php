@@ -82,11 +82,11 @@ class BookOrderingTest extends BookJavascriptBaseTest {
     $this->assertSession()->pageTextNotContains('You have unsaved changes.');
 
     // Drag and drop the '1st page' row over the '2nd page' row.
-    $dragged = $this->xpath("//tr[@data-drupal-selector='edit-table-book-admin-{$page1->id()}']//a[@class='tabledrag-handle']")[0];
-    $target = $this->xpath("//tr[@data-drupal-selector='edit-table-book-admin-{$page2->id()}']//a[@class='tabledrag-handle']")[0];
+    $dragged = $this->getSession()->getPage()->findAll('xpath', "//tr[@data-drupal-selector='edit-table-book-admin-{$page1->id()}']//a[@class='tabledrag-handle']")[0];
+    $target = $this->getSession()->getPage()->findAll('xpath', "//tr[@data-drupal-selector='edit-table-book-admin-{$page2->id()}']//a[@class='tabledrag-handle']")[0];
     $dragged->dragTo($target);
 
-    // Give javascript some time to manipulate the DOM.
+    // Give JavaScript some time to manipulate the DOM.
     $this->assertJsCondition('jQuery(".tabledrag-changed-warning").is(":visible")');
 
     // Check that the 'unsaved changes' text appeared in the message area.
@@ -97,7 +97,7 @@ class BookOrderingTest extends BookJavascriptBaseTest {
     $this->assertOrderInPage(['2nd page', '1st page', '3rd level page', '4th level page']);
 
     $this->submitForm([], 'Save book pages');
-    $this->assertSession()->pageTextContains(new FormattableMarkup('Updated book @book.', ['@book' => $book->getTitle()]));
+    $this->assertSession()->pageTextContains((string) new FormattableMarkup('Updated book @book.', ['@book' => $book->getTitle()]));
 
     // Check that page reordering was done in the backend for drag-n-drop.
     $page1 = Node::load($page1->id());
@@ -136,7 +136,7 @@ class BookOrderingTest extends BookJavascriptBaseTest {
     $this->assertFalse($weight_select4->isVisible());
 
     $this->submitForm([], 'Save book pages');
-    $this->assertSession()->pageTextContains(new FormattableMarkup('Updated book @book.', ['@book' => $book->getTitle()]));
+    $this->assertSession()->pageTextContains((string) new FormattableMarkup('Updated book @book.', ['@book' => $book->getTitle()]));
 
     // Check that the '1st page' is first again.
     $this->assertOrderInPage(['2nd page', '3rd level page', '4th level page', '1st page']);

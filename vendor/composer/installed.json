@@ -3775,32 +3775,31 @@
         },
         {
             "name": "drupal/book",
-            "version": "3.0.8",
-            "version_normalized": "3.0.8.0",
+            "version": "3.0.9",
+            "version_normalized": "3.0.9.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/book.git",
-                "reference": "3.0.8"
+                "reference": "3.0.9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/book-3.0.8.zip",
-                "reference": "3.0.8",
-                "shasum": "6bb74a4e71dd17a47bc930123f6714edfcb659ec"
+                "url": "https://ftp.drupal.org/files/projects/book-3.0.9.zip",
+                "reference": "3.0.9",
+                "shasum": "c1a0c66ab16f1144ae0a8c619d5ba12dde673a13"
             },
             "require": {
-                "drupal/core": "^11.2 || ^12",
-                "ext-pdo": "*"
+                "drupal/core": "^11.2 || ^12"
             },
             "require-dev": {
-                "drupal/pathauto": "^1.14",
-                "drupal/search_api": "^1.40"
+                "drupal/pathauto": "^1.16",
+                "drupal/search_api": "^1.44"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "3.0.8",
-                    "datestamp": "1791557389",
+                    "version": "3.0.9",
+                    "datestamp": "1797899811",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -3830,6 +3829,9 @@
             ],
             "description": "A book is a set of nodes tied together in a hierarchical structure, with chapters, sections, and subsections.",
             "homepage": "https://drupal.org/project/book",
+            "keywords": [
+                "Actively maintained"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/book",
                 "issues": "https://drupal.org/project/issues/book"

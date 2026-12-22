@@ -24,6 +24,7 @@ class BookManagerTest extends KernelTestBase {
     'system',
     'user',
     'field',
+    'filter',
     'text',
     'node',
     'book',
@@ -42,7 +43,7 @@ class BookManagerTest extends KernelTestBase {
     $this->installEntitySchema('node');
     $this->installSchema('node', 'node_access');
     $this->installSchema('book', ['book']);
-    $this->installConfig(['node', 'book', 'book_content_type', 'field']);
+    $this->installConfig(['node', 'filter', 'book', 'book_content_type', 'field']);
     $this->container->get('current_user')->setAccount($this->createUser(['administer book outlines']));
 
     $config_factory = \Drupal::configFactory();

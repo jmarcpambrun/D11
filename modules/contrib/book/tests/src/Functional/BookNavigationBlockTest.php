@@ -7,6 +7,7 @@ namespace Drupal\Tests\book\Functional;
 use Drupal\Component\Utility\DeprecationHelper;
 use Drupal\node\NodeAccessRebuild;
 use Drupal\node\Entity\Node;
+use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -116,7 +117,7 @@ class BookNavigationBlockTest extends BookTestBase {
     $nodes = $this->createBook();
 
     // Give anonymous users the permission 'node test view'.
-    user_role_grant_permissions(RoleInterface::ANONYMOUS_ID, ['node test view']);
+    Role::load(RoleInterface::ANONYMOUS_ID)->grantPermissions(['node test view'])->save();
 
     $book = $this->book;
     // Change the book top-level title.
@@ -164,7 +165,7 @@ class BookNavigationBlockTest extends BookTestBase {
     $nodes = $this->createBook();
 
     // Give anonymous users the permission 'node test view'.
-    user_role_grant_permissions(RoleInterface::ANONYMOUS_ID, ['node test view']);
+    Role::load(RoleInterface::ANONYMOUS_ID)->grantPermissions(['node test view'])->save();
 
     $book = $this->book;
     // Change the book top-level title.
@@ -254,11 +255,9 @@ class BookNavigationBlockTest extends BookTestBase {
    */
   public function testNavigationBlockOnAccessModuleInstalled(): void {
     $this->drupalLogin($this->adminUser);
-    $this->container->get('theme_installer')->install(['olivero']);
-    $this->config('system.theme')->set('default', 'olivero')->save();
     $block = $this->drupalPlaceBlock('book_navigation', [
       'block_mode' => 'book pages',
-      'region' => 'sidebar',
+      'region' => 'sidebar_first',
     ]);
 
     // Give anonymous users the permission 'node test view'.
@@ -275,7 +274,7 @@ class BookNavigationBlockTest extends BookTestBase {
     $this->drupalLogin($this->webUser);
     $this->drupalGet('node/' . $this->book->id());
     $this->assertSession()->pageTextContains($block->label());
-    $this->assertSession()->elementExists('css', '.region--sidebar');
+    $this->assertSession()->elementExists('css', '.layout-sidebar-first');
     $this->drupalLogout();
 
     // Test correct display of the block to anonymous users.
@@ -285,7 +284,7 @@ class BookNavigationBlockTest extends BookTestBase {
     // Test the 'book pages' block_mode setting.
     $this->drupalGet('<front>');
     $this->assertSession()->pageTextNotContains($block->label());
-    $this->assertSession()->elementNotExists('css', '.region--sidebar');
+    $this->assertSession()->elementNotExists('css', '.layout-sidebar-first');
   }
 
   /**
@@ -361,7 +360,7 @@ class BookNavigationBlockTest extends BookTestBase {
     $nodes = $this->createBook();
 
     // Give anonymous users the permission 'node test view'.
-    user_role_grant_permissions(RoleInterface::ANONYMOUS_ID, ['node test view']);
+    Role::load(RoleInterface::ANONYMOUS_ID)->grantPermissions(['node test view'])->save();
 
     $this->drupalGet($this->book->toUrl());
     $this->assertBlockAppears($block);
@@ -395,7 +394,7 @@ class BookNavigationBlockTest extends BookTestBase {
     $nodes = $this->createBook();
 
     // Give anonymous users the permission 'node test view'.
-    user_role_grant_permissions(RoleInterface::ANONYMOUS_ID, ['node test view']);
+    Role::load(RoleInterface::ANONYMOUS_ID)->grantPermissions(['node test view'])->save();
 
     $this->drupalGet($this->book->toUrl());
     $html = $this->getSession()->getPage()->getContent();
@@ -442,7 +441,7 @@ class BookNavigationBlockTest extends BookTestBase {
     $nodes = $this->createBook();
 
     // Give anonymous users the permission 'node test view'.
-    user_role_grant_permissions(RoleInterface::ANONYMOUS_ID, ['node test view']);
+    Role::load(RoleInterface::ANONYMOUS_ID)->grantPermissions(['node test view'])->save();
 
     $this->drupalGet($this->book->toUrl());
     $this->assertBlockAppears($block);
@@ -473,10 +472,10 @@ class BookNavigationBlockTest extends BookTestBase {
     $book_two_nodes = $this->createBook();
     $book_two = $this->book;
 
-    user_role_grant_permissions(RoleInterface::ANONYMOUS_ID, [
+    Role::load(RoleInterface::ANONYMOUS_ID)->grantPermissions([
       'access content',
       'node test view',
-    ]);
+    ])->save();
 
     $block = $this->drupalPlaceBlock('book_navigation', [
       'book_select' => $book_one->id(),

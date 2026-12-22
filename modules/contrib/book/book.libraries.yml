@@ -23,6 +23,7 @@ book.parent-selector:
     theme:
       css/book-parent-selector.css: { }
   dependencies:
+    - core/drupal
     - core/drupalSettings
     - core/once
 

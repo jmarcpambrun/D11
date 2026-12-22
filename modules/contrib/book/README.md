@@ -16,6 +16,7 @@ Submit bug reports and feature suggestions, or track changes in the
 
 - Installation
 - Configuration
+- Custom development
 - Enhancements
 - Alternatives
 - Maintainers
@@ -29,6 +30,46 @@ information, see
 ## Configuration
 
 Recommend reading https://www.drupal.org/docs/contributed-modules/book/overview
+
+## Custom development
+
+### Custom node bundle classes
+
+If your site defines a custom node bundle class for a content type that is also
+configured as a book-allowed type, that class must implement
+`\Drupal\book\BookInterface`.
+
+The simplest approach is to implement the interface directly on your bundle
+class and add the required `getBook()`, `setBook()`, and `setBookKey()` methods.
+
+```php
+use Drupal\book\BookInterface;
+use Drupal\node\Entity\Node;
+
+class MyNode extends Node implements MyNodeInterface, BookInterface {
+
+  protected array $book;
+
+  public function getBook(): array {
+    return $this->book ?? [];
+  }
+
+  public function setBook(array $value): static {
+    $this->book = $value;
+    return $this;
+  }
+
+  public function setBookKey(string $key, mixed $value): static {
+    $this->book[$key] = $value;
+    return $this;
+  }
+
+}
+```
+
+If you prefer to keep book concerns out of your base bundle class, create a
+subclass that extends it and implements `BookInterface`, then assign that
+subclass only to your book-allowed types in `hook_entity_bundle_info_alter`.
 
 ## Enhancements/Alternatives
 

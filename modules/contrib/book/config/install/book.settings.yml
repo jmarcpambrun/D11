@@ -3,4 +3,6 @@ book_sort: weight
 truncate_label: true
 use_parent_selector: true
 use_alternative_form: false
+limit_top_level_book: false
+top_level_types: {  }
 update_child_aliases: false

@@ -146,7 +146,7 @@ trait BookTestTrait {
       }
 
       // Fetch links in the current breadcrumb.
-      $links = $this->xpath('//nav[@aria-labelledby="system-breadcrumb"]/ol/li/a');
+      $links = $this->getSession()->getPage()->findAll('xpath', '//nav[@aria-labelledby="system-breadcrumb"]/ol/li/a');
       $got_breadcrumb = [];
       foreach ($links as $link) {
         $got_breadcrumb[] = $link->getAttribute('href');
@@ -249,12 +249,13 @@ trait BookTestTrait {
   public function setBookSettings(string $content_type = 'book', string $child_type = 'book'): void {
     $config_factory = \Drupal::configFactory();
     $config = $config_factory->getEditable('book.settings');
-    $settings = [];
-    $settings[] = [
+    $existing = $config->get('allowed_types') ?? [];
+    $existing_keyed = array_column($existing, NULL, 'content_type');
+    $existing_keyed[$content_type] = [
       'content_type' => $content_type,
       'child_type' => $child_type,
     ];
-    $config->set('allowed_types', $settings)->save();
+    $config->set('allowed_types', array_values($existing_keyed))->save();
   }
 
 }

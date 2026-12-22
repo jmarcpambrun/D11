@@ -266,7 +266,12 @@ class BookManager implements BookManagerInterface {
       }
 
       $book = $node->getBook();
-      if ($account->hasPermission('create new books') && ($nid == 'new' || ($nid != $book['original_bid']))) {
+      $can_be_top_level = TRUE;
+      if ($config->get('limit_top_level_book')) {
+        $top_level_types = $config->get('top_level_types') ?? [];
+        $can_be_top_level = in_array($node->getType(), $top_level_types, TRUE);
+      }
+      if ($can_be_top_level && $account->hasPermission('create new books') && ($nid == 'new' || ($nid != $book['original_bid']))) {
         // The node can become a new book if it is not one already.
         $options = [$nid => $this->t('- Create a new book -')] + $options;
       }

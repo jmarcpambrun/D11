@@ -38,7 +38,7 @@
         "drupal/backup_migrate": "^5.1",
         "drupal/backward_compatibility": "1.0.2",
         "drupal/bartik": "1.1.0",
-        "drupal/book": "^3.0.7",
+        "drupal/book": "^3.0",
         "drupal/bpmn_io": "^3.0",
         "drupal/burndown": "^1.0",
         "drupal/captcha": "^2.0",

@@ -16,12 +16,9 @@
         }
     ],
     "homepage": "https://drupal.org/project/book",
-    "require": {
-        "ext-pdo": "*"
-    },
     "require-dev": {
-        "drupal/pathauto": "^1.14",
-        "drupal/search_api": "^1.40"
+        "drupal/pathauto": "^1.16",
+        "drupal/search_api": "^1.44"
     },
     "support": {
         "issues": "https://drupal.org/project/issues/book",

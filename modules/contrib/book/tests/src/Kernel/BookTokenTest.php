@@ -29,6 +29,7 @@ class BookTokenTest extends KernelTestBase {
     'user',
     'node',
     'field',
+    'filter',
     'text',
     'book',
   ];
@@ -42,7 +43,7 @@ class BookTokenTest extends KernelTestBase {
     $this->installEntitySchema('user');
     $this->installEntitySchema('node');
     $this->installSchema('book', ['book']);
-    $this->installConfig(['node', 'book']);
+    $this->installConfig(['node', 'filter', 'book']);
 
     $this->createContentType(['type' => 'page']);
     $book_config = $this->config('book.settings');

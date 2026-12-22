@@ -16,12 +16,14 @@ book.settings:
             type: string
             label: 'Content type machine name'
             constraints:
-              EntityBundleExists: node
+              EntityBundleExists:
+                entityTypeId: node
           child_type:
             type: string
             label: 'Allowed child type'
             constraints:
-              EntityBundleExists: node
+              EntityBundleExists:
+                entityTypeId: node
               ExistsIn:
                 selector: '%root.allowed_types'
                 which: values
@@ -31,8 +33,9 @@ book.settings:
       label: 'Sort order'
       constraints:
         Choice:
-          - weight
-          - title
+          choices:
+            - weight
+            - title
     truncate_label:
       type: boolean
       label: 'Truncate book label'
@@ -42,6 +45,18 @@ book.settings:
     use_alternative_form:
       type: boolean
       label: 'Use alternative form (Experimental)'
+    limit_top_level_book:
+      type: boolean
+      label: 'Limit top level book to specific content types'
+    top_level_types:
+      type: sequence
+      label: 'Content types'
+      sequence:
+        type: string
+        label: 'Content type machine name'
+        constraints:
+          EntityBundleExists:
+            entityTypeId: node
     update_child_aliases:
       type: boolean
       label: 'Update descendant page URL aliases'
@@ -55,10 +70,11 @@ block.settings.book_navigation:
       label: 'Block display mode'
       constraints:
         Choice:
-          - 'all pages'
-          - 'book pages'
-          - 'primary book page'
-          - 'child book pages'
+          choices:
+            - 'all pages'
+            - 'book pages'
+            - 'primary book page'
+            - 'child book pages'
     show_top_item:
       type: boolean
       label: 'Show top level item'

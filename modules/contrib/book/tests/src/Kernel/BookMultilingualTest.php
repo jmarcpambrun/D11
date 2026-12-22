@@ -13,6 +13,7 @@ use Drupal\language\Plugin\LanguageNegotiation\LanguageNegotiationUrl;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\user\Plugin\LanguageNegotiation\LanguageNegotiationUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
@@ -42,6 +43,7 @@ class BookMultilingualTest extends KernelTestBase {
     'user',
     'node',
     'field',
+    'filter',
     'text',
     'book',
     'book_content_type',
@@ -92,7 +94,7 @@ class BookMultilingualTest extends KernelTestBase {
     $this->installEntitySchema('user');
     $this->installSchema('book', ['book']);
     $this->installSchema('node', ['node_access']);
-    $this->installConfig(['node', 'book', 'field']);
+    $this->installConfig(['node', 'filter', 'book', 'field']);
     $node_type = NodeType::create([
       'type' => $this->randomMachineName(),
       'name' => $this->randomString(),
@@ -179,10 +181,9 @@ class BookMultilingualTest extends KernelTestBase {
   /**
    * Tests various book manager methods return correct translations.
    *
-   * @dataProvider langcodesProvider
-   *
    * @throws \Exception
    */
+  #[DataProvider('langcodesProvider')]
   public function testMultilingualBookManager(string $langcode): void {
     $this->setCurrentLanguage($langcode);
     /** @var \Drupal\book\BookManagerInterface $bm */
@@ -219,11 +220,10 @@ class BookMultilingualTest extends KernelTestBase {
   /**
    * Tests various book breadcrumb builder methods return correct translations.
    *
-   * @dataProvider langcodesProvider
-   *
    * @throws \Drupal\Core\Entity\EntityMalformedException
    * @throws \Exception
    */
+  #[DataProvider('langcodesProvider')]
   public function testMultilingualBookBreadcrumbBuilder(string $langcode): void {
     $this->setCurrentLanguage($langcode);
     // Test a level 3 node.
@@ -254,10 +254,9 @@ class BookMultilingualTest extends KernelTestBase {
   /**
    * Tests the book export returns correct translations.
    *
-   * @dataProvider langcodesProvider
-   *
    * @throws \Exception
    */
+  #[DataProvider('langcodesProvider')]
   public function testMultilingualBookExport(string $langcode): void {
     $this->setCurrentLanguage($langcode);
     /** @var \Drupal\book\BookExport $be */

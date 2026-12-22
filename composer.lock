@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "db3c09c62a2e58d4bb8c9acc03f71030",
+    "content-hash": "ab79d73179a33641adc3ae13c3eb89ce",
     "packages": [
         {
             "name": "albertofem/rsync-lib",
@@ -3631,31 +3631,30 @@
         },
         {
             "name": "drupal/book",
-            "version": "3.0.8",
+            "version": "3.0.9",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/book.git",
-                "reference": "3.0.8"
+                "reference": "3.0.9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/book-3.0.8.zip",
-                "reference": "3.0.8",
-                "shasum": "6bb74a4e71dd17a47bc930123f6714edfcb659ec"
+                "url": "https://ftp.drupal.org/files/projects/book-3.0.9.zip",
+                "reference": "3.0.9",
+                "shasum": "c1a0c66ab16f1144ae0a8c619d5ba12dde673a13"
             },
             "require": {
-                "drupal/core": "^11.2 || ^12",
-                "ext-pdo": "*"
+                "drupal/core": "^11.2 || ^12"
             },
             "require-dev": {
-                "drupal/pathauto": "^1.14",
-                "drupal/search_api": "^1.40"
+                "drupal/pathauto": "^1.16",
+                "drupal/search_api": "^1.44"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "3.0.8",
-                    "datestamp": "1791557389",
+                    "version": "3.0.9",
+                    "datestamp": "1797899811",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"

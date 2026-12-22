@@ -6,12 +6,11 @@ namespace Drupal\Tests\book\Unit;
 
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Cache\Context\CacheContextsManager;
-use Drupal\Core\Config\ConfigFactory;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityRepositoryInterface;
-use Drupal\Core\Entity\EntityTypeManager;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\Core\Language\LanguageManager;
 use Drupal\Core\Extension\ModuleHandlerInterface;
+use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
@@ -23,7 +22,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
-use PHPUnit\Framework\MockObject\MockObject;
 
 /**
  * BookManager test.
@@ -36,44 +34,44 @@ class BookManagerTest extends UnitTestCase {
   /**
    * The mocked entity type manager.
    *
-   * @var \Drupal\Core\Entity\EntityTypeManager|\PHPUnit\Framework\MockObject\MockObject
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
    */
-  protected MockObject|EntityTypeManager $entityTypeManager;
+  protected EntityTypeManagerInterface $entityTypeManager;
 
   /**
    * The mocked language manager.
    *
-   * @var \Drupal\Core\Language\LanguageManager|\PHPUnit\Framework\MockObject\MockObject
+   * @var \Drupal\Core\Language\LanguageManagerInterface
    */
-  protected MockObject|LanguageManager $languageManager;
+  protected LanguageManagerInterface $languageManager;
 
   /**
    * The mocked entity repository.
    *
-   * @var \Drupal\Core\Entity\EntityRepositoryInterface|\PHPUnit\Framework\MockObject\MockObject
+   * @var \Drupal\Core\Entity\EntityRepositoryInterface
    */
-  protected MockObject|EntityRepositoryInterface $entityRepository;
+  protected EntityRepositoryInterface $entityRepository;
 
   /**
    * The mocked config factory.
    *
-   * @var \Drupal\Core\Config\ConfigFactory|\PHPUnit\Framework\MockObject\MockObject
+   * @var \Drupal\Core\Config\ConfigFactoryInterface
    */
-  protected MockObject|ConfigFactory $configFactory;
+  protected ConfigFactoryInterface $configFactory;
 
   /**
    * The mocked translation manager.
    *
-   * @var \Drupal\Core\StringTranslation\TranslationInterface|\PHPUnit\Framework\MockObject\MockObject
+   * @var \Drupal\Core\StringTranslation\TranslationInterface
    */
-  protected MockObject|TranslationInterface $translation;
+  protected TranslationInterface $translation;
 
   /**
    * The mocked renderer.
    *
-   * @var \Drupal\Core\Render\RendererInterface|\PHPUnit\Framework\MockObject\MockObject
+   * @var \Drupal\Core\Render\RendererInterface
    */
-  protected MockObject|RendererInterface $renderer;
+  protected RendererInterface $renderer;
 
   /**
    * The tested book manager.
@@ -92,16 +90,16 @@ class BookManagerTest extends UnitTestCase {
   /**
    * Current route match.
    *
-   * @var \Drupal\Core\Routing\RouteMatchInterface|\PHPUnit\Framework\MockObject\MockObject
+   * @var \Drupal\Core\Routing\RouteMatchInterface
    */
-  protected MockObject|RouteMatchInterface $routeMatch;
+  protected RouteMatchInterface $routeMatch;
 
   /**
-   * The logger.factory service.
+   * The logger factory service.
    *
-   * @var \Drupal\Core\Logger\LoggerChannelFactoryInterface|\PHPUnit\Framework\MockObject\MockObject
+   * @var \Drupal\Core\Logger\LoggerChannelFactoryInterface
    */
-  protected MockObject|LoggerChannelFactoryInterface $loggerFactory;
+  protected LoggerChannelFactoryInterface $loggerFactory;
 
   /**
    * {@inheritdoc}
@@ -111,19 +109,19 @@ class BookManagerTest extends UnitTestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    $this->entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
+    $this->entityTypeManager = $this->createStub(EntityTypeManagerInterface::class);
     $this->translation = $this->getStringTranslationStub();
     $this->configFactory = $this->getConfigFactoryStub();
-    $this->bookOutlineStorage = $this->createMock('Drupal\book\BookOutlineStorageInterface');
-    $this->renderer = $this->createMock('\Drupal\Core\Render\RendererInterface');
-    $this->languageManager = $this->createMock('Drupal\Core\Language\LanguageManagerInterface');
-    $this->entityRepository = $this->createMock('Drupal\Core\Entity\EntityRepositoryInterface');
-    $this->routeMatch = $this->createMock(RouteMatchInterface::class);
-    $this->loggerFactory = $this->createMock(LoggerChannelFactoryInterface::class);
-    $moduleHandler = $this->createMock(ModuleHandlerInterface::class);
+    $this->bookOutlineStorage = $this->createStub(BookOutlineStorageInterface::class);
+    $this->renderer = $this->createStub(RendererInterface::class);
+    $this->languageManager = $this->createStub(LanguageManagerInterface::class);
+    $this->entityRepository = $this->createStub(EntityRepositoryInterface::class);
+    $this->routeMatch = $this->createStub(RouteMatchInterface::class);
+    $this->loggerFactory = $this->createStub(LoggerChannelFactoryInterface::class);
+    $moduleHandler = $this->createStub(ModuleHandlerInterface::class);
     // Used for both book manager cache services: backend chain and memory.
-    $cache = $this->createMock(CacheBackendInterface::class);
-    $cacheContextsManager = $this->createMock(CacheContextsManager::class);
+    $cache = $this->createStub(CacheBackendInterface::class);
+    $cacheContextsManager = $this->createStub(CacheContextsManager::class);
     $this->bookManager = new BookManager($this->entityTypeManager, $this->translation, $this->configFactory, $this->bookOutlineStorage, $this->renderer, $this->languageManager, $this->entityRepository, $cache, $cache, $this->routeMatch, $this->loggerFactory, $moduleHandler, $cacheContextsManager);
   }
 
