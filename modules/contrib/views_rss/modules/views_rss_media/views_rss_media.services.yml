@@ -1,0 +1,4 @@
+services:
+  Drupal\views_rss_media\Hook\ViewsRssMediaHooks:
+    class: Drupal\views_rss_media\Hook\ViewsRssMediaHooks
+    autowire: true

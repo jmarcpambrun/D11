@@ -5,21 +5,20 @@
  * Install hooks for this module.
  */
 
-use JamesHeinrich\GetID3\GetID3;
+use Drupal\Core\Hook\Attribute\LegacyRequirementsHook;
+use Drupal\views_rss_media_getid3\Hook\ViewsRssMediaGetid3Hooks;
 
 /**
  * Implements hook_requirements().
  */
+#[LegacyRequirementsHook]
 function views_rss_media_getid3_requirements($phase) {
-  $requirements = [];
+  return \Drupal::service(ViewsRssMediaGetid3Hooks::class)->requirements();
+}
 
-  if (!class_exists(GetID3::class)) {
-    $requirements['views_rss_media_getid3'] = [
-      'title' => t('Advanced Views RSS Feed: Media getID3'),
-      'description' => t('Advanced Views RSS Feed: Media getID3 requires the getID3 library, see the README.md file included in this module for details.'),
-      'severity' => REQUIREMENT_ERROR,
-    ];
-  }
-
-  return $requirements;
+/**
+ * Implements hook_install_requirements().
+ */
+function views_rss_media_getid3_install_requirements() {
+  return \Drupal::service(ViewsRssMediaGetid3Hooks::class)->requirements();
 }

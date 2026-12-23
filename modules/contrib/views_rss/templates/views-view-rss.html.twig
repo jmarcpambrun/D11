@@ -31,7 +31,7 @@
      # system. This is safe to do as any security concerns are taken care of
      # by the render function.
      #}
-    {{ channel_elements|render|replace({"imagelink": "link"})|raw -}}
+    {{ channel_elements|render|replace({imagelink: 'link'})|raw -}}
     {{ items -}}
   </channel>
 </rss>

@@ -1,0 +1,4 @@
+services:
+  Drupal\views_rss_dc\Hook\ViewsRssDcHooks:
+    class: Drupal\views_rss_dc\Hook\ViewsRssDcHooks
+    autowire: true

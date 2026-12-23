@@ -5,7 +5,10 @@
  * Module providing fields-based views style plugin for RSS feed generation.
  */
 
+use Drupal\Core\Hook\Attribute\ExtensionFileIsConverted;
+use Drupal\Core\Hook\Attribute\LegacyHook;
 use Drupal\Core\Url;
+use Drupal\views_rss\Hook\ViewsRssHooks;
 
 /**
  * Get a list of elements from other modules.
@@ -13,6 +16,7 @@ use Drupal\Core\Url;
  * @return array
  *   Item elements defined by other modules.
  */
+#[ExtensionFileIsConverted]
 function views_rss_get($key, $rebuild = FALSE) {
   static $data = [];
   if (!isset($data[$key]) || empty($data[$key]) || $rebuild === TRUE) {
@@ -168,16 +172,9 @@ function views_rss_map_assoc($array) {
 /**
  * Implements hook_theme_registry_alter().
  */
+#[LegacyHook]
 function views_rss_theme_registry_alter(array &$registry) {
-  $module_dir = \Drupal::service('extension.list.module')->getPath('views_rss');
-
-  // Use the twig file that comes with this module so that the CDATA wrapper can
-  // be added.
-  $registry['views_view_row_rss']['path'] = $module_dir . '/templates';
-
-  // Use the custom twig file for the main RSS output to work around problems
-  // outputting a LINK tag in Twig.
-  $registry['views_view_rss']['path'] = $module_dir . '/templates';
+  \Drupal::service(ViewsRssHooks::class)->themeRegistryAlter($registry);
 }
 
 /**

@@ -6,21 +6,22 @@ use Drupal\Component\Utility\Xss;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
+use Drupal\views\Attribute\ViewsRow;
 use Drupal\views\Plugin\views\row\RowPluginBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Renders an RSS item based on fields.
- *
- * @ViewsRow(
- *   id = "views_rss_fields",
- *   title = @Translation("Advanced RSS feed"),
- *   help = @Translation("Display fields as RSS items."),
- *   theme = "views_view_row_rss",
- *   display_types = {"feed"}
- * )
  */
+#[ViewsRow(
+  id: 'views_rss_fields',
+  title: new TranslatableMarkup('Advanced RSS feed'),
+  help: new TranslatableMarkup('Display fields as RSS items.'),
+  theme: 'views_view_row_rss',
+  display_types: ['feed'],
+)]
 class RssFields extends RowPluginBase {
 
   /**
@@ -55,7 +56,7 @@ class RssFields extends RowPluginBase {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     return new self(
       $configuration,
       $plugin_id,
@@ -67,7 +68,7 @@ class RssFields extends RowPluginBase {
   /**
    * Function defineOptions.
    */
-  protected function defineOptions() {
+  protected function defineOptions(): array {
     $options = parent::defineOptions();
 
     $item_elements = views_rss_get('item_elements');
@@ -171,7 +172,7 @@ class RssFields extends RowPluginBase {
   /**
    * Validates whether views_rss_core module exists or not.
    */
-  public function validate() {
+  public function validate(): array {
     $errors = parent::validate();
 
     if (!$this->moduleHandler->moduleExists('views_rss_core')) {
@@ -254,7 +255,7 @@ class RssFields extends RowPluginBase {
   /**
    * Function render.
    */
-  public function render($row) {
+  public function render($row): array {
     static $row_index;
     if (!isset($row_index)) {
       $row_index = 0;

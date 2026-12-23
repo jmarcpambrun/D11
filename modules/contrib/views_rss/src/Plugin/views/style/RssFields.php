@@ -7,7 +7,9 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
+use Drupal\views\Attribute\ViewsStyle;
 use Drupal\views\Plugin\views\style\StylePluginBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -15,15 +17,14 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Default style plugin to render an RSS feed from fields.
  *
  * @ingroup views_style_plugins
- *
- * @ViewsStyle(
- *   id = "rss_fields",
- *   title = @Translation("Advanced RSS feed"),
- *   help = @Translation("Generates an RSS feed from fields in a view."),
- *   theme = "views_view_rss",
- *   display_types = {"feed"}
- * )
  */
+#[ViewsStyle(
+  id: 'rss_fields',
+  title: new TranslatableMarkup('Advanced RSS feed'),
+  help: new TranslatableMarkup('Generates an RSS feed from fields in a view.'),
+  theme: 'views_view_rss',
+  display_types: ['feed'],
+)]
 class RssFields extends StylePluginBase {
 
   /**
@@ -88,7 +89,7 @@ class RssFields extends StylePluginBase {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     return new self(
       $configuration,
       $plugin_id,
@@ -101,7 +102,7 @@ class RssFields extends StylePluginBase {
   /**
    * {@inheritdoc}
    */
-  public function validate() {
+  public function validate(): array {
     $errors = parent::validate();
 
     $plugin = $this->displayHandler->getPlugin('row');
@@ -144,7 +145,7 @@ class RssFields extends StylePluginBase {
   /**
    * {@inheritdoc}
    */
-  protected function defineOptions() {
+  protected function defineOptions(): array {
     $options = parent::defineOptions();
 
     // Namespace defaults.

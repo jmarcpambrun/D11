@@ -23,7 +23,7 @@
     <{{ item.key -}}{{ item.attributes -}}
     {% if item.value -%}
       {% if item.cdata -%}
-        ><![CDATA[{{ item.value|replace({ ']]>': ']]]]><![CDATA[>' })|raw -}}]]></{{ item.key -}}>
+        ><![CDATA[{{ item.value|replace({']]>': ']]]]><![CDATA[>'})|raw -}}]]></{{ item.key -}}>
       {% else -%}
         {% if item.escaped -%}
           >{{ item.value|raw -}}</{{ item.key -}}>

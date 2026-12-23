@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\Tests\views_rss\Kernel;
 
 use Drupal\Component\Utility\DeprecationHelper;
@@ -12,6 +14,8 @@ use Drupal\Tests\node\Traits\NodeCreationTrait;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\file\Entity\File;
 use Drupal\Tests\taxonomy\Traits\TaxonomyTestTrait;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -19,6 +23,8 @@ use Symfony\Component\HttpFoundation\Request;
  *
  * @group views_rss
  */
+#[Group('views_rss')]
+#[RunTestsInSeparateProcesses]
 class DisplayFeedTest extends EntityKernelTestBase {
 
   use ContentTypeCreationTrait {
@@ -172,7 +178,7 @@ class DisplayFeedTest extends EntityKernelTestBase {
 
     // Verify the channel pubDate matches the highest node pubDate.
     $this->assertEquals(date(\DateTimeInterface::RFC822, $node->getCreatedTime()), $xml->channel->pubDate);
-    $this->assertGreaterThanOrEqual($this->testStartTime, strtotime($xml->channel->lastBuildDate));
+    $this->assertGreaterThanOrEqual($this->testStartTime, strtotime((string) $xml->channel->lastBuildDate));
   }
 
   /**
@@ -277,7 +283,7 @@ class DisplayFeedTest extends EntityKernelTestBase {
       ->getEditable('system.site')
       ->set('langcode', 'en')
       ->set('slogan', $slogan)
-      ->save(TRUE);
+      ->save();
     $config->set('display.feed_1.display_options.style.options.channel.core.views_rss_core.description', '');
     $config->save();
     drupal_flush_all_caches();

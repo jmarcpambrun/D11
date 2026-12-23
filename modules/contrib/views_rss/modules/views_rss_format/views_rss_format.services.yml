@@ -1,0 +1,4 @@
+services:
+  Drupal\views_rss_format\Hook\ViewsRssFormatHooks:
+    class: Drupal\views_rss_format\Hook\ViewsRssFormatHooks
+    autowire: true

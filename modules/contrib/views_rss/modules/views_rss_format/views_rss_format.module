@@ -9,8 +9,8 @@
  * template_preprocess_views_view_row_rss() implementation.
  */
 
-use Drupal\Component\Utility\UrlHelper;
-use Drupal\Core\Template\Attribute;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\views_rss_format\Hook\ViewsRssFormatHooks;
 
 /**
  * Prepares variables for views RSS item templates.
@@ -23,31 +23,7 @@ use Drupal\Core\Template\Attribute;
  *
  * @see template_preprocess_views_view_row_rss()
  */
+#[LegacyHook]
 function views_rss_format_preprocess_views_view_row_rss(array &$variables) {
-  $item = $variables['row'];
-
-  $variables['title'] = $item->title;
-
-  if (isset($item->link)) {
-    $variables['link'] = UrlHelper::stripDangerousProtocols($item->link);
-  }
-  else {
-    $variables['link'] = '';
-  }
-
-  // The description is the only place where we should find HTML.
-  // @see https://validator.w3.org/feed/docs/rss2.html#hrelementsOfLtitemgt
-  // If we have a render array, render it here and pass the result to the
-  // template, letting Twig autoescape it.
-  if (isset($item->description)) {
-    $variables['description'] = $item->description;
-  }
-
-  $variables['item_elements'] = [];
-  foreach ($item->elements as $element) {
-    if (isset($element['attributes']) && is_array($element['attributes'])) {
-      $element['attributes'] = new Attribute($element['attributes']);
-    }
-    $variables['item_elements'][] = $element;
-  }
+  \Drupal::service(ViewsRssFormatHooks::class)->preprocessViewsViewRowRss($variables);
 }
