@@ -129,7 +129,7 @@
         "drupal/seven": "^2.0@beta",
         "drupal/smtp": "^1.6",
         "drupal/stable": "2.1",
-        "drupal/statistics": "1.0.1",
+        "drupal/statistics": "^1.0",
         "drupal/symfony_mailer": "^2.0",
         "drupal/tfa": "2.0-alpha5",
         "drupal/token": "^1.18",
