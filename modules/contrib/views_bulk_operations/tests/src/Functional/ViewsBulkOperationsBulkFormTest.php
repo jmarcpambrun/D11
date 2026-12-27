@@ -192,6 +192,19 @@ final class ViewsBulkOperationsBulkFormTest extends ViewsBulkOperationsFunctiona
 
     $testViewConfig = \Drupal::service('config.factory')->getEditable('views.view.views_bulk_operations_test_advanced');
     $configData = $testViewConfig->getRawData();
+
+    // "Select all" collects node IDs in ascending order. Make the view return
+    // the same nodes in the opposite order within each batch.
+    $configData['display']['default']['display_options']['sorts'] = [
+      'nid' => [
+        'id' => 'nid',
+        'table' => 'node_field_data',
+        'field' => 'nid',
+        'order' => 'DESC',
+        'plugin_id' => 'standard',
+      ],
+    ];
+
     $items_per_page = 5;
 
     foreach ($cases as $case) {

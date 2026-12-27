@@ -6,9 +6,6 @@ use Drupal\Tests\BrowserTestBase;
 
 /**
  * Browser test base class for Devel functional tests.
- *
- * DevelCommandsTest should not extend this class so that it can remain
- * independent and be used as a cut-and-paste example for other developers.
  */
 abstract class DevelBrowserTestBase extends BrowserTestBase {
 

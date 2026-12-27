@@ -8,6 +8,8 @@ use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Cache\CacheableDependencyInterface;
 use Drupal\Core\Cache\UncacheableDependencyTrait;
 use Drupal\Core\DependencyInjection\DependencySerializationTrait;
+use Drupal\Core\EventSubscriber\MainContentViewSubscriber;
+use Drupal\Core\Form\FormBuilderInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginFormInterface;
@@ -88,6 +90,8 @@ class ViewsBulkOperationsBulkForm extends FieldPluginBase implements CacheableDe
    *   The current user object.
    * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack
    *   The request stack.
+   * @param \Drupal\Core\Access\CsrfTokenGenerator $csrfToken
+   *   The CSRF token generator.
    */
   public function __construct(
     array $configuration,
@@ -212,6 +216,16 @@ class ViewsBulkOperationsBulkForm extends FieldPluginBase implements CacheableDe
       $query = [];
     }
     $query += $variable['exposed_input'];
+
+    // This also runs when the views form is rebuilt for an AJAX request, and
+    // the query of that request must never reach a browser. Core drops the
+    // same two parameters before it uses a request URL as a form action.
+    // @see \Drupal\Core\Form\FormBuilder::buildFormAction()
+    unset(
+      $query[FormBuilderInterface::AJAX_FORM_REQUEST],
+      $query[MainContentViewSubscriber::WRAPPER_FORMAT]
+    );
+
     $redirect_url->setOption('query', $query);
 
     // Create tempstore data object if it doesn't exist.
@@ -279,7 +293,11 @@ class ViewsBulkOperationsBulkForm extends FieldPluginBase implements CacheableDe
 
       // Remove ajax_page_state that leaks to exposed input if AJAX is
       // enabled on the view.
-      unset($exposed_input['ajax_page_state']);
+      unset(
+        $exposed_input['ajax_page_state'],
+        $exposed_input[FormBuilderInterface::AJAX_FORM_REQUEST],
+        $exposed_input[MainContentViewSubscriber::WRAPPER_FORMAT]
+      );
       foreach ($this->view->exposed_raw_input as $key => $value) {
         if (!\array_key_exists($key, $exposed_input)) {
           $exposed_input[$key] = $value;
@@ -695,6 +713,11 @@ class ViewsBulkOperationsBulkForm extends FieldPluginBase implements CacheableDe
   public function viewsFormValidate(array &$form, FormStateInterface $form_state): void {
     if (!$this->isBulkFormTrigger($form_state)) {
       return;
+    }
+
+    // On a cached form, viewsForm() did not run on this field handler.
+    if ($this->tempStoreData === NULL) {
+      $this->updateTempstoreData();
     }
 
     if ($this->options['buttons']) {

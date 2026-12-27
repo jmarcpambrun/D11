@@ -1,5 +1,4 @@
-name: devel
-type: drupal11
+type: drupal12
 docroot: web
 php_version: "8.5"
 webserver_type: nginx-fpm
@@ -14,6 +13,5 @@ database:
 use_dns_when_possible: true
 composer_version: "2"
 web_environment:
-  - SIMPLETEST_DB=mysql://root:root@ddev-devel-db/db
-  - SIMPLETEST_BASE_URL=http://ddev-devel-web
+  - DRUPAL_CORE=^12
 corepack_enable: true

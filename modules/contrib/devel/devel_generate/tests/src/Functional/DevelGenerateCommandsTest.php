@@ -3,6 +3,12 @@
 namespace Drupal\Tests\devel_generate\Functional;
 
 use Drupal\comment\Entity\Comment;
+use Drupal\devel_generate\Command\GenerateContentCommand;
+use Drupal\devel_generate\Command\GenerateMediaCommand;
+use Drupal\devel_generate\Command\GenerateMenusCommand;
+use Drupal\devel_generate\Command\GenerateTermsCommand;
+use Drupal\devel_generate\Command\GenerateUsersCommand;
+use Drupal\devel_generate\Command\GenerateVocabsCommand;
 use Drupal\media\Entity\Media;
 use Drupal\menu_link_content\Entity\MenuLinkContent;
 use Drupal\node\Entity\Node;
@@ -13,20 +19,27 @@ use Drupal\Tests\BrowserTestBase;
 use Drupal\Tests\devel_generate\Traits\DevelGenerateSetupTrait;
 use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
 use Drupal\user\Entity\User;
-use Drush\TestTraits\DrushTestTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * Test class for the Devel Generate drush commands.
+ * Tests the devel_generate commands on a full site.
  *
- * Note: Drush must be in the Composer project.
+ * @see \Drupal\Tests\devel_generate\Kernel\GenerateCommandsKernelTest
  */
 #[Group('devel_generate')]
 #[RunTestsInSeparateProcesses]
+#[CoversClass(GenerateContentCommand::class)]
+#[CoversClass(GenerateMediaCommand::class)]
+#[CoversClass(GenerateMenusCommand::class)]
+#[CoversClass(GenerateTermsCommand::class)]
+#[CoversClass(GenerateUsersCommand::class)]
+#[CoversClass(GenerateVocabsCommand::class)]
 class DevelGenerateCommandsTest extends BrowserTestBase {
 
-  use DrushTestTrait;
   use DevelGenerateSetupTrait;
   use MediaTypeCreationTrait;
 
@@ -63,11 +76,12 @@ class DevelGenerateCommandsTest extends BrowserTestBase {
   /**
    * Tests generating users.
    */
-  public function testDrushGenerateUsers(): void {
+  public function testGenerateUsers(): void {
     // Make sure users get created, and with correct roles.
-    $this->drush('devel-generate:users', ['55'], [
-      'kill' => NULL,
-      'roles' => 'administrator',
+    $this->runCommand(GenerateUsersCommand::class, [
+      'num' => '55',
+      '--kill' => TRUE,
+      '--roles' => 'administrator',
     ]);
     $user = User::load(55);
     $this->assertTrue($user->hasRole('administrator'));
@@ -76,30 +90,33 @@ class DevelGenerateCommandsTest extends BrowserTestBase {
   /**
    * Tests generating terms.
    */
-  public function testDrushGenerateTerms(): void {
+  public function testGenerateTerms(): void {
     // Make sure terms get created, and with correct vocab.
-    $this->drush('devel-generate:terms', ['55'], [
-      'kill' => NULL,
-      'bundles' => $this->vocabulary->id(),
+    $this->runCommand(GenerateTermsCommand::class, [
+      'num' => '55',
+      '--kill' => TRUE,
+      '--bundles' => $this->vocabulary->id(),
     ]);
     $term = Term::load(55);
     $this->assertEquals($this->vocabulary->id(), $term->bundle());
 
     // Make sure terms get created, with proper language.
-    $this->drush('devel-generate:terms', ['10'], [
-      'kill' => NULL,
-      'bundles' => $this->vocabulary->id(),
-      'languages' => 'fr',
+    $this->runCommand(GenerateTermsCommand::class, [
+      'num' => '10',
+      '--kill' => TRUE,
+      '--bundles' => $this->vocabulary->id(),
+      '--languages' => 'fr',
     ]);
     $term = Term::load(60);
     $this->assertEquals('fr', $term->language()->getId());
 
     // Make sure terms gets created, with proper translation.
-    $this->drush('devel-generate:terms', ['10'], [
-      'kill' => NULL,
-      'bundles' => $this->vocabulary->id(),
-      'languages' => 'fr',
-      'translations' => 'de',
+    $this->runCommand(GenerateTermsCommand::class, [
+      'num' => '10',
+      '--kill' => TRUE,
+      '--bundles' => $this->vocabulary->id(),
+      '--languages' => 'fr',
+      '--translations' => 'de',
     ]);
     $term = Term::load(70);
     $this->assertTrue($term->hasTranslation('de'));
@@ -109,9 +126,9 @@ class DevelGenerateCommandsTest extends BrowserTestBase {
   /**
    * Tests generating vocabularies.
    */
-  public function testDrushGenerateVocabs(): void {
+  public function testGenerateVocabs(): void {
     // Make sure vocabs get created.
-    $this->drush('devel-generate:vocabs', ['5'], ['kill' => NULL]);
+    $this->runCommand(GenerateVocabsCommand::class, ['num' => '5', '--kill' => TRUE]);
     $vocabs = Vocabulary::loadMultiple();
     $this->assertGreaterThan(4, count($vocabs));
     $vocab = array_pop($vocabs);
@@ -121,11 +138,15 @@ class DevelGenerateCommandsTest extends BrowserTestBase {
   /**
    * Tests generating menus.
    */
-  public function testDrushGenerateMenus(): void {
+  public function testGenerateMenus(): void {
     $generatedMenu = NULL;
 
     // Make sure menus, and with correct properties.
-    $this->drush('devel-generate:menus', ['1', '5'], ['kill' => NULL]);
+    $this->runCommand(GenerateMenusCommand::class, [
+      'number_menus' => '1',
+      'number_links' => '5',
+      '--kill' => TRUE,
+    ]);
     $menus = Menu::loadMultiple();
     foreach ($menus as $menu) {
       if (str_contains((string) $menu->id(), 'devel-')) {
@@ -145,9 +166,9 @@ class DevelGenerateCommandsTest extends BrowserTestBase {
   /**
    * Tests generating content.
    */
-  public function testDrushGenerateContent(): void {
+  public function testGenerateContent(): void {
     // Generate content using the minimum parameters.
-    $this->drush('devel-generate:content', ['21']);
+    $this->runCommand(GenerateContentCommand::class, ['num' => '21']);
     $node = Node::load(21);
     $this->assertNotEmpty($node);
 
@@ -155,25 +176,28 @@ class DevelGenerateCommandsTest extends BrowserTestBase {
     // comment status 'open' and therefore the ability to receive a comment.
     // However, generating 30 articles will give the likelihood of test failure
     // (i.e. no article gets a comment) as 2/3 ^ 30 = 0.00052% or 1 in 191751.
-    $this->drush('devel-generate:content', ['30', '9'], [
-      'kill' => NULL,
-      'bundles' => 'article',
+    $this->runCommand(GenerateContentCommand::class, [
+      'num' => '30',
+      'max_comments' => '9',
+      '--kill' => TRUE,
+      '--bundles' => 'article',
     ]);
     $comment = Comment::load(1);
     $this->assertNotEmpty($comment);
 
     // Generate content with a higher number that triggers batch running.
-    $this->drush('devel-generate:content', ['55'], ['kill' => NULL]);
+    $tester = $this->runCommand(GenerateContentCommand::class, ['num' => '55', '--kill' => TRUE]);
     $nodes = \Drupal::entityQuery('node')->accessCheck(FALSE)->execute();
     $this->assertCount(55, $nodes);
-    $messages = $this->getErrorOutput();
+    $messages = $tester->getDisplay();
     $this->assertStringContainsStringIgnoringCase('Finished 55 elements created successfully.', $messages, 'devel-generate-content batch ending message not found');
 
     // Generate specified language. Verify base field is populated.
-    $this->drush('devel-generate:content', ['10'], [
-      'kill' => NULL,
-      'languages' => 'fr',
-      'base-fields' => 'phish',
+    $this->runCommand(GenerateContentCommand::class, [
+      'num' => '10',
+      '--kill' => TRUE,
+      '--languages' => 'fr',
+      '--base-fields' => 'phish',
     ]);
     $nodes = \Drupal::entityQuery('node')->accessCheck(FALSE)->execute();
     $node = Node::load(end($nodes));
@@ -181,10 +205,11 @@ class DevelGenerateCommandsTest extends BrowserTestBase {
     $this->assertNotEmpty($node->get('phish')->getString());
 
     // Generate content with translations.
-    $this->drush('devel-generate:content', ['18'], [
-      'kill' => NULL,
-      'languages' => 'fr',
-      'translations' => 'de',
+    $this->runCommand(GenerateContentCommand::class, [
+      'num' => '18',
+      '--kill' => TRUE,
+      '--languages' => 'fr',
+      '--translations' => 'de',
     ]);
     // Only articles are enabled for translations.
     $articles = \Drupal::entityQuery('node')
@@ -203,12 +228,11 @@ class DevelGenerateCommandsTest extends BrowserTestBase {
     $this->assertFalse($node->hasTranslation('ca'));
 
     // Generate just page content with option --add-type-label.
-    // Note: Use the -v verbose option to get the ending message shown when not
-    // generating enough to trigger batch mode.
-    $this->drush('devel-generate:content', ['9'], [
-      'kill' => NULL,
-      'bundles' => 'page',
-      'add-type-label' => NULL,
+    $tester = $this->runCommand(GenerateContentCommand::class, [
+      'num' => '9',
+      '--kill' => TRUE,
+      '--bundles' => 'page',
+      '--add-type-label' => TRUE,
     ]);
     // Count the page nodes.
     $nodes = \Drupal::entityQuery('node')
@@ -216,17 +240,18 @@ class DevelGenerateCommandsTest extends BrowserTestBase {
       ->condition('type', 'page')
       ->execute();
     $this->assertCount(9, $nodes);
-    $messages = $this->getErrorOutput();
+    $messages = $tester->getDisplay();
     $this->assertStringContainsStringIgnoringCase('Created 9 nodes', $messages, 'batch end message not found');
     // Load the final node and verify that the title starts with the label.
     $node = Node::load(end($nodes));
     $this->assertEquals('Basic Page - ', substr((string) $node->title->value, 0, 13));
 
     // Generate articles with a specified users.
-    $this->drush('devel-generate:content', ['10'], [
-      'kill' => NULL,
-      'bundles' => 'article',
-      'authors' => '2',
+    $this->runCommand(GenerateContentCommand::class, [
+      'num' => '10',
+      '--kill' => TRUE,
+      '--bundles' => 'article',
+      '--authors' => '2',
     ]);
     // Count the nodes assigned to user 2. We have two other users (0 and 1) so
     // if the code was broken and users were assigned randomly the chance that
@@ -243,10 +268,11 @@ class DevelGenerateCommandsTest extends BrowserTestBase {
     // distinct role.
     $userA = $this->drupalCreateUser(['access content']);
     $roleA = $userA->getRoles()[1];
-    $this->drush('devel-generate:content', ['8'], [
-      'kill' => NULL,
-      'bundles' => 'page',
-      'roles' => $roleA,
+    $this->runCommand(GenerateContentCommand::class, [
+      'num' => '8',
+      '--kill' => TRUE,
+      '--bundles' => 'page',
+      '--roles' => $roleA,
     ]);
     // Count the number of nodes assigned to User A. There are three other users
     // so if the code was broken and authors assigned randomly, the chance that
@@ -261,10 +287,11 @@ class DevelGenerateCommandsTest extends BrowserTestBase {
     // Repeat the above using two roles and two users.
     $userB = $this->drupalCreateUser(['create page content']);
     $roleB = $userB->getRoles()[1];
-    $this->drush('devel-generate:content', ['20'], [
-      'kill' => NULL,
-      'bundles' => 'page',
-      'roles' => sprintf('%s, %s', $roleA, $roleB),
+    $this->runCommand(GenerateContentCommand::class, [
+      'num' => '20',
+      '--kill' => TRUE,
+      '--bundles' => 'page',
+      '--roles' => sprintf('%s, %s', $roleA, $roleB),
     ]);
     // Count the nodes assigned to users A and B.  There are three other users
     // so if the code was broken and users were assigned randomly the chance
@@ -287,19 +314,20 @@ class DevelGenerateCommandsTest extends BrowserTestBase {
   /**
    * Tests generating media.
    */
-  public function testDrushGenerateMedia(): void {
+  public function testGenerateMedia(): void {
     // Create two media types.
     $media_type1 = $this->createMediaType('image');
     $media_type2 = $this->createMediaType('audio_file');
     // Make sure media items gets created with batch process.
-    $this->drush('devel-generate:media', ['53'], [
-      'kill' => NULL,
-      'base-fields' => 'phish',
+    $tester = $this->runCommand(GenerateMediaCommand::class, [
+      'num' => '53',
+      '--kill' => TRUE,
+      '--base-fields' => 'phish',
     ]);
     $this->assertCount(53, \Drupal::entityQuery('media')
       ->accessCheck(FALSE)
       ->execute());
-    $messages = $this->getErrorOutput();
+    $messages = $tester->getDisplay();
     $this->assertStringContainsStringIgnoringCase('Finished 53 elements created successfully.', $messages, 'devel-generate-media batch ending message not found');
     $medias = \Drupal::entityQuery('media')->accessCheck(FALSE)->execute();
     $media = Media::load(end($medias));
@@ -307,13 +335,29 @@ class DevelGenerateCommandsTest extends BrowserTestBase {
     $this->assertNotEmpty($media->get('phish')->getString());
 
     // Test also with a non-batch process. We're testing also --kill here.
-    $this->drush('devel-generate:media', ['7'], [
-      'media-types' => $media_type1->id() . ',' . $media_type2->id(),
-      'kill' => NULL,
+    $this->runCommand(GenerateMediaCommand::class, [
+      'num' => '7',
+      '--media-types' => $media_type1->id() . ',' . $media_type2->id(),
+      '--kill' => TRUE,
     ]);
     $this->assertCount(7, \Drupal::entityQuery('media')
       ->accessCheck(FALSE)
       ->execute());
+  }
+
+  /**
+   * Runs a command non-interactively and asserts that it succeeded.
+   *
+   * @param class-string $class
+   *   The command class.
+   * @param array<string, string|bool> $input
+   *   The arguments and options.
+   */
+  protected function runCommand(string $class, array $input = []): CommandTester {
+    $tester = new CommandTester(new Command(NULL, \Drupal::service($class)));
+    $code = $tester->execute($input, ['interactive' => FALSE]);
+    $this->assertSame(Command::SUCCESS, $code, $tester->getDisplay());
+    return $tester;
   }
 
 }

@@ -19,6 +19,7 @@ use Drupal\views_bulk_operations\Action\ViewsBulkOperationsActionInterface;
 use Drupal\views_bulk_operations\ViewsBulkOperationsBatch;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireCallable;
+use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
@@ -54,7 +55,7 @@ class ViewsBulkOperationsActionProcessor implements ViewsBulkOperationsActionPro
   protected array $bulkFormData;
 
   /**
-   * Array of entities that will be processed in the current batch.
+   * Batch entities in selection order, keyed by their view result row index.
    *
    * @var \Drupal\Core\Entity\EntityInterface[]
    */
@@ -66,12 +67,11 @@ class ViewsBulkOperationsActionProcessor implements ViewsBulkOperationsActionPro
   public function __construct(
     protected readonly ViewsBulkOperationsViewDataInterface $viewDataService,
     protected readonly ViewsBulkOperationsActionManager $actionManager,
-    #[Autowire(service: AccountProxyInterface::class, lazy: true)]
     protected readonly AccountProxyInterface $currentUser,
     #[AutowireCallable(service: ModuleHandlerInterface::class, method: 'invokeAll')]
     private readonly \Closure $invokeAll,
-    #[AutowireCallable(service: EntityTypeManagerInterface::class, method: 'getDefinition', lazy: TRUE)]
-    private readonly \Closure $getEntityTypeDefinition,
+    #[AutowireServiceClosure(EntityTypeManagerInterface::class)]
+    private readonly \Closure $entityTypeManagerClosure,
     #[Autowire(service: 'plugin.manager.views.style')]
     protected readonly ViewsPluginManager $stylePluginManager,
   ) {}
@@ -211,7 +211,7 @@ class ViewsBulkOperationsActionProcessor implements ViewsBulkOperationsActionPro
     $entity_type_ids = $this->viewDataService->getEntityTypeIds();
     $entity_type_id = \count($entity_type_ids) === 1 ? \reset($entity_type_ids) : NULL;
     if ($entity_type_id !== NULL) {
-      $entity_type_definition = ($this->getEntityTypeDefinition)($entity_type_id);
+      $entity_type_definition = ($this->entityTypeManagerClosure)()->getDefinition($entity_type_id);
 
       if ($entity_type_definition->isTranslatable() && $entity_type_definition->hasKey('langcode')) {
         $langcode_field = $entity_type_definition->getKey('langcode');
@@ -396,16 +396,14 @@ class ViewsBulkOperationsActionProcessor implements ViewsBulkOperationsActionPro
     // Check language as well as the query will fetch results basing on
     // base ID field for all languages.
     $this->viewDataService->init($this->view, $this->view->getDisplay(), $this->bulkFormData['relationship_id']);
-    $result_hits = [];
     foreach ($batch_list as $list_item) {
       foreach ($this->view->result as $row_index => $row) {
-        if (\array_key_exists($row_index, $result_hits)) {
+        if (\array_key_exists($row_index, $this->queue)) {
           continue;
         }
         $entity = $this->viewDataService->getEntity($row);
         if ($row->{$base_field} === $list_item[0] && $entity->language()->getId() === $list_item[1]) {
-          $result_hits[$row_index] = TRUE;
-          $this->queue[] = $entity;
+          $this->queue[$row_index] = $entity;
           break;
         }
       }

@@ -39,7 +39,6 @@ final class ViewsBulkOperationsPassTestAction extends ViewsBulkOperationsActionB
 
     // Check if the passed view result rows contain the correct nodes.
     if (!\array_key_exists('result_pass_error', $this->context['sandbox'])) {
-      $this->view->result = \array_values($this->view->result);
       foreach ($nodes as $index => $node) {
         $result_node = $this->view->result[$index]->_entity;
         if (

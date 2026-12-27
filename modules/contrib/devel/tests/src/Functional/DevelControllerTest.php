@@ -186,7 +186,9 @@ class DevelControllerTest extends DevelBrowserTestBase {
   public function testFieldInfoPage(): void {
     $this->drupalGet('/devel/field/info');
     $this->assertSession()->statusCodeEquals(200);
-    $this->assertSession()->pageTextContains('Field types');
+    // Check the HTML, because the script that Symfony var-dumper prints makes
+    // strip_tags() drop some of the page text that pageTextContains() reads.
+    $this->assertSession()->responseContains('Field types');
   }
 
 }

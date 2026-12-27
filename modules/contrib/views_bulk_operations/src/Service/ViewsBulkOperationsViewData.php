@@ -16,6 +16,7 @@ use Drupal\views_bulk_operations\Traits\ViewsBulkOperationsBulkFormKeyTrait;
 use Drupal\views_bulk_operations\ViewEntityDataEvent;
 use Drupal\views_bulk_operations\ViewsBulkOperationsEvent;
 use Symfony\Component\DependencyInjection\Attribute\AutowireCallable;
+use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -67,8 +68,8 @@ class ViewsBulkOperationsViewData implements ViewsBulkOperationsViewDataInterfac
   public function __construct(
     #[AutowireCallable(service: EventDispatcherInterface::class, method: 'dispatch')]
     private readonly \Closure $dispatch,
-    #[AutowireCallable(service: PagerManagerInterface::class, method: 'createPager', lazy: TRUE)]
-    private readonly \Closure $createPager,
+    #[AutowireServiceClosure(PagerManagerInterface::class)]
+    private readonly \Closure $pagerManagerClosure,
   ) {}
 
   /**
@@ -222,7 +223,7 @@ class ViewsBulkOperationsViewData implements ViewsBulkOperationsViewDataInterfac
     }
 
     if (\is_array($pager_options) && \array_key_exists('id', $pager_options)) {
-      ($this->createPager)($pager_options['total_items'], $pager_options['items_per_page'], $pager_options['id']);
+      ($this->pagerManagerClosure)()->createPager($pager_options['total_items'], $pager_options['items_per_page'], $pager_options['id']);
     }
 
     return (int) $total_results;

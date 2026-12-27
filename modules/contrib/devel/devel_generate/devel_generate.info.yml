@@ -7,7 +7,7 @@ core_version_requirement: "^11.4 || ^12"
 tags:
   - developer
 
-# Information added by Drupal.org packaging script on 2026-12-20
-version: '5.6.0-rc2'
+# Information added by Drupal.org packaging script on 2026-12-27
+version: '5.6.0-rc3'
 project: 'devel'
-datestamp: 1797738040
+datestamp: 1798338412
