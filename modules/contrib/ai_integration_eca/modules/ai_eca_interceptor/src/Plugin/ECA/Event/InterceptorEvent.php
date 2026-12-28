@@ -60,10 +60,12 @@ class InterceptorEvent extends EventBase {
    * For the pre-request derivative it must stay greater than -10 so
    * GuardrailApplierSubscriber runs after ECA and can apply a guardrail set an
    * ECA action attached, and greater than -100 so ProviderRerouteSubscriber
-   * runs last and sees the reroute metadata every ECA action wrote. The tie
-   * with the ai module's own GuardrailsEventSubscriber, which also uses 0, is
-   * resolved by module registration order — GuardrailApplierSubscriber exists
-   * precisely because core wins that tie.
+   * runs last and sees the reroute metadata every ECA action wrote. The ai
+   * module's own GuardrailsEventSubscriber uses 10 and therefore always runs
+   * before ECA — GuardrailApplierSubscriber exists precisely because core has
+   * already looked for guardrail sets when an ECA action attaches one. The
+   * priority must also stay less than 9: GuardrailApplierSubscriber records at
+   * 11 and 9 what core was given, and ECA has to run after that.
    *
    * Do not change these to non-zero values: EcaStorage requires a single
    * distinct priority per event name, and \Drupal\eca\PluginManager\Event

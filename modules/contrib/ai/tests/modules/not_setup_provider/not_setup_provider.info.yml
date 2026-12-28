@@ -3,3 +3,8 @@ type: module
 description: Adds a provider that is not set up for testing.
 package: Testing
 core_version_requirement: ^11.4 || ^12
+
+# Information added by Drupal.org packaging script on 2026-12-21
+version: '1.6.0'
+project: 'ai'
+datestamp: 1797868504

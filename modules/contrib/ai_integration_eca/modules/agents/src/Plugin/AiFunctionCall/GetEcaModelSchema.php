@@ -51,6 +51,7 @@ final class GetEcaModelSchema extends FunctionCallBase implements ExecutableFunc
       $plugin_id,
       $plugin_definition,
       $container->get('ai.context_definition_normalizer'),
+      $container->get('plugin.manager.ai_data_type_converter'),
     );
     $instance->schemaProvider = $container->get('ai_integration_eca_agents.services.schema_provider');
     $instance->currentUser = $container->get('current_user');

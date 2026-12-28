@@ -7,19 +7,23 @@ use Drupal\ai\OperationType\AudioToAudio\AudioToAudioInput;
 use Drupal\ai\OperationType\GenericType\AudioFile;
 use Drupal\ai_integration_eca\Service\AiFileHelperInterface;
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Action\Attribute\Action;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\eca\Attribute\EcaAction;
 use Drupal\eca\Plugin\DataType\DataTransferObject;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Describes the ai_integration_eca_execute_audio_to_audio action.
- *
- * @Action(
- *   id = "ai_integration_eca_execute_audio_to_audio",
- *   label = @Translation("Audio to Audio"),
- *   description = @Translation("Transform an input audio file into one or more audio files.")
- * )
  */
+#[Action(
+  id: 'ai_integration_eca_execute_audio_to_audio',
+  label: new TranslatableMarkup('Audio to Audio'),
+)]
+#[EcaAction(
+  description: new TranslatableMarkup('Transform an input audio file into one or more audio files.'),
+)]
 class AudioToAudio extends AiConfigActionBase {
 
   /**

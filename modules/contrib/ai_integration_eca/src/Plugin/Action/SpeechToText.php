@@ -5,18 +5,22 @@ namespace Drupal\ai_integration_eca\Plugin\Action;
 use Drupal\ai\OperationType\GenericType\AudioFile;
 use Drupal\ai_integration_eca\Service\AiFileHelperInterface;
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Action\Attribute\Action;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\eca\Attribute\EcaAction;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Describes the ai_integration_eca_execute_speech action.
- *
- * @Action(
- *   id = "ai_integration_eca_execute_stt",
- *   label = @Translation("Speech to Text"),
- *   description = @Translation("Process an audio file through the AI speech-to-text endpoint.")
- * )
+ * Describes the ai_integration_eca_execute_stt action.
  */
+#[Action(
+  id: 'ai_integration_eca_execute_stt',
+  label: new TranslatableMarkup('Speech to Text'),
+)]
+#[EcaAction(
+  description: new TranslatableMarkup('Process an audio file through the AI speech-to-text endpoint.'),
+)]
 class SpeechToText extends AiConfigActionBase {
 
   /**

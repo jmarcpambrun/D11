@@ -11,5 +11,5 @@ live:
 stage:
   user: dpalicepeio
   root: sites/default
-  uri: http://localhost
+  uri: http://drupal11.local
   os: Linux

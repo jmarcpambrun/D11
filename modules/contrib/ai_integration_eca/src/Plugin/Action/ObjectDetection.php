@@ -8,19 +8,23 @@ use Drupal\ai\OperationType\ObjectDetection\ObjectDetectionInput;
 use Drupal\ai\OperationType\ObjectDetection\ObjectDetectionOutput;
 use Drupal\ai_integration_eca\Service\AiFileHelperInterface;
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Action\Attribute\Action;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\eca\Attribute\EcaAction;
 use Drupal\eca\Plugin\DataType\DataTransferObject;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Describes the ai_integration_eca_execute_object_detection action.
- *
- * @Action(
- *   id = "ai_integration_eca_execute_object_detection",
- *   label = @Translation("Object Detection"),
- *   description = @Translation("Detect objects in an image, returning labels, scores and bounding boxes.")
- * )
  */
+#[Action(
+  id: 'ai_integration_eca_execute_object_detection',
+  label: new TranslatableMarkup('Object Detection'),
+)]
+#[EcaAction(
+  description: new TranslatableMarkup('Detect objects in an image, returning labels, scores and bounding boxes.'),
+)]
 class ObjectDetection extends AiConfigActionBase {
 
   /**

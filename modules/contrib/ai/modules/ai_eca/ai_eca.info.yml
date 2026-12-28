@@ -11,3 +11,8 @@ dependencies:
   - drupal:file
   - eca:eca
   - eca_content:eca_content
+
+# Information added by Drupal.org packaging script on 2026-12-21
+version: '1.6.0'
+project: 'ai'
+datestamp: 1797868504

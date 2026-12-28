@@ -69,6 +69,7 @@ final class ListEcaModels extends FunctionCallBase implements ExecutableFunction
       $plugin_id,
       $plugin_definition,
       $container->get('ai.context_definition_normalizer'),
+      $container->get('plugin.manager.ai_data_type_converter'),
     );
     $instance->dataProvider = $container->get('ai_integration_eca_agents.services.data_provider');
     $instance->currentUser = $container->get('current_user');

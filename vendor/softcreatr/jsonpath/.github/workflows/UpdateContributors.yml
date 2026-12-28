@@ -8,7 +8,7 @@ jobs:
 
     steps:
       - name: Git checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v3
 
       - name: Update Contributors
         uses: BobAnkh/add-contributors@master

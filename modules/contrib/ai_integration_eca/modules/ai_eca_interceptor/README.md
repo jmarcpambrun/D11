@@ -36,11 +36,12 @@ two are complementary and can be enabled together.
 
 Declared in `ai_eca_interceptor.info.yml`:
 
-- `ai:ai` (>= 1.4) — the failover action relies on
-  `AiExceptionEvent::setForcedOutputObject()`, which was added in AI 1.4.0.
+- `ai:ai` (>= 1.6) — applying a guardrail set attached by ECA relies on
+  `GuardrailsEventSubscriber::applyOperationPreGenerateGuardrails()`, which was
+  added in AI 1.6.0.
 - `eca:eca`
 
-Drupal `^10.3 || ^11 || ^12`. The submodule does not depend on the parent
+Drupal `^11.4 || ^12`. The submodule does not depend on the parent
 `ai_integration_eca` module, so it can be enabled on its own.
 
 ## Enabling it

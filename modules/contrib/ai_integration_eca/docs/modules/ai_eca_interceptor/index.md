@@ -13,10 +13,11 @@ complementary and can be enabled together.
 
 ## Requirements
 
-- `ai:ai` **1.4 or newer**. The failover action relies on
-  `AiExceptionEvent::setForcedOutputObject()`, which was added in AI 1.4.0.
+- `ai:ai` **1.6 or newer**. Applying a guardrail set attached by ECA relies on
+  `GuardrailsEventSubscriber::applyOperationPreGenerateGuardrails()`, which was
+  added in AI 1.6.0.
 - `eca:eca`
-- Drupal `^10.3 || ^11 || ^12`
+- Drupal `^11.4 || ^12`
 
 The submodule does not depend on the parent `ai_integration_eca` module, so it
 can be enabled on its own:
@@ -160,6 +161,8 @@ Notes:
 - **Attach guardrail set** *adds* to the request rather than replacing, so
   guardrail sets that were already attached survive. It denies access with a
   distinct reason for an empty id and for an id that names no guardrail set.
+  AI core applies guardrails to `chat` and `decision` requests only; on any
+  other operation type an attached set has no effect.
 - **Block request** in `fallback` mode returns a fallback answer without calling
   the provider. That fallback output can currently only be built for `chat`, so
   on any other operation type this mode does nothing at all and the request goes
@@ -497,28 +500,39 @@ provider-side routing, logging and cost attribution correct on the retry.
 ## Guardrails and the subscriber order
 
 `AI request: attach guardrail set` needs some care, because AI core's own
-guardrails subscriber runs at priority `0` — the same priority as ECA — and wins
-the tie by module registration order. By the time ECA attaches a guardrail set,
-core has already looked and found none.
+guardrails subscriber runs at priority `10`, before ECA at `0`. By the time ECA
+attaches a guardrail set, core has already applied the sets it found: the global
+guardrail sets of the AI module and the sets attached in code.
 
 The submodule therefore ships a second subscriber that applies the
 *pre*-generate guardrails ECA attached, after ECA has finished. Post-generate
-guardrails need no help: they fire on the response event, by which time the
-guardrail set is already on the input.
+guardrails need no help: they fire on the response event, by which time all
+guardrail sets are already on the input.
+
+Sets from different sources work together:
+
+- A set attached by ECA is applied in addition to the sets core has applied.
+  Each set is applied once per request, even if ECA attaches a set that is also
+  a global one.
+- If one of core's sets has stopped the request, that answer is final. A set
+  attached by ECA is then not applied.
 
 The resulting order on `AI request: before provider call` is fixed, and pinned by
 a test:
 
 | Priority | Listener |
 |----------|----------|
-| `0` | AI core's guardrails subscriber |
+| `100` | AI core's global guardrails subscriber — attaches the global guardrail sets |
+| `11` | Guardrail applier — records which sets core is about to apply |
+| `10` | AI core's guardrails subscriber — applies the sets attached so far |
+| `9` | Guardrail applier — records whether core has stopped the request |
 | `0` | ECA — runs the interceptor's actions |
 | `-10` | Guardrail applier — applies guardrail sets attached by an ECA action |
 | `-100` | Reroute subscriber — executes reroutes after all actions and guardrails |
 
 All four event derivatives declare `subscriber_priority: 0`, and that value is
-load-bearing rather than incidental. It is what keeps ECA ahead of the two
-subscribers above.
+load-bearing rather than incidental. It is what keeps ECA between core's
+guardrails and the listeners at `-10` and `-100`.
 
 ## Troubleshooting
 

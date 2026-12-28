@@ -33,7 +33,7 @@ The package includes three optional submodules.
 
 ### AI ECA Agents
 
-Enable an LLM to answer questions about your existing ECA models and components - and to **create new models** from a natural-language description. The agent is a regular AI Agents config entity (`eca`) built on the Tools + ReAct architecture, so it can be run from the ECA admin screen, the model edit screen, or anywhere else agents are available (for example `drush agents:run eca`). It can also be triggered from inside a model with the *AI: Trigger Agent* action. Every model it creates is saved in a **disabled** state for human review - read the [agents documentation](https://project.pages.drupalcode.org/ai_integration_eca/modules/agents/) before use. (This submodule requires ECA 3 / Drupal 11.3+.)
+Enable an LLM to answer questions about your existing ECA models and components - and to **create new models** from a natural-language description. The agent is a regular AI Agents config entity (`eca`) built on the Tools + ReAct architecture, so it can be run from the ECA admin screen, the model edit screen, or anywhere else agents are available (for example `drush agents:run eca`). It can also be triggered from inside a model with the *AI: Trigger Agent* action. Every model it creates is saved in a **disabled** state for human review - read the [agents documentation](https://project.pages.drupalcode.org/ai_integration_eca/modules/agents/) before use. (This submodule requires ECA 3.)
 
 ### AI ECA Automators
 

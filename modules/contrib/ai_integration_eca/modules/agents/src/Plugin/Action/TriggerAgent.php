@@ -7,20 +7,24 @@ use Drupal\ai_agents\PluginManager\AiAgentManager;
 use Drupal\ai_agents\Task\Task;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Action\Attribute\Action;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\eca\Attribute\EcaAction;
 use Drupal\eca\Plugin\Action\ConfigurableActionBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Triggers an agent.
- *
- * @Action(
- *   id = "eca_ai_trigger_agent",
- *   label = @Translation("AI: Trigger Agent"),
- *   description = @Translation("Triggers an AI Agent.")
- * )
  */
+#[Action(
+  id: 'eca_ai_trigger_agent',
+  label: new TranslatableMarkup('AI: Trigger Agent'),
+)]
+#[EcaAction(
+  description: new TranslatableMarkup('Triggers an AI Agent.'),
+)]
 class TriggerAgent extends ConfigurableActionBase {
 
   /**

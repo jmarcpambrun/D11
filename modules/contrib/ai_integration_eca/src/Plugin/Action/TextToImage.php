@@ -6,19 +6,23 @@ use Drupal\ai\Exception\AiOperationTypeMissingException;
 use Drupal\ai\OperationType\TextToImage\TextToImageInput;
 use Drupal\ai_integration_eca\Service\AiFileHelperInterface;
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Action\Attribute\Action;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\eca\Attribute\EcaAction;
 use Drupal\eca\Plugin\DataType\DataTransferObject;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Describes the ai_integration_eca_execute_text_to_image action.
- *
- * @Action(
- *   id = "ai_integration_eca_execute_text_to_image",
- *   label = @Translation("Text to Image"),
- *   description = @Translation("Generate one or more images from a text prompt.")
- * )
  */
+#[Action(
+  id: 'ai_integration_eca_execute_text_to_image',
+  label: new TranslatableMarkup('Text to Image'),
+)]
+#[EcaAction(
+  description: new TranslatableMarkup('Generate one or more images from a text prompt.'),
+)]
 class TextToImage extends AiConfigActionBase {
 
   /**

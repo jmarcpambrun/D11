@@ -4,17 +4,21 @@ namespace Drupal\ai_integration_eca\Plugin\Action;
 
 use Drupal\ai\OperationType\Embeddings\EmbeddingsInput;
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Action\Attribute\Action;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\eca\Attribute\EcaAction;
 use Drupal\eca\Plugin\DataType\DataTransferObject;
 
 /**
  * Describes the ai_integration_eca_execute_embedding action.
- *
- * @Action(
- *   id = "ai_integration_eca_execute_embedding",
- *   label = @Translation("Embedding"),
- *   description = @Translation("Generate a text embedding from an input.")
- * )
  */
+#[Action(
+  id: 'ai_integration_eca_execute_embedding',
+  label: new TranslatableMarkup('Embedding'),
+)]
+#[EcaAction(
+  description: new TranslatableMarkup('Generate a text embedding from an input.'),
+)]
 class Embedding extends AiConfigActionBase {
 
   /**

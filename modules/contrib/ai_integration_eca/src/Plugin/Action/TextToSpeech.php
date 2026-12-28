@@ -3,16 +3,20 @@
 namespace Drupal\ai_integration_eca\Plugin\Action;
 
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Action\Attribute\Action;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\eca\Attribute\EcaAction;
 
 /**
  * Describes the ai_integration_eca_execute_tts action.
- *
- * @Action(
- *   id = "ai_integration_eca_execute_tts",
- *   label = @Translation("Text to Speech"),
- *   description = @Translation("Run text through the AI text-to-speech model.")
- * )
  */
+#[Action(
+  id: 'ai_integration_eca_execute_tts',
+  label: new TranslatableMarkup('Text to Speech'),
+)]
+#[EcaAction(
+  description: new TranslatableMarkup('Run text through the AI text-to-speech model.'),
+)]
 class TextToSpeech extends AiConfigActionBase {
 
   /**

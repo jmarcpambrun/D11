@@ -5,17 +5,21 @@ namespace Drupal\ai_integration_eca\Plugin\Action;
 use Drupal\ai\Exception\AiOperationTypeMissingException;
 use Drupal\ai\OperationType\TranslateText\TranslateTextInput;
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Action\Attribute\Action;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\eca\Attribute\EcaAction;
 
 /**
  * Describes the ai_integration_eca_execute_translate_text action.
- *
- * @Action(
- *   id = "ai_integration_eca_execute_translate_text",
- *   label = @Translation("Translate Text"),
- *   description = @Translation("Translate text from one language to another.")
- * )
  */
+#[Action(
+  id: 'ai_integration_eca_execute_translate_text',
+  label: new TranslatableMarkup('Translate Text'),
+)]
+#[EcaAction(
+  description: new TranslatableMarkup('Translate text from one language to another.'),
+)]
 class TranslateText extends AiConfigActionBase {
 
   /**

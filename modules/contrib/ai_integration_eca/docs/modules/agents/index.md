@@ -10,10 +10,9 @@ USE AT YOUR OWN RISK!
 
 ## Requirements
 
-This submodule requires **ECA 3**, and through it the Modeler API and Drupal
-11.3 or newer. ECA 3 keeps the label, version and documentation of a model in
-`modeler_api` third party settings rather than as entity properties, and the
-agent writes models that way.
+This submodule requires **ECA 3**, and through it the Modeler API. ECA 3 keeps
+the label, version and documentation of a model in `modeler_api` third party
+settings rather than as entity properties, and the agent writes models that way.
 
 The parent module still supports ECA 2, so a site on ECA 2 can keep using the
 actions and automators; only this submodule is unavailable there.

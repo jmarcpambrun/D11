@@ -13,8 +13,8 @@ without code.
 It supersedes the old `ai_eca` module and the `ai`-submodule integration (both
 obsolete; `composer.json` declares `replace: drupal/ai_eca`).
 
-- **Core:** `^10.3 || ^11`
-- **Hard deps:** `ai:ai`, `eca:eca`, `drupal:file`, `drupal/token`
+- **Core:** `^11.4`
+- **Hard deps:** `ai:ai` (1.6 or newer), `eca:eca`, `drupal:file`, `drupal/token`
 - **Soft deps (submodules):** `ai_agents` (agents submodule), `ai_automators`
   (automators submodule), `ai_eca_interceptor` (interceptor submodule)
 
@@ -41,17 +41,20 @@ are the two reference points.
 ### Anatomy of an action
 
 Actions live in `src/Plugin/Action/`, namespace
-`Drupal\ai_integration_eca\Plugin\Action`, and use the legacy `@Action`
-annotation (not PHP attributes — match the existing style):
+`Drupal\ai_integration_eca\Plugin\Action`, and are declared with PHP
+attributes (core deprecates `@Action` annotations for removal in Drupal 13):
 
 ```php
 /**
- * @Action(
- *   id = "ai_integration_eca_execute_<name>",
- *   label = @Translation("..."),
- *   description = @Translation("...")
- * )
+ * Describes the ai_integration_eca_execute_<name> action.
  */
+#[Action(
+  id: 'ai_integration_eca_execute_<name>',
+  label: new TranslatableMarkup('...'),
+)]
+#[EcaAction(
+  description: new TranslatableMarkup('...'),
+)]
 class MyAction extends AiConfigActionBase { ... }
 ```
 
@@ -316,23 +319,21 @@ These actions are ECA plugins, so the ECA module's conventions apply. Key points
 
 ### Annotations vs. attributes
 
-The top-level module (`src/Plugin/Action/`) uses **legacy `@Action` doc-block
-annotations**. ECA core has moved to **PHP 8 attributes** — `#[Action(...)]`
-plus a second `#[EcaAction(description: ..., version_introduced: '...')]` (see
-`eca/modules/log/src/Plugin/Action/LogMessage.php`). The `automators` submodule
-already adds ECA metadata (`eca_version_introduced = "2.0.0"`) inside its
-annotation. **Match the file you're editing**: keep annotations consistent within
-`src/Plugin/Action/`, but be aware the modern ECA convention is attributes, and
-prefer recording a `version_introduced` for new actions there.
+Every plugin in this module and its submodules uses **PHP 8 attributes**, the
+ECA convention: core's `#[Action(...)]` for the id, label and (if needed) the
+`type`, plus ECA's `#[EcaAction(description: ..., version_introduced: '...')]`
+for the ECA metadata (see `eca/modules/log/src/Plugin/Action/LogMessage.php`).
+Never add a `@Action` annotation: Drupal 11 reports it as a deprecation, which
+fails the phpunit jobs. Core's `Action` attribute has no description, so the
+description goes into `EcaAction`; ECA merges it into the plugin definition
+through `hook_action_info_alter()` (ECA 3.x). Prefer recording a
+`version_introduced` for new actions.
 
-**`modules/ai_eca_interceptor/` is the exception: it is 100% PHP-attribute-based**
-(`#[Action(...)]` / `#[EcaAction(...)]` / `#[EcaCondition(...)]` /
-`#[EcaEvent(...)]`), matching the modern ECA convention, not the legacy
-annotation style described above. Every plugin definition in that submodule
-also declares `version_introduced: '2.0.0'`. When adding a new plugin to
-`ai_eca_interceptor`, follow its own attribute-based files as the reference
-(e.g. `modules/ai_eca_interceptor/src/Plugin/Action/BlockRequestAction.php`),
-not the `@Action` annotation pattern used elsewhere in this module.
+`modules/ai_eca_interceptor/` also uses `#[EcaCondition(...)]` and
+`#[EcaEvent(...)]`, and every plugin definition in that submodule declares
+`version_introduced: '2.0.0'`. When adding a new plugin there, follow its own
+files as the reference (e.g.
+`modules/ai_eca_interceptor/src/Plugin/Action/BlockRequestAction.php`).
 
 ### Config schema is auto-generated (don't hand-write it)
 
@@ -376,8 +377,8 @@ needed for these AI actions, which don't read the event.
 
 - **Coding standards:** Drupal `phpcs` standard. CI (`.gitlab-ci.yml`) runs
   `phpcs`, `phpstan` (level 6, see `phpstan.neon`), `cspell`, and `phpunit`
-  across previous-major / next-minor / next-major — **all gated, none allowed to
-  fail.** Add new domain words to `.cspell-project-words.txt`.
+  across next-minor / next-major — **all gated, none allowed to fail.** Add new
+  domain words to `.cspell-project-words.txt`.
 - `ProviderProxy`'s AI operation methods are magic `__call`s, so phpstan can't see
   them — they're explicitly ignored in `phpstan.neon`. If you call a new provider
   operation method, add a matching ignore entry.

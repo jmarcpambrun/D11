@@ -1,0 +1,16 @@
+# Deprecations triggered by dependencies that the tests enable. They cannot be
+# fixed in this module; remove each pattern once a release of the dependency
+# fixes the deprecation. The GitLab CI phpunit job appends core's
+# .deprecation-ignore.txt to this file, see .gitlab-ci.yml.
+
+# drupal/ai and drupal/ai_agents: entity types still declared by annotation.
+%^Using @EntityType annotation for plugin with ID (ai_file|ai_guardrail|ai_guardrail_set|ai_mock_provider_result|ai_prompt|ai_prompt_type|ai_agent|ai_agent_override) is deprecated%
+
+# drupal/schemata: plugin manager without attribute discovery.
+%^Not supporting attribute discovery in Drupal\\schemata_json_schema\\Plugin\\Type\\TypeMapperPluginManager is deprecated%
+
+# drupal/eca: its config schema configures the Choice constraint with a plain
+# list ("Choice: [0]" on gateway types, the log level setting), which core and
+# Symfony both report when an ECA model is validated.
+%^Passing any non-associative-array options to configure constraint plugin "Choice" is deprecated%
+%^Since symfony/validator 7\.4: Support for passing the choices as the first argument to Symfony\\Component\\Validator\\Constraints\\Choice is deprecated\.%

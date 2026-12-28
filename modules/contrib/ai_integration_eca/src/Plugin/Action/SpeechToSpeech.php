@@ -7,19 +7,23 @@ use Drupal\ai\OperationType\GenericType\AudioFile;
 use Drupal\ai\OperationType\SpeechToSpeech\SpeechToSpeechInput;
 use Drupal\ai_integration_eca\Service\AiFileHelperInterface;
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Action\Attribute\Action;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\eca\Attribute\EcaAction;
 use Drupal\eca\Plugin\DataType\DataTransferObject;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Describes the ai_integration_eca_execute_speech_to_speech action.
- *
- * @Action(
- *   id = "ai_integration_eca_execute_speech_to_speech",
- *   label = @Translation("Speech to Speech"),
- *   description = @Translation("Transform an input audio file into one or more audio files.")
- * )
  */
+#[Action(
+  id: 'ai_integration_eca_execute_speech_to_speech',
+  label: new TranslatableMarkup('Speech to Speech'),
+)]
+#[EcaAction(
+  description: new TranslatableMarkup('Transform an input audio file into one or more audio files.'),
+)]
 class SpeechToSpeech extends AiConfigActionBase {
 
   /**

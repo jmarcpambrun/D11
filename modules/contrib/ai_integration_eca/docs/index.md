@@ -6,8 +6,8 @@ operations.
 
 ## Dependencies
 
-- Drupal ^10.3 || ^11
-- [AI module](https://drupal.org/project/ai)
+- Drupal ^11.4
+- [AI module](https://drupal.org/project/ai) 1.6 or newer
 - [ECA module](https://drupal.org/project/eca)
 
 ## Getting started

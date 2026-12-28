@@ -7,19 +7,23 @@ use Drupal\ai\OperationType\GenericType\ImageFile;
 use Drupal\ai\OperationType\ImageToImage\ImageToImageInput;
 use Drupal\ai_integration_eca\Service\AiFileHelperInterface;
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Action\Attribute\Action;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\eca\Attribute\EcaAction;
 use Drupal\eca\Plugin\DataType\DataTransferObject;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Describes the ai_integration_eca_execute_image_to_image action.
- *
- * @Action(
- *   id = "ai_integration_eca_execute_image_to_image",
- *   label = @Translation("Image to Image"),
- *   description = @Translation("Transform an input image into one or more images.")
- * )
  */
+#[Action(
+  id: 'ai_integration_eca_execute_image_to_image',
+  label: new TranslatableMarkup('Image to Image'),
+)]
+#[EcaAction(
+  description: new TranslatableMarkup('Transform an input image into one or more images.'),
+)]
 class ImageToImage extends AiConfigActionBase {
 
   /**

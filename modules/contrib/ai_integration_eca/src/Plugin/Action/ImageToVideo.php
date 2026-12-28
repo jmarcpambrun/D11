@@ -7,19 +7,23 @@ use Drupal\ai\OperationType\GenericType\ImageFile;
 use Drupal\ai\OperationType\ImageToVideo\ImageToVideoInput;
 use Drupal\ai_integration_eca\Service\AiFileHelperInterface;
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Action\Attribute\Action;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\eca\Attribute\EcaAction;
 use Drupal\eca\Plugin\DataType\DataTransferObject;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Describes the ai_integration_eca_execute_image_to_video action.
- *
- * @Action(
- *   id = "ai_integration_eca_execute_image_to_video",
- *   label = @Translation("Image to Video"),
- *   description = @Translation("Generate one or more videos from an input image.")
- * )
  */
+#[Action(
+  id: 'ai_integration_eca_execute_image_to_video',
+  label: new TranslatableMarkup('Image to Video'),
+)]
+#[EcaAction(
+  description: new TranslatableMarkup('Generate one or more videos from an input image.'),
+)]
 class ImageToVideo extends AiConfigActionBase {
 
   /**

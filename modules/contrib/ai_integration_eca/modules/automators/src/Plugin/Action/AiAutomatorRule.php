@@ -5,12 +5,15 @@ namespace Drupal\ai_integration_eca_automators\Plugin\Action;
 use Drupal\Component\Plugin\ConfigurableInterface;
 use Drupal\Component\Plugin\DependentPluginInterface;
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Action\Attribute\Action;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\PluginFormInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\ai_automators\AiAutomatorRuleRunner;
 use Drupal\ai_automators\PluginManager\AiAutomatorTypeManager;
+use Drupal\eca\Attribute\EcaAction;
 use Drupal\eca\Plugin\Action\ActionBase;
 use Drupal\eca\Plugin\Action\ConfigurableActionTrait;
 use Drupal\eca\Plugin\ECA\PluginFormTrait;
@@ -20,15 +23,16 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Set the value of an entity field using an AI Automator.
- *
- * @Action(
- *   id = "eca_ai_automator",
- *   label = @Translation("AI Automator Trigger"),
- *   description = @Translation("Trigger a predefined AI Automator to run."),
- *   eca_version_introduced = "2.0.0",
- *   type = "entity"
- * )
  */
+#[Action(
+  id: 'eca_ai_automator',
+  label: new TranslatableMarkup('AI Automator Trigger'),
+  type: 'entity',
+)]
+#[EcaAction(
+  description: new TranslatableMarkup('Trigger a predefined AI Automator to run.'),
+  version_introduced: '2.0.0',
+)]
 class AiAutomatorRule extends ActionBase implements ConfigurableInterface, PluginFormInterface, DependentPluginInterface {
 
   use EntitySaveTrait;

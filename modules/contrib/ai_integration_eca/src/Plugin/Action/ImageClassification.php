@@ -7,19 +7,23 @@ use Drupal\ai\OperationType\GenericType\ImageFile;
 use Drupal\ai\OperationType\ImageClassification\ImageClassificationInput;
 use Drupal\ai_integration_eca\Service\AiFileHelperInterface;
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Action\Attribute\Action;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\eca\Attribute\EcaAction;
 use Drupal\eca\Plugin\DataType\DataTransferObject;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Describes the ai_integration_eca_execute_image_classification action.
- *
- * @Action(
- *   id = "ai_integration_eca_execute_image_classification",
- *   label = @Translation("Image Classification"),
- *   description = @Translation("Classify an image, returning labels with confidence scores.")
- * )
  */
+#[Action(
+  id: 'ai_integration_eca_execute_image_classification',
+  label: new TranslatableMarkup('Image Classification'),
+)]
+#[EcaAction(
+  description: new TranslatableMarkup('Classify an image, returning labels with confidence scores.'),
+)]
 class ImageClassification extends AiConfigActionBase {
 
   /**

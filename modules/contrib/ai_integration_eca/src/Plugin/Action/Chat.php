@@ -8,23 +8,27 @@ use Drupal\ai\OperationType\GenericType\GenericFile;
 use Drupal\ai\OperationType\GenericType\ImageFile;
 use Drupal\ai_integration_eca\Service\AiFileHelperInterface;
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Action\Attribute\Action;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\TypedDataInterface;
 use Drupal\Core\Url;
+use Drupal\eca\Attribute\EcaAction;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Describes the AI ai_integration_eca_execute_chat action.
- *
- * @Action(
- *   id = "ai_integration_eca_execute_chat",
- *   label = @Translation("Chat"),
- *   description = @Translation("Run text through the AI chat model.")
- * )
  */
+#[Action(
+  id: 'ai_integration_eca_execute_chat',
+  label: new TranslatableMarkup('Chat'),
+)]
+#[EcaAction(
+  description: new TranslatableMarkup('Run text through the AI chat model.'),
+)]
 class Chat extends AiConfigActionBase {
 
   /**

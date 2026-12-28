@@ -10,3 +10,8 @@ hidden: true
 dependencies:
   - ai:ai
   - field_validation:field_validation (>=3.0.0-beta3)
+
+# Information added by Drupal.org packaging script on 2026-12-21
+version: '1.6.0'
+project: 'ai'
+datestamp: 1797868504

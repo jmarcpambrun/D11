@@ -1,7 +1,6 @@
 #
 # Apache/PHP/Drupal settings:
 #
-
 # Protect files and directories from prying eyes.
 <FilesMatch "\.(engine|inc|install|make|module|profile|po|sh|.*sql|theme|twig|tpl(\.php)?|xtmpl|yml)(~|\.sw[op]|\.bak|\.orig|\.save)?$|^(\.(?!well-known).*|Entries.*|Repository|Root|Tag|Template|composer\.(json|lock)|web\.config|yarn\.lock|package\.json)$|^#.*#$|\.php(~|\.sw[op]|\.bak|\.orig|\.save)$">
   <IfModule mod_authz_core.c>
@@ -112,15 +111,19 @@ AddEncoding gzip svgz
   # If your site is running in a VirtualDocumentRoot at http://example.com/,
   # uncomment the following line:
   # RewriteBase /
-
+  
   # Redirect common PHP files to their new locations.
   RewriteCond %{REQUEST_URI} ^(.*)?/(install\.php) [OR]
   RewriteCond %{REQUEST_URI} ^(.*)?/(rebuild\.php)
   RewriteCond %{REQUEST_URI} !core
   RewriteRule ^ %1/core/%2 [L,QSA,R=301]
-
+ 
   # Rewrite install.php during installation to see if mod_rewrite is working
   RewriteRule ^core/install\.php core/install.php?rewrite=ok [QSA,L]
+
+  # Supprime /index.php/ des URLs
+  #RewriteCond %{THE_REQUEST} \s/index\.php/(.*?)[\s?] [NC]
+  #RewriteRule ^ /%1 [R=302,L]
 
   # Pass all requests not referring directly to files in the filesystem to
   # index.php.
@@ -128,6 +131,8 @@ AddEncoding gzip svgz
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_URI} !=/favicon.ico
   RewriteRule ^ index.php [L]
+
+RewriteRule ^(.*/)?index\.php/(.+\.(jpe?g|png|gif|webp|avif|svg|pdf|css|js))$ /$1$2 [R=302,L,NC]
 
   # For security reasons, deny access to other PHP files on public sites.
   # Note: The following URI conditions are not anchored at the start (^),
