@@ -1,0 +1,9 @@
+# Core 10 and PHPUnit 9 use the procedural hooks and test annotations.
+# The corresponding attributes are checked on newer core versions.
+parameters:
+    level: 0
+    fileExtensions: [php, module, inc, install, theme, profile]
+    ignoreErrors:
+        - '#^Unsafe usage of new static#'
+        - '#^Attribute class Drupal\\Core\\Hook\\Attribute\\(LegacyHook|Hook) does not exist\.$#'
+        - '#^Attribute class PHPUnit\\Framework\\Attributes\\(Group|DataProvider|RunTestsInSeparateProcesses|CoversClass) does not exist\.$#'

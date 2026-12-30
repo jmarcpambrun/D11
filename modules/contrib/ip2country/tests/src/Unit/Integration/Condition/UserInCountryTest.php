@@ -11,11 +11,18 @@ use Drupal\user\UserDataInterface;
 use Drupal\user\UserInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * @coversDefaultClass \Drupal\ip2country\Plugin\Condition\UserInCountry
+ * @group ip2country
  * @group RulesCondition
  */
+#[Group('ip2country')]
+#[Group('RulesCondition')]
+#[CoversClass(\Drupal\ip2country\Plugin\Condition\UserInCountry::class)]
 class UserInCountryTest extends RulesEntityIntegrationTestBase {
 
   /**
@@ -101,8 +108,6 @@ class UserInCountryTest extends RulesEntityIntegrationTestBase {
 
   /**
    * Tests the summary.
-   *
-   * @covers ::summary
    */
   public function testSummary(): void {
     $this->assertEquals('User IP is in Country', $this->condition->summary());
@@ -112,9 +117,8 @@ class UserInCountryTest extends RulesEntityIntegrationTestBase {
    * Tests execute() method.
    *
    * @dataProvider ipProvider
-   *
-   * @covers ::evaluate
    */
+  #[DataProvider('ipProvider')]
   public function testConditionEvaluation(?string $user_country, string $ip, string $country, bool $result, bool $expects): void {
     $this->userData->get('ip2country', 3, 'country_iso_code_2')->willReturn($user_country);
     $this->userData->get('ip2country', 3, 'country_iso_code_2')->shouldBeCalledTimes(1);

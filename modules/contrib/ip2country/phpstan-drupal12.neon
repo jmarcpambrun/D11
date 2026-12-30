@@ -1,0 +1,13 @@
+# Match Drupal CI's defaults and check optional integrations on Drupal 10/11.
+parameters:
+    level: 0
+    fileExtensions: [php, module, inc, install, theme, profile]
+    excludePaths:
+        - src/Drush
+        - src/Plugin/Condition/UserInCountry.php
+        - src/Plugin/RulesAction/SetUserCountry.php
+        - tests/src/Kernel/Migrate
+        - tests/src/Kernel/RulesIntegrationTest.php
+        - tests/src/Unit/Integration
+    ignoreErrors:
+        - '#^Unsafe usage of new static#'

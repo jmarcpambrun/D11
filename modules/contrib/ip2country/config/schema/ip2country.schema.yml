@@ -12,7 +12,8 @@ ip2country.settings:
       type: string
       label: 'RIR to use for database updates'
       constraints:
-        AllowedValues: ['all', 'afrinic', 'apnic', 'arin', 'lacnic', 'ripe']
+        AllowedValues:
+          choices: ['all', 'afrinic', 'apnic', 'arin', 'lacnic', 'ripe']
     md5_checksum:
       type: boolean
       label: 'Calculate and compare MD5 checksum for database updates'
@@ -20,7 +21,8 @@ ip2country.settings:
       type: integer
       label: 'Database update interval in seconds'
       constraints:
-        AllowedValues: [0, 86400, 302400, 604800, 1209600, 2419200]
+        AllowedValues:
+          choices: [0, 86400, 302400, 604800, 1209600, 2419200]
     batch_size:
       type: integer
       label: 'Database update batch size'
@@ -35,12 +37,14 @@ ip2country.settings:
       type: integer
       label: 'Select country spoofing (0) or IP address spoofing (1)'
       constraints:
-        AllowedValues: [0, 1]
+        AllowedValues:
+          choices: [0, 1]
     test_country:
       type: string
       label: 'Country to spoof'
       constraints:
-        CountryCode: ~
+        AllowedValues:
+          callback: ['Drupal\ip2country\TypedData\Options\CountryListOptions', 'getTestCountryCodes']
     test_ip_address:
       type: string
       label: 'IP address to spoof'

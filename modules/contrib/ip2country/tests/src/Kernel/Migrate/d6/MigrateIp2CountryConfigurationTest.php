@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Drupal\Tests\ip2country\Kernel\Migrate\d6;
 
 use Drupal\Tests\migrate_drupal\Kernel\d6\MigrateDrupal6TestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Migrates various configuration objects owned by the Ip2Country module.
  *
  * @group migrate_ip2country_6
  */
+#[Group('migrate_ip2country_6')]
+#[RunTestsInSeparateProcesses]
 class MigrateIp2CountryConfigurationTest extends MigrateDrupal6TestBase {
 
   /**

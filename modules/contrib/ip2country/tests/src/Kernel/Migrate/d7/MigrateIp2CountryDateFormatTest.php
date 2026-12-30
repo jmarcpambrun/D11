@@ -6,12 +6,16 @@ namespace Drupal\Tests\ip2country\Kernel\Migrate\d7;
 
 use Drupal\Core\Datetime\Entity\DateFormat;
 use Drupal\Tests\migrate_drupal\Kernel\d7\MigrateDrupal7TestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Upgrade ip2country date formats to core.date_format.*.yml.
  *
  * @group migrate_ip2country_7
  */
+#[Group('migrate_ip2country_7')]
+#[RunTestsInSeparateProcesses]
 class MigrateIp2CountryDateFormatTest extends MigrateDrupal7TestBase {
 
   /**

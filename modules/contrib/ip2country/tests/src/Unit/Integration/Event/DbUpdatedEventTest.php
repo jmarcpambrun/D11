@@ -6,6 +6,8 @@ namespace Drupal\Tests\ip2country\Unit\Integration\Event;
 
 use Drupal\Tests\rules\Unit\Integration\Event\EventTestBase;
 use Drupal\rules\Core\RulesEventManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Checks that the event "ip2country.database_updated" is correctly defined.
@@ -14,6 +16,8 @@ use Drupal\rules\Core\RulesEventManager;
  *
  * @group ip2country
  */
+#[Group('ip2country')]
+#[CoversClass(\Drupal\ip2country\Event\DbUpdatedEvent::class)]
 class DbUpdatedEventTest extends EventTestBase {
 
   /**

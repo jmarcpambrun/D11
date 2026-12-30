@@ -7,18 +7,18 @@ namespace Drupal\Tests\ip2country\Kernel\OptionsProvider;
 use Drupal\Core\Form\OptGroup;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\ip2country\TypedData\Options\CountryListOptions;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests use of option providers.
  *
  * @group ip2country
  */
+#[Group('ip2country')]
+#[RunTestsInSeparateProcesses]
 class OptionsProviderTest extends KernelTestBase {
-
-  /**
-   * {@inheritdoc}
-   */
-  protected static $modules = ['rules', 'typed_data'];
 
   /**
    * The class resolver service used to instantiate options providers.
@@ -49,6 +49,7 @@ class OptionsProviderTest extends KernelTestBase {
    *
    * @dataProvider provideOptionsProviders
    */
+  #[DataProvider('provideOptionsProviders')]
   public function testOptionsProvider(string $definition, array $options): void {
     $provider = $this->classResolver->getInstanceFromDefinition($definition);
 

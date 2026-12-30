@@ -96,7 +96,7 @@ class Ip2CountrySettingsForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('config.factory'),
       $container->get('config.typed'),
@@ -112,14 +112,14 @@ class Ip2CountrySettingsForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public function getFormId() {
+  public function getFormId(): string {
     return 'ip2country_admin_settings';
   }
 
   /**
    * {@inheritdoc}
    */
-  protected function getEditableConfigNames() {
+  protected function getEditableConfigNames(): array {
     return [
       'ip2country.settings',
     ];
@@ -128,7 +128,7 @@ class Ip2CountrySettingsForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state) {
+  public function buildForm(array $form, FormStateInterface $form_state): array {
     $ip2country_config = $this->config('ip2country.settings');
 
     $form['#attached']['library'][] = 'ip2country/ip2country.settings';
@@ -151,18 +151,14 @@ class Ip2CountrySettingsForm extends ConfigFormBase {
     $form['ip2country_database_update']['ip2country_rir'] = [
       '#type' => 'select',
       '#title' => $this->t('Regional Internet Registry'),
-      // cspell:ignore Tfor
-      // phpcs:disable DrupalPractice.General.OptionsT.TforValue
       '#options' => [
-        'all' => 'Use all registries',
-        'afrinic' => 'AFRINIC',
-        'apnic' => 'APNIC',
+        'all' => $this->t('Use all registries'),
+        'afrinic' => $this->t('AFRINIC'),
+        'apnic' => $this->t('APNIC'),
         'arin' => $this->t('ARIN (uses all registries)'),
-        'lacnic' => 'LACNIC',
-        'ripe' => 'RIPE',
+        'lacnic' => $this->t('LACNIC'),
+        'ripe' => $this->t('RIPE'),
       ],
-      // cspell:ignore Tfor
-      // phpcs:enable DrupalPractice.General.OptionsT.TforValue
       '#default_value' => $ip2country_config->get('rir'),
       '#description' => $this->t('It is recommended to "Use all registries", which allows each regional registry to supply its own data. The ARIN selection also uses these direct feeds because its mirrors of other registries are obsolete. Other selections may use mirrors or cover fewer registries.'),
     ];
@@ -461,18 +457,18 @@ class Ip2CountrySettingsForm extends ConfigFormBase {
    *
    * @phpcs:disable Generic.CodeAnalysis.UselessOverridingMethod.Found
    */
-  public function validateForm(array &$form, FormStateInterface $form_state) {
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
     // phpcs:enable
     // There is nothing we need to explicitly validate here. All user entries
     // are either constrained, or validation is done by the relevant form
     // elements. This method is present only to document this intent.
-    return parent::validateForm($form, $form_state);
+    parent::validateForm($form, $form_state);
   }
 
   /**
    * {@inheritdoc}
    */
-  public function submitForm(array &$form, FormStateInterface $form_state) {
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
     $values = $form_state->getValues();
     $ip2country_config = $this->config('ip2country.settings');
     $ip2country_config
@@ -480,10 +476,10 @@ class Ip2CountrySettingsForm extends ConfigFormBase {
         'watchdog' => (bool) $values['ip2country_watchdog'],
         'rir' => (string) $values['ip2country_rir'],
         'md5_checksum' => (bool) $values['ip2country_md5_checksum'],
-        'update_interval' => (integer) $values['ip2country_update_interval'],
-        'batch_size' => (integer) $values['ip2country_update_batch_size'],
+        'update_interval' => (int) $values['ip2country_update_interval'],
+        'batch_size' => (int) $values['ip2country_update_batch_size'],
         'debug' => (bool) $values['ip2country_debug'],
-        'test_type' => (integer) $values['ip2country_test_type'],
+        'test_type' => (int) $values['ip2country_test_type'],
         'test_country' => (string) $values['ip2country_test_country'],
         'test_ip_address' => (string) trim($values['ip2country_test_ip_address']),
       ])

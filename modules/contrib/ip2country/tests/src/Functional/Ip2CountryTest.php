@@ -6,6 +6,8 @@ namespace Drupal\Tests\ip2country\Functional;
 
 use Drupal\Component\Utility\Environment;
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 // cspell:ignore unpriv
 
@@ -17,6 +19,8 @@ use Drupal\Tests\BrowserTestBase;
  *
  * @group ip2country
  */
+#[Group('ip2country')]
+#[RunTestsInSeparateProcesses]
 class Ip2CountryTest extends BrowserTestBase {
 
   /**

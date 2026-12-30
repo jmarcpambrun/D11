@@ -316,7 +316,10 @@ class Ip2CountryManager implements Ip2CountryManagerInterface {
         ]);
         return FALSE;
       }
-      // Commit transaction.
+      // Commit explicitly where available. Older versions commit on unset.
+      if (method_exists($txn, 'commitOrRelease')) {
+        $txn->commitOrRelease();
+      }
       unset($txn);
 
       // Record the time of update.
@@ -385,7 +388,6 @@ class Ip2CountryManager implements Ip2CountryManagerInterface {
 
     // cspell:enable
     $html = curl_exec($curl);
-    curl_close($curl);
 
     return $html;
   }

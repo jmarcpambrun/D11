@@ -67,7 +67,7 @@ class Ip2CountryController extends ControllerBase {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('logger.factory'),
       $container->get('country_manager'),

@@ -125,5 +125,5 @@ function ip2country_uninstall() {
 function ip2country_update_8101() {
   $config = \Drupal::configFactory()->getEditable('ip2country.settings');
   $config->set('batch_size', 200);
-  $config->save(TRUE);
+  $config->save();
 }

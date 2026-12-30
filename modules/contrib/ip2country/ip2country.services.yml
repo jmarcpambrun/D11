@@ -15,6 +15,9 @@ services:
     tags:
       - { name: cache.context }
 
+  Drupal\ip2country\Hook\Ip2CountryConditionHooks:
+    class: \Drupal\ip2country\Hook\Ip2CountryConditionHooks
+    autowire: true
   Drupal\ip2country\Hook\Ip2CountryCronHooks:
     class: \Drupal\ip2country\Hook\Ip2CountryCronHooks
     autowire: true
@@ -23,4 +26,7 @@ services:
     autowire: true
   Drupal\ip2country\Hook\Ip2CountryUserHooks:
     class: \Drupal\ip2country\Hook\Ip2CountryUserHooks
+    autowire: true
+
+  Drupal\ip2country\Ip2CountryCommandHandler:
     autowire: true

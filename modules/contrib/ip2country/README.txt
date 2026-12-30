@@ -10,7 +10,7 @@ own code.
 
 Installation
 ============
-Check requirements:  Drupal 10 (10.3 or later) or Drupal 11
+Requires Drupal 10.3 or later, Drupal 11, or Drupal 12.
 
 Installation: composer require drupal/ip2country
 
@@ -60,7 +60,8 @@ from the IP address, the ISO 3166 2-character country code is stored in the
 Drupal $user object as $user->country_iso_code_2.  If no country can be
 determined, this member variable is left unset.
 
-Rules support allows you to detect the user's country and take action
+Rules integration is optional and currently supported on Drupal 10 and 11.
+It allows you to detect the user's country and take action
 depending on the value.  For instance, you could have customized landing pages
 for users from different countries, or show/hide content based on the user's
 country (e.g. a product not available for sale in a certain country).  An
@@ -113,20 +114,22 @@ complete - do not interrupt the update process or the update will fail and you
 will have to do it again.  (A failed update does *not* corrupt the database.)
 
 
-Drush support
-=============
-There are three drush commands provided by this module:
+Command-line support
+====================
+On Drupal 11.5 and 12, use Drupal's console from the Composer project root.
+With Drush 12.5 or 13, use vendor/bin/drush in place of vendor/bin/dr.
 
-  drush ip2country:update --registry=<registry>
-      Updates the ip2country database from the specified registry, or from
-      the default registry if not specified.
+  vendor/bin/dr ip2country:update --registry=all --batch-size=200 --checksum
+      Refreshes the database. Omitted options use the site's settings.
+      The spelling --batch_size is also accepted. A failed update returns
+      a nonzero exit code.
 
-  drush ip2country:lookup <ip>
-      Looks up the given IP address in the ip2country database displays the
-      country associated with that IP address.
+  vendor/bin/dr ip2country:lookup <ip>
+      Displays the country name and code for an IPv4 address. Use --format=json,
+      --format=yaml or --field=country_code_iso2 for machine-readable results.
 
-  drush ip2country:status
-      Prints the time and data source (RIR) of the last database update.
+  vendor/bin/dr ip2country:status
+      Prints the last update time in the site's time zone and the data source.
 
 Drush may also be used to configure any of the settings for this program.  For
 example, to see all the settings, use:
@@ -147,7 +150,26 @@ More help may be found using drush help --filter=ip2country
 
 Requirements
 ============
-This module is tested to work with Drupal 10 (10.3 or later) or Drupal 11.
+The base module supports Drupal 10.3 or later, Drupal 11, and Drupal 12.
+Drupal 12 does not require Drush or Rules. Sites using Rules should stay on
+a compatible core version until Rules and Typed Data support Drupal 12.
+Run legacy Drupal 6 and 7 migrations on a core version with Migrate Drupal.
+
+Running the tests
+=================
+On Drupal 10 and 11, install the development dependencies and run the full
+tests/src suite, including Rules and migration tests. On Drupal 12, run the
+following from the project root after configuring the Drupal test environment.
+Adjust the web root if needed.
+
+  module=web/modules/contrib/ip2country
+  vendor/bin/phpunit -c web/core/phpunit.xml.dist \
+    "$module/tests/src/Functional" \
+    "$module/tests/src/Kernel/OptionsProvider" \
+    "$module/tests/src/Kernel/MaintenanceRegressionTest.php"
+
+These tests use synthetic registry data. Selecting the paths before test
+discovery avoids loading absent Rules and Migrate Drupal test classes.
 
 Troubleshooting
 ===============

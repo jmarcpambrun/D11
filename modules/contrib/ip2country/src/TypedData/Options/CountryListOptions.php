@@ -39,23 +39,34 @@ class CountryListOptions implements OptionsProviderInterface, ContainerInjection
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('country_manager')
     );
   }
 
   /**
+   * Returns allowed test countries for the configuration schema.
+   *
+   * @return string[]
+   *   Drupal's country codes plus the empty string for no configured override.
+   */
+  public static function getTestCountryCodes(): array {
+    $countries = \Drupal::service('country_manager')->getList();
+    return ['', ...array_keys($countries)];
+  }
+
+  /**
    * {@inheritdoc}
    */
-  public function getPossibleOptions(?AccountInterface $account = NULL) {
+  public function getPossibleOptions(?AccountInterface $account = NULL): array {
     return $this->countryManager->getList();
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getPossibleValues(?AccountInterface $account = NULL) {
+  public function getPossibleValues(?AccountInterface $account = NULL): array {
     // Flatten options firstly, because Possible Options may contain group
     // arrays.
     $flatten_options = OptGroup::flattenOptions($this->getPossibleOptions($account));
@@ -65,14 +76,14 @@ class CountryListOptions implements OptionsProviderInterface, ContainerInjection
   /**
    * {@inheritdoc}
    */
-  public function getSettableValues(?AccountInterface $account = NULL) {
+  public function getSettableValues(?AccountInterface $account = NULL): array {
     return $this->getPossibleValues();
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getSettableOptions(?AccountInterface $account = NULL) {
+  public function getSettableOptions(?AccountInterface $account = NULL): array {
     return $this->getPossibleOptions();
   }
 

@@ -2,13 +2,11 @@ name: IP-based determination of Country
 type: module
 description: 'Determines country the user is located in, based on IP address'
 package: Location
-core_version_requirement: ^10.3 || ^11
-test_dependencies:
-  - rules:rules
+core_version_requirement: ^10.3 || ^11 || ^12
 
 configure: ip2country.settings
 
-# Information added by Drupal.org packaging script on 2026-10-17
-version: '2.1.2'
+# Information added by Drupal.org packaging script on 2026-12-30
+version: '2.1.3'
 project: 'ip2country'
-datestamp: 1792268277
+datestamp: 1798588976

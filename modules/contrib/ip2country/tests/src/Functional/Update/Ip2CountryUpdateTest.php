@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\Tests\ip2country\Functional\Update;
 
 use Drupal\FunctionalTests\Update\UpdatePathTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests that ip2country settings are properly updated during database updates.
@@ -12,22 +14,23 @@ use Drupal\FunctionalTests\Update\UpdatePathTestBase;
  * @group ip2country
  * @group legacy
  */
+#[Group('ip2country')]
+#[Group('legacy')]
+#[RunTestsInSeparateProcesses]
 class Ip2CountryUpdateTest extends UpdatePathTestBase {
 
   /**
    * {@inheritdoc}
    */
   protected function setDatabaseDumpFiles(): void {
-    $d10_specific_dump = DRUPAL_ROOT . '/core/modules/system/tests/fixtures/update/drupal-9.4.0.bare.standard.php.gz';
-    $d11_specific_dump = DRUPAL_ROOT . '/core/modules/system/tests/fixtures/update/drupal-10.3.0.bare.standard.php.gz';
-
-    // Can't use the same dump in D10 and D11.
-    if (file_exists($d10_specific_dump)) {
-      $core_dump = $d10_specific_dump;
-    }
-    else {
-      $core_dump = $d11_specific_dump;
-    }
+    // Pick a core fixture supported by this installation.
+    $fixtures = DRUPAL_ROOT . '/core/modules/system/tests/fixtures/update';
+    $version = match (TRUE) {
+      file_exists("$fixtures/drupal-11.3.0.bare.standard.php.gz") => '11.3.0',
+      file_exists("$fixtures/drupal-10.3.0.bare.standard.php.gz") => '10.3.0',
+      default => '9.4.0',
+    };
+    $core_dump = "$fixtures/drupal-$version.bare.standard.php.gz";
 
     // Use core fixture and Ip2Country-specific fixture.
     $this->databaseDumpFiles = [

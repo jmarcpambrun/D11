@@ -9,12 +9,16 @@ use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Url;
 use Drupal\Tests\rest\Functional\CookieResourceTestTrait;
 use Drupal\Tests\rest\Functional\ResourceTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the Ip2Country REST resource.
  *
  * @group ip2country
  */
+#[Group('ip2country')]
+#[RunTestsInSeparateProcesses]
 class Ip2CountryResourceTest extends ResourceTestBase {
   use CookieResourceTestTrait;
 

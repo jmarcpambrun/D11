@@ -50,7 +50,7 @@ include:
 #   SKIP_ESLINT: '1'
 
 variables:
-  _CSPELL_IGNORE_PATHS: '"README.txt", "phpcs.xml.dist", "migrations/*", "tests/fixtures/*/*.php"'
+  _CSPELL_IGNORE_PATHS: '".deprecation-ignore.txt", "README.txt", "phpcs.xml.dist", "migrations/*", "tests/fixtures/*/*.php"'
   _CSPELL_WORDS: 'AFRINIC, APNIC, ARIN, LACNIC, RIPE, ripencc, rohaly'
   _SHOW_ENVIRONMENT_VARIABLES: 1
   _PHPUNIT_CONCURRENT: 1
@@ -58,3 +58,42 @@ variables:
   OPT_IN_TEST_PREVIOUS_MAJOR: 1
   OPT_IN_TEST_MIN_PHP: 1
   OPT_IN_TEST_MAX_PHP: 1
+  OPT_IN_TEST_NEXT_MAJOR: 1
+  _PHPUNIT_LENIENT_COMPATIBILITY: 0
+  DRUPAL_DEPRECATION_FILTER_CONFIG: '{"projectIgnoreFile":"$CI_PROJECT_DIR/.deprecation-ignore.txt"}'
+
+# Retain the legacy Drush adapter and the optional Rules suite on Drupal 10/11.
+# Drupal 12 provides its own console. Neither package is a runtime dependency.
+.composer-base:
+  before_script:
+    - |
+      # The next-major job can select a branch alias such as main-dev.
+      if [[ "$DRUPAL_CORE" =~ ^[~^]?12\. ||
+            ( "$DRUPAL_NEXT_MAJOR" == "12" && "$DRUPAL_CORE" == "$CORE_MAJOR_DEVELOPMENT" ) ]]; then
+        composer remove --dev --no-update drupal/rules drush/drush
+      fi
+
+# PHPUnit must select the files before loading classes. Group filtering alone
+# still loads test parents from Rules and the removed Migrate Drupal module.
+phpunit:
+  before_script:
+    - |
+      if [[ "$INSTALLED_DRUPAL_VERSION" == 12.* ]]; then
+        export _PHPUNIT_CONCURRENT=0
+        tests="$DRUPAL_PROJECT_FOLDER/tests/src"
+        export DRUPAL_PROJECT_FOLDER="$tests/Functional $tests/Kernel/OptionsProvider $tests/Kernel/MaintenanceRegressionTest.php"
+      fi
+
+# Use the declared core requirement without the template's compatibility edits.
+phpunit (next major):
+  script:
+    - !reference [.phpunit-base, script]
+  allow_failure: false
+
+phpstan:
+  before_script:
+    - |
+      config="$DRUPAL_PROJECT_FOLDER/phpstan-drupal${INSTALLED_DRUPAL_VERSION%%.*}.neon"
+      if [[ -f "$config" ]]; then
+        cp "$config" "$DRUPAL_PROJECT_FOLDER/phpstan.neon"
+      fi
